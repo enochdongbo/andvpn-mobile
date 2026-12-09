@@ -136,15 +136,23 @@ class NetworkSettings {
         'advanced': advanced.toJson(),
       };
 
-  /// Extras passed into Android `startTunnel` for route/DNS policy.
+  /// Extras passed into Android `startTunnel` for route/DNS / routing policy.
   Map<String, dynamic> toTunnelExtras() => {
         'enforceRoutes': tunnel.enforceRoutes,
         'killSwitch': tunnel.killSwitch,
         'includeAllNetworks': tunnel.includeAllNetworks,
         'includeLocalNetworks': tunnel.includeLocalNetworks,
         'dnsServer': dns.remoteDns,
+        'domesticDns': dns.domesticDns,
         'fakeDns': dns.fakeDns,
         'applyDns': dns.applyToV2Ray,
+        'dnsLog': dns.dnsLog,
+        'dnsDisableCache': dns.disableCache,
+        'dnsDisableFallback': dns.disableFallback,
+        'dnsDisableFallbackIfMatch': dns.disableFallbackIfMatch,
+        'domainStrategy': routing.domainStrategy,
+        'manageRules': routing.manageRules,
+        'routingRules': routing.rules.map((r) => r.toJson()).toList(),
         'proxyShareEnabled': advanced.proxyShareEnabled,
         'proxySharePort': advanced.proxySharePort,
         'onDemandEnabled': advanced.onDemandEnabled,
@@ -232,6 +240,10 @@ class DnsPrefs {
     required this.domesticDns,
     required this.applyToV2Ray,
     required this.applyToOpenVpn,
+    this.dnsLog = false,
+    this.disableCache = false,
+    this.disableFallback = false,
+    this.disableFallbackIfMatch = false,
   });
 
   final bool fakeDns;
@@ -240,6 +252,10 @@ class DnsPrefs {
   final String domesticDns;
   final bool applyToV2Ray;
   final bool applyToOpenVpn;
+  final bool dnsLog;
+  final bool disableCache;
+  final bool disableFallback;
+  final bool disableFallbackIfMatch;
 
   factory DnsPrefs.defaults() => const DnsPrefs(
         fakeDns: false,
@@ -258,6 +274,12 @@ class DnsPrefs {
       domesticDns: json['domesticDns'] as String? ?? fallback.domesticDns,
       applyToV2Ray: json['applyToV2Ray'] as bool? ?? fallback.applyToV2Ray,
       applyToOpenVpn: json['applyToOpenVpn'] as bool? ?? fallback.applyToOpenVpn,
+      dnsLog: json['dnsLog'] as bool? ?? fallback.dnsLog,
+      disableCache: json['disableCache'] as bool? ?? fallback.disableCache,
+      disableFallback:
+          json['disableFallback'] as bool? ?? fallback.disableFallback,
+      disableFallbackIfMatch: json['disableFallbackIfMatch'] as bool? ??
+          fallback.disableFallbackIfMatch,
     );
   }
 
@@ -268,6 +290,10 @@ class DnsPrefs {
         'domesticDns': domesticDns,
         'applyToV2Ray': applyToV2Ray,
         'applyToOpenVpn': applyToOpenVpn,
+        'dnsLog': dnsLog,
+        'disableCache': disableCache,
+        'disableFallback': disableFallback,
+        'disableFallbackIfMatch': disableFallbackIfMatch,
       };
 
   DnsPrefs copyWith({
@@ -277,6 +303,10 @@ class DnsPrefs {
     String? domesticDns,
     bool? applyToV2Ray,
     bool? applyToOpenVpn,
+    bool? dnsLog,
+    bool? disableCache,
+    bool? disableFallback,
+    bool? disableFallbackIfMatch,
   }) =>
       DnsPrefs(
         fakeDns: fakeDns ?? this.fakeDns,
@@ -285,6 +315,135 @@ class DnsPrefs {
         domesticDns: domesticDns ?? this.domesticDns,
         applyToV2Ray: applyToV2Ray ?? this.applyToV2Ray,
         applyToOpenVpn: applyToOpenVpn ?? this.applyToOpenVpn,
+        dnsLog: dnsLog ?? this.dnsLog,
+        disableCache: disableCache ?? this.disableCache,
+        disableFallback: disableFallback ?? this.disableFallback,
+        disableFallbackIfMatch:
+            disableFallbackIfMatch ?? this.disableFallbackIfMatch,
+      );
+}
+
+/// Lite routing rule (desktop-compatible shape; geo tags optional).
+class RoutingRule {
+  const RoutingRule({
+    required this.id,
+    required this.name,
+    required this.enabled,
+    required this.action,
+    this.domains = const [],
+    this.ips = const [],
+    this.geosite = const [],
+    this.geoip = const [],
+    this.port = '',
+    this.network = '',
+  });
+
+  final String id;
+  final String name;
+  final bool enabled;
+  /// `proxy` | `direct` | `block`
+  final String action;
+  final List<String> domains;
+  final List<String> ips;
+  final List<String> geosite;
+  final List<String> geoip;
+  final String port;
+  final String network;
+
+  factory RoutingRule.create({
+    required String name,
+    String action = 'proxy',
+    List<String> domains = const [],
+    List<String> ips = const [],
+  }) {
+    final stamp = DateTime.now().microsecondsSinceEpoch.toRadixString(36);
+    return RoutingRule(
+      id: 'rule-$stamp',
+      name: name,
+      enabled: true,
+      action: action,
+      domains: domains,
+      ips: ips,
+    );
+  }
+
+  factory RoutingRule.fromJson(Map<String, dynamic> json) {
+    List<String> asList(dynamic v) {
+      if (v is List) return v.map((e) => e.toString()).toList();
+      if (v is String && v.trim().isNotEmpty) {
+        return v.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+      }
+      return const [];
+    }
+
+    return RoutingRule(
+      id: (json['id'] as String?)?.trim().isNotEmpty == true
+          ? json['id'] as String
+          : 'rule-${json.hashCode}',
+      name: (json['name'] as String?)?.trim().isNotEmpty == true
+          ? (json['name'] as String).trim()
+          : 'Rule',
+      enabled: json['enabled'] as bool? ?? true,
+      action: (json['action'] as String?)?.trim().isNotEmpty == true
+          ? (json['action'] as String).trim()
+          : 'proxy',
+      domains: asList(json['domains']),
+      ips: asList(json['ips']),
+      geosite: asList(json['geosite']),
+      geoip: asList(json['geoip']),
+      port: (json['port'] as String?) ?? '',
+      network: (json['network'] as String?) ?? '',
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'enabled': enabled,
+        'action': action,
+        'domains': domains,
+        'ips': ips,
+        if (geosite.isNotEmpty) 'geosite': geosite,
+        if (geoip.isNotEmpty) 'geoip': geoip,
+        if (port.isNotEmpty) 'port': port,
+        if (network.isNotEmpty) 'network': network,
+      };
+
+  String get criteriaSummary {
+    final parts = <String>[
+      if (domains.isNotEmpty) 'domains:${domains.join(',')}',
+      if (ips.isNotEmpty) 'ips:${ips.join(',')}',
+      if (geosite.isNotEmpty) 'geosite:${geosite.join(',')}',
+      if (geoip.isNotEmpty) 'geoip:${geoip.join(',')}',
+      if (port.isNotEmpty) 'port:$port',
+      if (network.isNotEmpty) 'net:$network',
+    ];
+    return parts.isEmpty ? '(match any)' : parts.join(' · ');
+  }
+
+  RoutingRule copyWith({
+    String? id,
+    String? name,
+    bool? enabled,
+    String? action,
+    List<String>? domains,
+    List<String>? ips,
+    List<String>? geosite,
+    List<String>? geoip,
+    String? port,
+    String? network,
+  }) =>
+      RoutingRule(
+        id: id ?? this.id,
+        name: name ?? this.name,
+        enabled: enabled ?? this.enabled,
+        action: action ?? this.action,
+        domains: domains ?? this.domains,
+        ips: ips ?? this.ips,
+        geosite: geosite ?? this.geosite,
+        geoip: geoip ?? this.geoip,
+        port: port ?? this.port,
+        network: network ?? this.network,
       );
 }
 
@@ -292,36 +451,55 @@ class RoutingPrefs {
   const RoutingPrefs({
     required this.domainStrategy,
     required this.manageRules,
+    this.rules = const [],
   });
 
   final String domainStrategy;
   final bool manageRules;
+  final List<RoutingRule> rules;
 
   factory RoutingPrefs.defaults() => const RoutingPrefs(
         domainStrategy: 'AsIs',
         manageRules: false,
+        rules: [],
       );
 
   factory RoutingPrefs.fromJson(
     Map<String, dynamic> json,
     RoutingPrefs fallback,
   ) {
+    final rawRules = json['rules'];
+    final rules = <RoutingRule>[];
+    if (rawRules is List) {
+      for (final item in rawRules) {
+        if (item is Map) {
+          rules.add(RoutingRule.fromJson(Map<String, dynamic>.from(item)));
+        }
+      }
+    }
     return RoutingPrefs(
       domainStrategy:
           json['domainStrategy'] as String? ?? fallback.domainStrategy,
       manageRules: json['manageRules'] as bool? ?? fallback.manageRules,
+      rules: rules,
     );
   }
 
   Map<String, dynamic> toJson() => {
         'domainStrategy': domainStrategy,
         'manageRules': manageRules,
+        'rules': rules.map((r) => r.toJson()).toList(),
       };
 
-  RoutingPrefs copyWith({String? domainStrategy, bool? manageRules}) =>
+  RoutingPrefs copyWith({
+    String? domainStrategy,
+    bool? manageRules,
+    List<RoutingRule>? rules,
+  }) =>
       RoutingPrefs(
         domainStrategy: domainStrategy ?? this.domainStrategy,
         manageRules: manageRules ?? this.manageRules,
+        rules: rules ?? this.rules,
       );
 }
 

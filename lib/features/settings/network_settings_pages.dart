@@ -223,6 +223,36 @@ class _DnsPageState extends State<_DnsPage> {
                   _set(_prefs.copyWith(domesticDns: _domestic.text.trim())),
             ),
           ),
+          const Divider(height: 24),
+          ListTile(
+            dense: true,
+            title: Text(t.settingsDnsOptions),
+            subtitle: Text(t.settingsDnsOptionsHint),
+          ),
+          SwitchListTile(
+            title: Text(t.settingsDnsLog),
+            subtitle: Text(t.settingsDnsLogHint),
+            value: _prefs.dnsLog,
+            onChanged: (v) => _set(_prefs.copyWith(dnsLog: v)),
+          ),
+          SwitchListTile(
+            title: Text(t.settingsDnsDisableCache),
+            subtitle: Text(t.settingsDnsDisableCacheHint),
+            value: _prefs.disableCache,
+            onChanged: (v) => _set(_prefs.copyWith(disableCache: v)),
+          ),
+          SwitchListTile(
+            title: Text(t.settingsDnsDisableFallback),
+            subtitle: Text(t.settingsDnsDisableFallbackHint),
+            value: _prefs.disableFallback,
+            onChanged: (v) => _set(_prefs.copyWith(disableFallback: v)),
+          ),
+          SwitchListTile(
+            title: Text(t.settingsDnsDisableFallbackIfMatch),
+            subtitle: Text(t.settingsDnsDisableFallbackIfMatchHint),
+            value: _prefs.disableFallbackIfMatch,
+            onChanged: (v) => _set(_prefs.copyWith(disableFallbackIfMatch: v)),
+          ),
         ],
       ),
     );
@@ -245,9 +275,139 @@ class _RoutingPageState extends State<_RoutingPage> {
     await widget.store.patch((s) => s.copyWith(routing: next));
   }
 
+  Future<void> _editRule({RoutingRule? existing}) async {
+    final t = AppLocalizations.of(context);
+    final nameCtrl = TextEditingController(text: existing?.name ?? '');
+    final domainsCtrl = TextEditingController(
+      text: (existing?.domains ?? const []).join(', '),
+    );
+    final ipsCtrl = TextEditingController(
+      text: (existing?.ips ?? const []).join(', '),
+    );
+    var action = existing?.action ?? 'proxy';
+
+    final saved = await showDialog<RoutingRule>(
+      context: context,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setLocal) {
+            return AlertDialog(
+              title: Text(
+                existing == null ? t.settingsRuleAdd : t.settingsRuleEdit,
+              ),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextField(
+                      controller: nameCtrl,
+                      decoration: InputDecoration(
+                        labelText: t.settingsRuleName,
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<String>(
+                      initialValue: action,
+                      decoration: InputDecoration(
+                        labelText: t.settingsRuleAction,
+                        border: const OutlineInputBorder(),
+                      ),
+                      items: const [
+                        DropdownMenuItem(value: 'proxy', child: Text('proxy')),
+                        DropdownMenuItem(value: 'direct', child: Text('direct')),
+                        DropdownMenuItem(value: 'block', child: Text('block')),
+                      ],
+                      onChanged: (v) {
+                        if (v != null) setLocal(() => action = v);
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: domainsCtrl,
+                      decoration: InputDecoration(
+                        labelText: t.settingsRuleDomains,
+                        hintText: 'example.com, geosite:cn',
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: ipsCtrl,
+                      decoration: InputDecoration(
+                        labelText: t.settingsRuleIps,
+                        hintText: '1.1.1.1, 10.0.0.0/8',
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: Text(t.cancel),
+                ),
+                FilledButton(
+                  onPressed: () {
+                    List<String> split(String raw) => raw
+                        .split(RegExp(r'[,;\s]+'))
+                        .map((e) => e.trim())
+                        .where((e) => e.isNotEmpty)
+                        .toList();
+                    final name = nameCtrl.text.trim().isEmpty
+                        ? 'Rule'
+                        : nameCtrl.text.trim();
+                    final next = (existing ?? RoutingRule.create(name: name))
+                        .copyWith(
+                      name: name,
+                      action: action,
+                      domains: split(domainsCtrl.text),
+                      ips: split(ipsCtrl.text),
+                    );
+                    Navigator.pop(ctx, next);
+                  },
+                  child: Text(t.actionSave),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+    nameCtrl.dispose();
+    domainsCtrl.dispose();
+    ipsCtrl.dispose();
+    if (saved == null) return;
+
+    final rules = List<RoutingRule>.from(_prefs.rules);
+    final idx = rules.indexWhere((r) => r.id == saved.id);
+    if (idx >= 0) {
+      rules[idx] = saved;
+    } else {
+      rules.add(saved);
+    }
+    await _set(_prefs.copyWith(rules: rules, manageRules: true));
+  }
+
+  Future<void> _removeRule(String id) async {
+    final rules = _prefs.rules.where((r) => r.id != id).toList();
+    await _set(_prefs.copyWith(rules: rules));
+  }
+
+  Future<void> _moveRule(int index, int delta) async {
+    final next = index + delta;
+    if (next < 0 || next >= _prefs.rules.length) return;
+    final rules = List<RoutingRule>.from(_prefs.rules);
+    final item = rules.removeAt(index);
+    rules.insert(next, item);
+    await _set(_prefs.copyWith(rules: rules));
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
+    final theme = Theme.of(context);
     return _SettingsScaffold(
       title: t.settingsRouting,
       child: Column(
@@ -279,13 +439,90 @@ class _RoutingPageState extends State<_RoutingPage> {
               },
             ),
           ),
+          ListTile(
+            title: Text(t.settingsRoutingRules),
+            subtitle: Text(
+              _prefs.rules.isEmpty
+                  ? t.settingsRoutingRulesEmpty
+                  : t.settingsRoutingRulesCount(_prefs.rules.length),
+            ),
+            trailing: IconButton(
+              tooltip: t.settingsRuleAdd,
+              onPressed: () => _editRule(),
+              icon: const Icon(Icons.add),
+            ),
+          ),
+          for (var i = 0; i < _prefs.rules.length; i++)
+            ListTile(
+              dense: true,
+              leading: Checkbox(
+                value: _prefs.rules[i].enabled,
+                onChanged: (v) {
+                  final rules = List<RoutingRule>.from(_prefs.rules);
+                  rules[i] = rules[i].copyWith(enabled: v ?? false);
+                  _set(_prefs.copyWith(rules: rules, manageRules: true));
+                },
+              ),
+              title: Text(_prefs.rules[i].name),
+              subtitle: Text(
+                '${_prefs.rules[i].criteriaSummary} · ${_prefs.rules[i].action}',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.arrow_upward, size: 18),
+                    onPressed: i == 0 ? null : () => _moveRule(i, -1),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.arrow_downward, size: 18),
+                    onPressed: i == _prefs.rules.length - 1
+                        ? null
+                        : () => _moveRule(i, 1),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.edit_outlined, size: 18),
+                    onPressed: () => _editRule(existing: _prefs.rules[i]),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.delete_outline, size: 18),
+                    onPressed: () => _removeRule(_prefs.rules[i].id),
+                  ),
+                ],
+              ),
+            ),
+          const Divider(height: 24),
+          ListTile(
+            title: Text(t.settingsGeoAssets),
+            subtitle: Text(t.settingsGeoAssetsHint),
+          ),
+          ListTile(
+            leading: const Icon(Icons.link_outlined),
+            title: Text(t.settingsGeoImportUrl),
+            subtitle: Text(t.settingsGeoStubNote),
+            enabled: false,
+          ),
+          ListTile(
+            leading: const Icon(Icons.folder_open_outlined),
+            title: Text(t.settingsGeoImportFile),
+            subtitle: Text(t.settingsGeoStubNote),
+            enabled: false,
+          ),
+          ListTile(
+            leading: const Icon(Icons.download_outlined),
+            title: Text(t.settingsGeoDownload),
+            subtitle: Text(t.settingsGeoStubNote),
+            enabled: false,
+          ),
           Padding(
             padding: const EdgeInsets.all(16),
             child: Text(
               t.settingsRoutingNote,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
         ],

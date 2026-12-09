@@ -2,10 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../../api/andvpn_api_client.dart';
 import '../../l10n/app_localizations.dart';
+import '../../models/andvpn_models.dart';
+import '../../services/expiry.dart';
+import '../../services/host_mask.dart';
 import '../../services/profile_store.dart';
+import 'add_profile_sheet.dart';
 import 'share_sheet.dart';
 
-/// Profiles list — compact rows, TCP ping, sort, rename, share (desktop IA).
+/// Profiles list — desktop ProfilesView chrome (toolbar, rows, guards).
 class ConfigsPage extends StatelessWidget {
   const ConfigsPage({
     super.key,
@@ -16,52 +20,23 @@ class ConfigsPage extends StatelessWidget {
   final ProfileStore store;
   final AndVpnApiClient api;
 
-  Future<void> _importPaste(BuildContext context) async {
+  Future<void> _openAdd(BuildContext context) async {
     final t = AppLocalizations.of(context);
-    final controller = TextEditingController();
-    final raw = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(t.configsImport),
-        content: TextField(
-          controller: controller,
-          maxLines: 8,
-          decoration: InputDecoration(
-            hintText: t.configsImportHint,
-            border: const OutlineInputBorder(),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(t.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, controller.text),
-            child: Text(t.configsImportAction),
-          ),
-        ],
-      ),
+    final cfg = await showAddProfileSheet(context, store: store, api: api);
+    if (cfg == null || !context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(t.configsImported(cfg.displayLabel))),
     );
-    if (raw == null || raw.trim().isEmpty || !context.mounted) return;
-
-    try {
-      final cfg = await api.importRaw(raw);
-      await store.upsert(cfg);
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(t.configsImportOk)),
-      );
-    } catch (e) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${t.configsImportFail}: $e')),
-      );
-    }
   }
 
   Future<void> _rename(BuildContext context, String id, String current) async {
     final t = AppLocalizations.of(context);
+    if (store.tunnelUp && store.activeId == id) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(t.configsRenameBlocked)),
+      );
+      return;
+    }
     final controller = TextEditingController(text: current);
     final next = await showDialog<String>(
       context: context,
@@ -87,8 +62,48 @@ class ConfigsPage extends StatelessWidget {
         ],
       ),
     );
-    if (next == null || next.trim().isEmpty) return;
+    if (next == null || next.trim().isEmpty || !context.mounted) return;
     await store.rename(id, next);
+  }
+
+  Future<void> _selectProfile(BuildContext context, String id, String name) async {
+    final t = AppLocalizations.of(context);
+    if (store.activeId == id) return;
+    if (store.tunnelUp && store.activeId != null) {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(t.configsSwitchTitle),
+          content: Text(t.configsSwitchBody(name)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(t.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(t.configsSwitchConfirm),
+            ),
+          ],
+        ),
+      );
+      if (ok != true || !context.mounted) return;
+      await store.onForceDisconnect?.call();
+      store.setTunnelUp(false);
+    }
+    await store.select(id);
+  }
+
+  String _hostLine(AndVpnProtocolEntry? preferred, String ip) {
+    final endpoint = preferred?.endpoint;
+    final port = preferred?.port ?? 0;
+    if (endpoint != null && endpoint.trim().isNotEmpty) {
+      final host = maskHost(endpoint.trim());
+      if (port > 0) return '$host:$port';
+      return host;
+    }
+    if (ip.isNotEmpty) return maskHost(ip);
+    return '';
   }
 
   @override
@@ -104,6 +119,11 @@ class ConfigsPage extends StatelessWidget {
           appBar: AppBar(
             title: Text(t.configsTitle),
             actions: [
+              IconButton(
+                tooltip: t.importScanTitle,
+                onPressed: () => _openAdd(context),
+                icon: const Icon(Icons.qr_code_scanner),
+              ),
               PopupMenuButton<ProfileSort>(
                 tooltip: t.configsSort,
                 icon: const Icon(Icons.sort),
@@ -147,24 +167,63 @@ class ConfigsPage extends StatelessWidget {
               ? Center(
                   child: Padding(
                     padding: const EdgeInsets.all(24),
-                    child: Text(
-                      t.configsEmpty,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          t.configsSubtitle,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          t.configsEmpty,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        FilledButton.icon(
+                          onPressed: () => _openAdd(context),
+                          icon: const Icon(Icons.add),
+                          label: Text(t.importTitle),
+                        ),
+                      ],
                     ),
                   ),
                 )
               : ListView.separated(
-                  itemCount: profiles.length,
+                  itemCount: profiles.length + 1,
                   separatorBuilder: (_, __) => const Divider(height: 1),
                   itemBuilder: (context, index) {
-                    final p = profiles[index];
+                    if (index == 0) {
+                      return Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                        child: Text(
+                          t.configsSubtitle,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      );
+                    }
+                    final p = profiles[index - 1];
                     final active = store.activeId == p.deviceId;
                     final ping = store.pingMs[p.deviceId];
                     final proto =
                         p.preferredProtocol?.protocol ?? p.activeProtocol;
+                    final host = _hostLine(p.preferredProtocol, p.ipAddress);
+                    final expiry = formatExpiry(
+                      describeExpiry(p.expiresAt),
+                      t: (key, {params}) =>
+                          t.expiryString(key, params: params),
+                      localeTag: localeTagFor(
+                        Localizations.localeOf(context).languageCode,
+                      ),
+                    );
                     return ListTile(
                       dense: true,
                       selected: active,
@@ -184,9 +243,10 @@ class ConfigsPage extends StatelessWidget {
                       subtitle: Text(
                         [
                           if (proto.isNotEmpty) proto,
-                          if (p.ipAddress.isNotEmpty) p.ipAddress,
+                          if (host.isNotEmpty) host,
+                          expiry.headline,
                         ].join(' · '),
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
                       trailing: Row(
@@ -252,15 +312,17 @@ class ConfigsPage extends StatelessWidget {
                           ),
                         ],
                       ),
-                      onTap: () => store.select(p.deviceId),
+                      onTap: () =>
+                          _selectProfile(context, p.deviceId, p.displayLabel),
                       onLongPress: () =>
                           _rename(context, p.deviceId, p.displayLabel),
                     );
                   },
                 ),
           floatingActionButton: FloatingActionButton(
-            onPressed: () => _importPaste(context),
-            tooltip: t.configsImport,
+            heroTag: 'add-profile',
+            onPressed: () => _openAdd(context),
+            tooltip: t.importTitle,
             child: const Icon(Icons.add),
           ),
         );

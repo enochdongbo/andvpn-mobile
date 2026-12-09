@@ -21,7 +21,8 @@ Extension entitlement approval. Do **not** treat this as a production NE.
 6. `NETunnelProviderManager` user consent before start.
 
 Full steps: [`docs/APPLE_NETWORK_EXTENSION.md`](../../docs/APPLE_NETWORK_EXTENSION.md) ·
-human checklist: [`docs/DISTRIBUTION.md`](../../docs/DISTRIBUTION.md#ios--next-human-steps-mac--apple-account).
+exact Mac checklist: [`docs/IOS_XCODE_SETUP.md`](../../docs/IOS_XCODE_SETUP.md) ·
+distribution: [`docs/DISTRIBUTION.md`](../../docs/DISTRIBUTION.md#ios--next-human-steps-mac--apple-account).
 
 ## When you wire it (on a Mac with Xcode)
 

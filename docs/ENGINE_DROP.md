@@ -77,11 +77,31 @@ See [`scripts/drop_test_engine.md`](../scripts/drop_test_engine.md). Minimal rea
 
 Engines run **inside** the Packet Tunnel extension. Scaffold under `ios/PacketTunnelStub/`. Hard blockers: Apple Network Extension entitlement, Xcode NE target, thinned engine — [`APPLE_NETWORK_EXTENSION.md`](APPLE_NETWORK_EXTENSION.md).
 
+## Packaging (local / CI — never commit binaries)
+
+```powershell
+# Example: stage ABI libs before release APK (paths are local-only)
+$abi = "arm64-v8a"
+$dest = "android\app\src\main\jniLibs\$abi"
+New-Item -ItemType Directory -Force -Path $dest | Out-Null
+Copy-Item .\local-engines\$abi\libxray.so $dest\
+# then: flutter build apk --release …
+```
+
+GitHub Actions should download engine artifacts into `jniLibs/<abi>/` in a
+**release** workflow only — keep `main` CI free of binaries
+(`scripts/check_no_engine_binaries.sh`).
+
+Flutter extras on `startTunnel` now include `domainStrategy`, `manageRules`,
+and `routingRules` (JSON list). Production engines should read those when
+`manageRules` is true; the Android service still only establishes TUN + process.
+
 ## Wiring checklist
 
 1. ~~Establish TUN~~
 2. ~~Start ABI engine; `protect()`; intentional routes + DNS~~
 3. ~~Packet loop + traffic counters~~
 4. ~~Default route gated by enforceRoutes + engine~~
-5. Production engine that owns TUN / userspace stack
-6. Measure AAB / IPA size; reject doubles
+5. ~~Pass routing rule extras from Flutter~~
+6. Production engine that owns TUN / userspace stack + consumes routingRules
+7. Measure AAB / IPA size; reject doubles

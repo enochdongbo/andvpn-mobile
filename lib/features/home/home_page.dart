@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../../api/andvpn_api_client.dart';
+import '../../config/api_config.dart';
+import '../../config/app_version.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/andvpn_models.dart';
 import '../../services/network_settings.dart';
@@ -15,7 +17,12 @@ import '../../theme/andvpn_theme.dart';
 import '../../vpn/vpn_engine.dart';
 import '../../vpn/vpn_service.dart';
 import '../../widgets/brand_mark.dart';
+import '../../widgets/subscription_card.dart';
+import 'profile_picker_sheet.dart';
+import 'protocol_picker_sheet.dart';
+import 'server_picker_sheet.dart';
 
+/// Connect tab — desktop ConnectView layout hierarchy.
 class HomePage extends StatefulWidget {
   const HomePage({
     super.key,
@@ -24,6 +31,9 @@ class HomePage extends StatefulWidget {
     required this.api,
     required this.networkSettings,
     this.onOpenProfiles,
+    this.onOpenServers,
+    this.onAddProfile,
+    this.onScanQr,
   });
 
   final VpnService vpn;
@@ -31,6 +41,9 @@ class HomePage extends StatefulWidget {
   final AndVpnApiClient api;
   final NetworkSettingsStore networkSettings;
   final VoidCallback? onOpenProfiles;
+  final VoidCallback? onOpenServers;
+  final VoidCallback? onAddProfile;
+  final VoidCallback? onScanQr;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -41,13 +54,80 @@ class _HomePageState extends State<HomePage> {
   String? _sessionToken;
   TrafficStats _traffic = TrafficStats.zero;
   Timer? _trafficTimer;
+  Timer? _durationTimer;
+  DateTime? _connectedAt;
+  Duration _sessionDuration = Duration.zero;
   late final SessionHeartbeat _heartbeat = SessionHeartbeat(widget.api);
 
   @override
   void dispose() {
     _trafficTimer?.cancel();
+    _durationTimer?.cancel();
     _heartbeat.stop();
     super.dispose();
+  }
+
+  void _setTunnelFlag(bool up) => widget.store.setTunnelUp(up);
+
+  void _startDurationTick() {
+    _connectedAt = DateTime.now();
+    _sessionDuration = Duration.zero;
+    _durationTimer?.cancel();
+    _durationTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      final start = _connectedAt;
+      if (start == null || !mounted) return;
+      setState(() => _sessionDuration = DateTime.now().difference(start));
+    });
+  }
+
+  void _stopDurationTick() {
+    _durationTimer?.cancel();
+    _durationTimer = null;
+    _connectedAt = null;
+    if (mounted) setState(() => _sessionDuration = Duration.zero);
+  }
+
+  String _formatDuration(Duration d) {
+    final h = d.inHours;
+    final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
+    if (h > 0) return '$h:$m:$s';
+    return '$m:$s';
+  }
+
+  AndVpnServerInfo? _currentServer(AndVpnConfig? active) {
+    if (active == null || active.servers.isEmpty) return null;
+    for (final s in active.servers) {
+      if (s.isCurrent) return s;
+    }
+    return active.servers.first;
+  }
+
+  Future<void> _pickProfile(BuildContext context) async {
+    final id = await showProfilePickerSheet(context, store: widget.store);
+    if (id == null) return;
+    await widget.store.select(id);
+  }
+
+  Future<void> _pickProtocol(BuildContext context, AndVpnConfig active) async {
+    final next = await showProtocolPickerSheet(context, profile: active);
+    if (next == null) return;
+    await widget.store.setActiveProtocol(active.deviceId, next);
+  }
+
+  Future<void> _pickServer(BuildContext context, AndVpnConfig active) async {
+    if (active.servers.isEmpty) {
+      widget.onOpenServers?.call();
+      return;
+    }
+    final current = _currentServer(active)?.id;
+    final id = await showServerPickerSheet(
+      context,
+      servers: active.servers,
+      selectedId: current,
+    );
+    if (id == null) return;
+    await widget.store.selectServer(active.deviceId, id);
   }
 
   String _protocolOf(AndVpnConfig active) {
@@ -74,9 +154,15 @@ class _HomePageState extends State<HomePage> {
       final raw = await widget.vpn.trafficStats();
       if (!mounted) return;
       setState(() => _traffic = TrafficStats.fromNative(raw));
-    } catch (_) {
-      /* keep last */
-    }
+    } catch (_) {/* keep last */}
+  }
+
+  bool get _isIos => !kIsWeb && Platform.isIOS;
+
+  String _tunnelFootnote(AppLocalizations t) {
+    if (_isIos) return t.stubVpnIos;
+    if (!kIsWeb && Platform.isAndroid) return t.stubVpnAndroid;
+    return t.stubVpn;
   }
 
   @override
@@ -90,184 +176,264 @@ class _HomePageState extends State<HomePage> {
       animation: widget.store,
       builder: (context, _) {
         final active = widget.store.active;
+        final blocked = active == null && !connected;
+        final statusLabel = connected
+            ? t.homeConnected
+            : (_busy ? t.homeConnecting : t.homeReady);
+        final statusSub = active == null && !connected
+            ? t.homeImportHint
+            : _tunnelFootnote(t);
+
         return Scaffold(
           body: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      const BrandMark(size: 36),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
+                  child: ConstrainedBox(
+                    constraints:
+                        BoxConstraints(minHeight: constraints.maxHeight - 26),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // brand-row
+                        Row(
                           children: [
-                            Text(
-                              t.appName,
-                              style: theme.textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -0.3,
+                            const BrandMark(size: 28),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                t.appName,
+                                style: theme.textTheme.headlineSmall?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: -0.4,
+                                ),
                               ),
                             ),
-                            Text(
-                              t.tagline,
-                              style: theme.textTheme.labelMedium?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
+                            IconButton(
+                              tooltip: t.importScanTitle,
+                              onPressed: widget.onScanQr,
+                              icon: const Icon(Icons.qr_code_scanner),
+                            ),
+                            IconButton(
+                              tooltip: t.importTitle,
+                              onPressed: widget.onAddProfile,
+                              icon: const Icon(Icons.add),
                             ),
                           ],
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  Text(
-                    connected
-                        ? t.homeConnected
-                        : (_busy ? t.homeConnecting : t.homeReady),
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  InkWell(
-                    onTap: widget.onOpenProfiles,
-                    borderRadius: BorderRadius.circular(10),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              active == null
-                                  ? t.homeNoProfile
-                                  : '${active.displayLabel} · ${_protocolOf(active)}',
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
+                        // tagline-row + profile pill
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                t.tagline,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
                               ),
                             ),
+                            if (active != null)
+                              InkWell(
+                                onTap: () => _pickProfile(context),
+                                borderRadius: BorderRadius.circular(999),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(999),
+                                    border: Border.all(
+                                      color: theme.colorScheme.outline
+                                          .withValues(alpha: 0.45),
+                                    ),
+                                    color: theme.colorScheme.surface,
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      ConstrainedBox(
+                                        constraints:
+                                            const BoxConstraints(maxWidth: 120),
+                                        child: Text(
+                                          active.displayLabel,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: theme.textTheme.labelLarge
+                                              ?.copyWith(
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ),
+                                      Icon(
+                                        Icons.expand_more,
+                                        size: 18,
+                                        color:
+                                            theme.colorScheme.onSurfaceVariant,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 18),
+                        Text(
+                          statusLabel,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
                           ),
-                          Icon(
-                            Icons.chevron_right,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          statusSub,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodySmall?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                           ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  if (connected) ...[
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 6,
-                      children: [
-                        _Chip(
-                          label: t.homeHeartbeatOn,
-                          color: AndVpnTheme.success,
                         ),
-                        if (net.tunnel.killSwitch)
-                          _Chip(label: t.settingsKillSwitch),
-                        if (net.tunnel.enforceRoutes)
-                          _Chip(label: t.settingsEnforceRoutes),
-                        if (net.dns.applyToV2Ray) _Chip(label: 'DNS'),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    _TrafficStrip(stats: _traffic, t: t),
-                  ],
-                  const Spacer(),
-                  Center(
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 280),
-                      curve: Curves.easeOutCubic,
-                      width: 196,
-                      height: 196,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: RadialGradient(
-                          colors: [
-                            theme.colorScheme.primary.withValues(
-                              alpha: connected ? 0.28 : 0.14,
+                        const SizedBox(height: 18),
+                        Center(
+                          child: _ConnectOrb(
+                            connected: connected,
+                            busy: _busy,
+                            blocked: blocked,
+                            label: connected
+                                ? t.homeDisconnect
+                                : t.homeConnect,
+                            onPressed: (_busy || blocked)
+                                ? null
+                                : () => _onConnect(context),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _SelectorChip(
+                                label: t.connectProtocol,
+                                value: active == null
+                                    ? '—'
+                                    : _protocolOf(active),
+                                onTap: active == null
+                                    ? () => widget.onAddProfile?.call()
+                                    : () => _pickProtocol(context, active),
+                              ),
                             ),
-                            theme.colorScheme.primary.withValues(alpha: 0.04),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: _SelectorChip(
+                                label: t.connectServer,
+                                value: active == null
+                                    ? '—'
+                                    : (_currentServer(active)?.name ??
+                                        t.serversEmpty),
+                                onTap: active == null
+                                    ? () => widget.onOpenServers?.call()
+                                    : () => _pickServer(context, active),
+                              ),
+                            ),
                           ],
                         ),
-                        border: Border.all(
-                          color: theme.colorScheme.primary.withValues(
-                            alpha: connected ? 0.65 : 0.32,
-                          ),
-                          width: connected ? 3 : 2,
-                        ),
-                        boxShadow: connected
-                            ? [
-                                BoxShadow(
-                                  color: theme.colorScheme.primary
-                                      .withValues(alpha: 0.22),
-                                  blurRadius: 28,
-                                  spreadRadius: 2,
-                                ),
-                              ]
-                            : null,
-                      ),
-                      alignment: Alignment.center,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          BrandMark(size: connected ? 64 : 56, radius: 14),
+                        if (connected ||
+                            net.tunnel.killSwitch ||
+                            net.dns.applyToV2Ray ||
+                            net.routing.manageRules) ...[
                           const SizedBox(height: 10),
-                          Text(
-                            t.appName,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              color: theme.colorScheme.primary,
-                              fontWeight: FontWeight.w800,
+                          Wrap(
+                            alignment: WrapAlignment.center,
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: [
+                              if (connected)
+                                _Chip(
+                                  label: t.homeHeartbeatOn,
+                                  color: AndVpnTheme.success,
+                                ),
+                              if (net.tunnel.killSwitch)
+                                _Chip(label: t.settingsKillSwitch),
+                              if (net.dns.applyToV2Ray)
+                                _Chip(label: t.connectDnsChip),
+                              if (net.routing.manageRules)
+                                _Chip(label: t.connectRoutingChip),
+                            ],
+                          ),
+                        ],
+                        if (active != null &&
+                            _protocolOf(active).toUpperCase() != 'V2RAY' &&
+                            active.protocolIds
+                                .map((e) => e.toUpperCase())
+                                .contains('V2RAY')) ...[
+                          const SizedBox(height: 8),
+                          Center(
+                            child: TextButton(
+                              onPressed: _busy
+                                  ? null
+                                  : () async {
+                                      await widget.store.setActiveProtocol(
+                                        active.deviceId,
+                                        'V2RAY',
+                                      );
+                                      if (!context.mounted) return;
+                                      if (!connected) {
+                                        await _onConnect(context);
+                                      }
+                                    },
+                              child: Text(t.connectSwitchToV2Ray),
                             ),
                           ),
                         ],
-                      ),
-                    ),
-                  ),
-                  const Spacer(),
-                  Text(
-                    _tunnelFootnote(t),
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    height: 48,
-                    child: FilledButton(
-                      onPressed: _busy ? null : () => _onConnect(context),
-                      child: _busy
-                          ? const SizedBox(
-                              height: 22,
-                              width: 22,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : Text(
-                              connected ? t.homeDisconnect : t.homeConnect,
+                        if (connected) ...[
+                          const SizedBox(height: 12),
+                          _TrafficStrip(
+                            stats: _traffic,
+                            t: t,
+                            durationLabel: _formatDuration(_sessionDuration),
+                          ),
+                        ],
+                        const SizedBox(height: 16),
+                        SubscriptionCard(
+                          profileName: active?.displayLabel,
+                          expiresAt: active?.expiresAt,
+                          onImport: widget.onAddProfile,
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            TextButton(
+                              onPressed: () async {
+                                final ok = await widget.vpn.platform
+                                    .openExternal(ApiConfig.privacyUrl);
+                                if (!context.mounted || ok) return;
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(ApiConfig.privacyUrl),
+                                  ),
+                                );
+                              },
+                              child: Text(t.connectPrivacy),
                             ),
+                            const Spacer(),
+                            Text(
+                              'AndVPN Mobile v${AppVersion.current}',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
-                ],
-              ),
+                );
+              },
             ),
           ),
         );
       },
     );
-  }
-
-  bool get _isIos => !kIsWeb && Platform.isIOS;
-
-  String _tunnelFootnote(AppLocalizations t) {
-    if (_isIos) return t.stubVpnIos;
-    if (!kIsWeb && Platform.isAndroid) return t.stubVpnAndroid;
-    return t.stubVpn;
   }
 
   Future<void> _onConnect(BuildContext context) async {
@@ -278,6 +444,8 @@ class _HomePageState extends State<HomePage> {
       setState(() => _busy = true);
       _heartbeat.stop();
       _stopTrafficPoll();
+      _stopDurationTick();
+      _setTunnelFlag(false);
       try {
         await widget.api.endSession(
           sessionToken: _sessionToken!,
@@ -303,12 +471,14 @@ class _HomePageState extends State<HomePage> {
     }
 
     setState(() => _busy = true);
+    _setTunnelFlag(true);
     final protocol = _protocolOf(active);
     final entry = active.preferredProtocol;
     final extras = widget.networkSettings.current.toTunnelExtras();
 
     final permitted = await widget.vpn.requestVpnPermission();
     if (!permitted) {
+      _setTunnelFlag(false);
       if (!mounted) return;
       setState(() => _busy = false);
       ScaffoldMessenger.of(this.context).showSnackBar(
@@ -345,6 +515,7 @@ class _HomePageState extends State<HomePage> {
       final interval = active.connection.heartbeatInterval;
       _heartbeat.start(session.sessionToken, intervalSecs: interval);
       _startTrafficPoll();
+      _startDurationTick();
 
       if (!mounted) return;
       setState(() => _sessionToken = session.sessionToken);
@@ -355,6 +526,8 @@ class _HomePageState extends State<HomePage> {
     } catch (e) {
       _heartbeat.stop();
       _stopTrafficPoll();
+      _stopDurationTick();
+      _setTunnelFlag(false);
       if (sessionToken != null) {
         try {
           await widget.api.endSession(
@@ -376,6 +549,155 @@ class _HomePageState extends State<HomePage> {
   }
 }
 
+class _ConnectOrb extends StatelessWidget {
+  const _ConnectOrb({
+    required this.connected,
+    required this.busy,
+    required this.blocked,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final bool connected;
+  final bool busy;
+  final bool blocked;
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color fill = connected
+        ? const Color(0xFF15803D)
+        : AndVpnTheme.primary;
+    final Color fillEnd = connected
+        ? const Color(0xFF166534)
+        : AndVpnTheme.primaryDark;
+    final glow = connected
+        ? const Color(0xFF22C55E)
+        : AndVpnTheme.primary;
+
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 180),
+      opacity: blocked ? 0.55 : 1,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onPressed,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
+            width: 148,
+            height: 148,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [fill, fillEnd],
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: glow.withValues(alpha: busy ? 0.28 : 0.22),
+                  blurRadius: busy ? 28 : 18,
+                  spreadRadius: busy ? 6 : 4,
+                ),
+              ],
+            ),
+            alignment: Alignment.center,
+            child: busy
+                ? const SizedBox(
+                    width: 28,
+                    height: 28,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: Colors.white,
+                    ),
+                  )
+                : Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 16,
+                      letterSpacing: 0.2,
+                    ),
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SelectorChip extends StatelessWidget {
+  const _SelectorChip({
+    required this.label,
+    required this.value,
+    required this.onTap,
+  });
+
+  final String label;
+  final String value;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Material(
+      color: theme.colorScheme.surface,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: theme.colorScheme.outline.withValues(alpha: 0.45),
+            ),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label.toUpperCase(),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.4,
+                        fontSize: 10,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      value,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.expand_more,
+                size: 20,
+                color: theme.colorScheme.primary,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _Chip extends StatelessWidget {
   const _Chip({required this.label, this.color});
 
@@ -389,15 +711,17 @@ class _Chip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: c.withValues(alpha: 0.12),
+        color: theme.colorScheme.surface.withValues(alpha: 0.85),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: c.withValues(alpha: 0.35)),
+        border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.4)),
       ),
       child: Text(
-        label,
+        label.toUpperCase(),
         style: theme.textTheme.labelSmall?.copyWith(
           color: c,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.3,
+          fontSize: 10,
         ),
       ),
     );
@@ -405,10 +729,15 @@ class _Chip extends StatelessWidget {
 }
 
 class _TrafficStrip extends StatelessWidget {
-  const _TrafficStrip({required this.stats, required this.t});
+  const _TrafficStrip({
+    required this.stats,
+    required this.t,
+    required this.durationLabel,
+  });
 
   final TrafficStats stats;
   final AppLocalizations t;
+  final String durationLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -420,18 +749,31 @@ class _TrafficStrip extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.7),
+          color: theme.colorScheme.outline.withValues(alpha: 0.4),
         ),
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+        color: theme.colorScheme.surface.withValues(alpha: 0.9),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            t.homeTraffic,
-            style: theme.textTheme.labelLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  t.homeTraffic,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Text(
+                '${t.connectDuration} $durationLabel',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
           ),
           if (stubNote) ...[
             const SizedBox(height: 4),
@@ -447,17 +789,19 @@ class _TrafficStrip extends StatelessWidget {
             children: [
               Expanded(
                 child: _TrafficCell(
-                  label: t.homeDownload,
+                  label: '↓ ${t.connectReceived}',
                   total: formatDataBytes(stats.rxBytes),
                   rate: stats.available ? formatRate(stats.rxRateBps) : '—',
+                  caption: t.connectSession,
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: _TrafficCell(
-                  label: t.homeUpload,
+                  label: '↑ ${t.connectSent}',
                   total: formatDataBytes(stats.txBytes),
                   rate: stats.available ? formatRate(stats.txRateBps) : '—',
+                  caption: t.connectSession,
                 ),
               ),
             ],
@@ -473,11 +817,13 @@ class _TrafficCell extends StatelessWidget {
     required this.label,
     required this.total,
     required this.rate,
+    this.caption,
   });
 
   final String label;
   final String total;
   final String rate;
+  final String? caption;
 
   @override
   Widget build(BuildContext context) {
@@ -485,23 +831,37 @@ class _TrafficCell extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: theme.textTheme.labelMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+            Text(
+              rate,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.primary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
         ),
+        if (caption != null)
+          Text(
+            caption!,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
         const SizedBox(height: 2),
         Text(
           total,
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.w700,
-          ),
-        ),
-        Text(
-          rate,
-          style: theme.textTheme.labelSmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
       ],

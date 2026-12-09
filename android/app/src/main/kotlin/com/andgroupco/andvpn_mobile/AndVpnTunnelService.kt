@@ -416,10 +416,10 @@ class AndVpnTunnelService : VpnService() {
         val mgr = getSystemService(NotificationManager::class.java) ?: return
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "AndVPN tunnel",
+            getString(R.string.tunnel_channel_name),
             NotificationManager.IMPORTANCE_LOW,
         ).apply {
-            description = "Shows while the VPN TUN interface is up"
+            description = getString(R.string.tunnel_channel_desc)
         }
         mgr.createNotificationChannel(channel)
     }
@@ -449,7 +449,7 @@ class AndVpnTunnelService : VpnService() {
             else -> "TUN up ($protocol) — engine stub"
         }
         return builder
-            .setContentTitle("AndVPN")
+            .setContentTitle(getString(R.string.tunnel_notification_title))
             .setContentText(text)
             .setSmallIcon(android.R.drawable.ic_lock_lock)
             .setContentIntent(pi)

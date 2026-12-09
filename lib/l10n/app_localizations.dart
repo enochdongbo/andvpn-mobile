@@ -22,9 +22,10 @@ class AppLocalizations {
   static final Map<String, Map<String, String>> _strings = {
     'en': {
       'appName': 'AndVPN',
-      'tagline': 'Secure connection',
+      'tagline': 'One client. Every protocol.',
       'navHome': 'Connect',
       'navConfigs': 'Profiles',
+      'navServers': 'Servers',
       'navSettings': 'Settings',
       'homeTitle': 'Connect',
       'homeHint': 'Import a profile, then connect. Tunnel engines run on-device.',
@@ -34,6 +35,7 @@ class AppLocalizations {
       'homeConnected': 'Connected',
       'homeReady': 'Ready to connect',
       'homeNoProfile': 'No profile selected — import one in Profiles.',
+      'homeImportHint': 'Add a profile with + or the QR button to connect.',
       'homeSessionOk': 'Connected',
       'homeSessionFail': 'Connect failed',
       'homeVpnPermissionDenied':
@@ -43,11 +45,94 @@ class AppLocalizations {
       'homeHeartbeatOn': 'Heartbeat active',
       'homeTraffic': 'Data usage',
       'homeTrafficStub': 'Counters appear when the tunnel reports traffic.',
+      'homeTrafficLive': 'Live from tunnel',
       'homeDownload': 'Download',
       'homeUpload': 'Upload',
       'homePickProfile': 'Choose profile',
+      'homeDuration': 'Session {duration}',
+      'connectProtocol': 'Protocol',
+      'connectServer': 'Server',
+      'connectDnsChip': 'DNS',
+      'connectRoutingChip': 'Routing',
+      'connectDuration': 'Duration',
+      'connectReceived': 'Received',
+      'connectSent': 'Sent',
+      'connectSession': 'This connection',
+      'connectPrivacy': 'Privacy Policy',
+      'connectSwitchToV2Ray': 'Switch to V2Ray & Connect',
+      'protocolChoose': 'Choose protocol',
+      'protocolConfigured': 'Configured on this profile',
+      'protocolPlanned': 'Not in this profile',
+      'serversTitle': 'Locations',
+      'serversSubtitle':
+          'Servers come from your imported .andvpn. Until then the list stays empty.',
+      'serversNeedProfile': 'Import and select a profile to see its servers.',
+      'serversEmpty': 'No servers yet — import a config in Profiles.',
+      'serversCurrent': 'Current',
+      'serversLoad': 'Load',
+      'configsSubtitle':
+          'Every imported .andvpn is saved on this device. Switch any time.',
+      'subscriptionTitle': 'Subscription',
+      'subscriptionEmpty': 'No profile yet',
+      'subscriptionImportCta': 'Import config',
+      'configsSwitchTitle': 'Switch profile?',
+      'configsSwitchBody':
+          'AndVPN is connected. Switching to “{name}” will disconnect the current tunnel first.',
+      'configsSwitchConfirm': 'Disconnect & switch',
+      'configsRenameBlocked':
+          'Disconnect or switch to another profile before renaming the connected one.',
+      'subscriptionNoExpiry': 'No expiry',
+      'subscriptionExpired': 'Expired',
+      'subscriptionExpiredOn': 'Expired {date}',
+      'subscriptionExpiresToday': 'Expires today',
+      'subscriptionExpiresOn': 'Expires {date}',
+      'subscriptionDayLeft': '1 day left',
+      'subscriptionDaysLeft': '{n} days left',
+      'settingsHubHint':
+          'Open a category. Each page keeps one job — connection, DNS, routing, or app info.',
+      'settingsNetworkGroup': 'Network',
+      'settingsAppGroup': 'App',
+      'settingsNavTunnelHint': 'Kill switch and what traffic enters the tunnel.',
+      'settingsNavDnsHint': 'Resolvers, FakeDNS, and DNS options.',
+      'settingsNavRoutingHint': 'Domain strategy, rules, and geo assets.',
+      'settingsNavSubscriptionHint': 'Auto-update, announcements, and User-Agent.',
+      'settingsNavSpeedTestHint': 'Latency probe method and endpoints.',
+      'settingsNavAdvancedHint': 'Proxy sharing and on-demand preferences.',
+      'settingsNavAboutHint': 'Version, privileges, privacy, and backends.',
+      'settingsDnsOptions': 'DNS options',
+      'settingsDnsOptionsHint': 'Engine logging and fallback behaviour.',
+      'settingsDnsLog': 'DNS log',
+      'settingsDnsLogHint': 'Tag DNS queries in core logs when supported.',
+      'settingsDnsDisableCache': 'Disable cache',
+      'settingsDnsDisableCacheHint': 'Skip DNS response caching.',
+      'settingsDnsDisableFallback': 'Disable fallback',
+      'settingsDnsDisableFallbackHint': 'Do not fall back to other DNS servers.',
+      'settingsDnsDisableFallbackIfMatch': 'Disable fallback if match',
+      'settingsDnsDisableFallbackIfMatchHint':
+          'Skip fallback when a domain rule already matched.',
+      'settingsGeoAssets': 'Geo assets',
+      'settingsGeoAssetsHint':
+          'Keep bundled geosite/geoip intact. Import hooks wait for a helper.',
+      'settingsGeoImportUrl': 'Import from URL',
+      'settingsGeoImportFile': 'Import from file',
+      'settingsGeoDownload': 'Download assets',
+      'settingsGeoStubNote': 'Desktop helper applies files — stub on mobile.',
+      'settingsAboutBody':
+          'AndVPN is developed by EKD Digital, a faith-driven software company creating ethical, innovative technology that serves businesses, communities, and people worldwide.',
+      'settingsCompanyWebsite': 'Visit website',
+      'settingsPrivileges': 'Privileges',
+      'settingsPrivilegesBodyMobile':
+          'Android asks once for VPN permission to create the tunnel. iOS requires a Network Extension entitlement before a live Packet Tunnel can run.',
+      'settingsHelper': 'AndVPN Helper',
+      'settingsHelperUnavailable': 'Unavailable',
+      'settingsHelperUnavailableMobile':
+          'Desktop helper is not used on mobile — the OS VPN permission covers tunnel control.',
+      'settingsPrivacyHint': 'How AndVPN handles your data.',
+      'settingsProtocolsHint':
+          'V2Ray, OpenVPN, and WireGuard use drop-in engines when present. Other protocols stay planned until wired.',
       'configsTitle': 'Profiles',
-      'configsEmpty': 'No profiles yet. Import .andvpn JSON (v1 or v2 manifest).',
+      'configsEmpty':
+          'No profiles yet. Paste .andvpn JSON, andvpn://, or a share URI (from a QR scan).',
       'configsPingAll': 'Ping all',
       'configsPingStub': 'Ping is a placeholder until the platform probe lands.',
       'configsPingDone': 'TCP ping finished',
@@ -59,11 +144,14 @@ class AppLocalizations {
       'configsSortRecent': 'Recent',
       'configsSortPing': 'Ping',
       'configsImport': 'Import',
-      'configsImportHint': 'Paste .andvpn JSON (v1 config or v2 manifest)',
+      'configsImportHint':
+          'Paste .andvpn JSON, andvpn:// URI, or share link (vmess/vless/…). Scan a QR elsewhere, then paste here.',
       'configsImportAction': 'Import',
       'configsImportOk': 'Profile imported',
       'configsImportFail': 'Import failed',
       'configsImportFailed': 'Import failed',
+      'configsImportClipboard': 'Paste clipboard',
+      'configsImportClipboardEmpty': 'Clipboard is empty',
       'configsRemove': 'Remove',
       'configsRename': 'Rename',
       'configsRenameHint': 'Display name',
@@ -80,6 +168,27 @@ class AppLocalizations {
       'shareQrHint': 'Scan to import on another device.',
       'shareQrDeferred': 'QR deferred — keeps the app small.',
       'shareQrCrowded': 'URI is long; QR would be hard to scan.',
+      'shareExportFile': 'Export .andvpn file',
+      'shareExported': 'Shared / exported.',
+      'shareExportFailed': 'Could not export the file.',
+      'importTitle': 'Add a profile',
+      'importHint':
+          'Pick one way to import. Each import is saved as its own profile — nothing is overwritten.',
+      'importFileTitle': 'Import file / Open .andvpn',
+      'importFileSub':
+          '.andvpn, WireGuard .conf or OpenVPN .ovpn — or Open with AndVPN from Files',
+      'importScanTitle': 'Scan QR code',
+      'importScanSub': 'Use your camera',
+      'importImageTitle': 'Upload QR image',
+      'importImageSub': 'PNG / JPG of the QR code — no camera needed',
+      'importOr': 'or paste',
+      'importPasteLabel': 'Paste config or andvpn:// link',
+      'importPastePlaceholder': 'andvpn://… or { … } or [Interface] / [Peer] …',
+      'importApply': 'Import pasted config',
+      'qrHint': 'Point your camera at the QR code from the AndVPN dashboard.',
+      'qrClose': 'Close',
+      'qrNotFound': 'No QR code found in that image.',
+      'qrBadImage': 'Could not read that image file.',
       'settingsTitle': 'Settings',
       'settingsApi': 'API host',
       'settingsLanguage': 'Language',
@@ -113,8 +222,17 @@ class AppLocalizations {
       'settingsManageRulesHint':
           'When on, engines may append AndVPN rules without dropping existing geo routing.',
       'settingsDomainStrategy': 'Domain strategy',
+      'settingsRoutingRules': 'Rules',
+      'settingsRoutingRulesEmpty': 'No custom rules yet',
+      'settingsRoutingRulesCount': '{count} rules',
+      'settingsRuleAdd': 'Add rule',
+      'settingsRuleEdit': 'Edit rule',
+      'settingsRuleName': 'Name',
+      'settingsRuleAction': 'Action',
+      'settingsRuleDomains': 'Domains',
+      'settingsRuleIps': 'IPs / CIDRs',
       'settingsRoutingNote':
-          'Full rule editor matches desktop; mobile keeps strategy + manage toggle for now.',
+          'Lite rule CRUD (domains/IPs + proxy/direct/block). Geo asset import stays on desktop for now. Rules pass to the engine via startTunnel extras.',
       'settingsSubAutoUpdate': 'Auto-update subscription',
       'settingsSubAnnouncements': 'Show announcements',
       'settingsSubHwid': 'Send hardware ID',
@@ -152,9 +270,10 @@ class AppLocalizations {
     },
     'zh': {
       'appName': 'AndVPN',
-      'tagline': '安全连接',
+      'tagline': '一个客户端，全部协议。',
       'navHome': '连接',
       'navConfigs': '配置',
+      'navServers': '服务器',
       'navSettings': '设置',
       'homeTitle': '连接',
       'homeHint': '导入配置后连接。隧道引擎在设备本地运行。',
@@ -164,6 +283,7 @@ class AppLocalizations {
       'homeConnected': '已连接',
       'homeReady': '准备连接',
       'homeNoProfile': '未选择配置 — 请在“配置”中导入。',
+      'homeImportHint': '点 + 或二维码按钮添加配置后即可连接。',
       'homeSessionOk': '已连接',
       'homeSessionFail': '连接失败',
       'homeVpnPermissionDenied': '未授予 VPN 权限 — 请在系统对话框中允许。',
@@ -172,11 +292,84 @@ class AppLocalizations {
       'homeHeartbeatOn': '心跳运行中',
       'homeTraffic': '流量使用',
       'homeTrafficStub': '隧道上报计数后显示流量。',
+      'homeTrafficLive': '隧道实时',
       'homeDownload': '下载',
       'homeUpload': '上传',
       'homePickProfile': '选择配置',
+      'homeDuration': '会话 {duration}',
+      'connectProtocol': '协议',
+      'connectServer': '服务器',
+      'connectDnsChip': 'DNS',
+      'connectRoutingChip': '路由',
+      'connectDuration': '时长',
+      'connectReceived': '接收',
+      'connectSent': '发送',
+      'connectSession': '本次连接',
+      'connectPrivacy': '隐私政策',
+      'connectSwitchToV2Ray': '切换到 V2Ray 并连接',
+      'protocolChoose': '选择协议',
+      'protocolConfigured': '此配置已包含',
+      'protocolPlanned': '此配置未包含',
+      'serversTitle': '节点',
+      'serversSubtitle': '服务器来自已导入的 .andvpn。未导入前列表为空。',
+      'serversNeedProfile': '导入并选择配置后可查看服务器列表。',
+      'serversEmpty': '暂无服务器 — 请在配置中导入。',
+      'serversCurrent': '当前',
+      'serversLoad': '负载',
+      'configsSubtitle': '每次导入的 .andvpn 都保存在本机，可随时切换。',
+      'subscriptionTitle': '订阅',
+      'subscriptionEmpty': '暂无配置',
+      'subscriptionImportCta': '导入配置',
+      'configsSwitchTitle': '切换配置？',
+      'configsSwitchBody': 'AndVPN 已连接。切换到“{name}”会先断开当前隧道。',
+      'configsSwitchConfirm': '断开并切换',
+      'configsRenameBlocked': '请先断开或切换到其他配置，再重命名当前已连接的配置。',
+      'subscriptionNoExpiry': '无到期',
+      'subscriptionExpired': '已过期',
+      'subscriptionExpiredOn': '已于 {date} 过期',
+      'subscriptionExpiresToday': '今天到期',
+      'subscriptionExpiresOn': '到期 {date}',
+      'subscriptionDayLeft': '剩余 1 天',
+      'subscriptionDaysLeft': '剩余 {n} 天',
+      'settingsHubHint': '打开分类。每页只做一件事 — 连接、DNS、路由或应用信息。',
+      'settingsNetworkGroup': '网络',
+      'settingsAppGroup': '应用',
+      'settingsNavTunnelHint': '断网保护与进入隧道的流量。',
+      'settingsNavDnsHint': '解析器、FakeDNS 与 DNS 选项。',
+      'settingsNavRoutingHint': '域名策略、规则与 geo 资源。',
+      'settingsNavSubscriptionHint': '自动更新、公告与 User-Agent。',
+      'settingsNavSpeedTestHint': '延迟探测方式与端点。',
+      'settingsNavAdvancedHint': '代理共享与按需偏好。',
+      'settingsNavAboutHint': '版本、权限、隐私与协议后端。',
+      'settingsDnsOptions': 'DNS 选项',
+      'settingsDnsOptionsHint': '引擎日志与回退行为。',
+      'settingsDnsLog': 'DNS 日志',
+      'settingsDnsLogHint': '支持时在核心日志中标记 DNS 查询。',
+      'settingsDnsDisableCache': '禁用缓存',
+      'settingsDnsDisableCacheHint': '跳过 DNS 响应缓存。',
+      'settingsDnsDisableFallback': '禁用回退',
+      'settingsDnsDisableFallbackHint': '不回退到其他 DNS 服务器。',
+      'settingsDnsDisableFallbackIfMatch': '匹配时禁用回退',
+      'settingsDnsDisableFallbackIfMatchHint': '域名规则已匹配时跳过回退。',
+      'settingsGeoAssets': 'Geo 资源',
+      'settingsGeoAssetsHint': '保留捆绑 geosite/geoip。导入钩子等待 helper。',
+      'settingsGeoImportUrl': '从 URL 导入',
+      'settingsGeoImportFile': '从文件导入',
+      'settingsGeoDownload': '下载资源',
+      'settingsGeoStubNote': '桌面 helper 应用文件 — 移动端为占位。',
+      'settingsAboutBody':
+          'AndVPN 由 EKD Digital 开发。我们是一家以信仰为驱动的软件公司，打造服务企业、社区与全球用户的伦理创新技术。',
+      'settingsCompanyWebsite': '访问网站',
+      'settingsPrivileges': '权限',
+      'settingsPrivilegesBodyMobile':
+          'Android 会一次性请求 VPN 权限以创建隧道。iOS 需 Network Extension entitlement 后才能运行真实 Packet Tunnel。',
+      'settingsHelper': 'AndVPN Helper',
+      'settingsHelperUnavailable': '不可用',
+      'settingsHelperUnavailableMobile': '移动端不使用桌面 Helper — 系统 VPN 权限负责隧道控制。',
+      'settingsPrivacyHint': 'AndVPN 如何处理你的数据。',
+      'settingsProtocolsHint': '存在 drop-in 引擎时使用 V2Ray、OpenVPN、WireGuard。其他协议在接入前为计划中。',
       'configsTitle': '配置文件',
-      'configsEmpty': '暂无配置。可粘贴 .andvpn JSON（v1 或 v2 清单）。',
+      'configsEmpty': '暂无配置。可粘贴 .andvpn JSON、andvpn:// 或分享链接（可先扫二维码再粘贴）。',
       'configsPingAll': '全部测速',
       'configsPingStub': '测速为占位，待平台探测接入。',
       'configsPingDone': 'TCP 测速完成',
@@ -188,11 +381,14 @@ class AppLocalizations {
       'configsSortRecent': '最近',
       'configsSortPing': '延迟',
       'configsImport': '导入',
-      'configsImportHint': '粘贴 .andvpn JSON（v1 配置或 v2 清单）',
+      'configsImportHint':
+          '粘贴 .andvpn JSON、andvpn:// 或分享链接（vmess/vless/…）。可先用系统相机扫码再粘贴。',
       'configsImportAction': '导入',
       'configsImportOk': '已导入配置',
       'configsImportFail': '导入失败',
       'configsImportFailed': '导入失败',
+      'configsImportClipboard': '粘贴剪贴板',
+      'configsImportClipboardEmpty': '剪贴板为空',
       'configsRemove': '删除',
       'configsRename': '重命名',
       'configsRenameHint': '显示名称',
@@ -209,6 +405,25 @@ class AppLocalizations {
       'shareQrHint': '扫描后可在其他设备导入。',
       'shareQrDeferred': '二维码暂缓 — 保持应用体积小。',
       'shareQrCrowded': 'URI 过长，二维码难以扫描。',
+      'shareExportFile': '导出 .andvpn 文件',
+      'shareExported': '已分享/导出。',
+      'shareExportFailed': '无法导出文件。',
+      'importTitle': '添加配置',
+      'importHint': '选择一种导入方式。每次导入都会另存为独立配置，不会覆盖已有项。',
+      'importFileTitle': '导入文件 / 打开 .andvpn',
+      'importFileSub': '.andvpn、WireGuard .conf 或 OpenVPN .ovpn — 也可在文件中用 AndVPN 打开',
+      'importScanTitle': '扫描二维码',
+      'importScanSub': '使用相机',
+      'importImageTitle': '上传二维码图片',
+      'importImageSub': '二维码的 PNG / JPG — 无需相机',
+      'importOr': '或粘贴',
+      'importPasteLabel': '粘贴配置或 andvpn:// 链接',
+      'importPastePlaceholder': 'andvpn://… 或 { … } 或 [Interface] / [Peer] …',
+      'importApply': '导入粘贴的配置',
+      'qrHint': '将相机对准 AndVPN 控制台的二维码。',
+      'qrClose': '关闭',
+      'qrNotFound': '图片中未找到二维码。',
+      'qrBadImage': '无法读取该图片。',
       'settingsTitle': '设置',
       'settingsApi': 'API 主机',
       'settingsLanguage': '语言',
@@ -241,7 +456,17 @@ class AppLocalizations {
       'settingsManageRules': '管理路由规则',
       'settingsManageRulesHint': '开启后可追加 AndVPN 规则而不丢弃既有 geo 路由。',
       'settingsDomainStrategy': '域名策略',
-      'settingsRoutingNote': '完整规则编辑与桌面一致；移动端暂保留策略与开关。',
+      'settingsRoutingRules': '规则',
+      'settingsRoutingRulesEmpty': '暂无自定义规则',
+      'settingsRoutingRulesCount': '{count} 条规则',
+      'settingsRuleAdd': '添加规则',
+      'settingsRuleEdit': '编辑规则',
+      'settingsRuleName': '名称',
+      'settingsRuleAction': '动作',
+      'settingsRuleDomains': '域名',
+      'settingsRuleIps': 'IP / CIDR',
+      'settingsRoutingNote':
+          '轻量规则编辑（域名/IP + proxy/direct/block）。Geo 资源导入仍在桌面端。规则经 startTunnel extras 传给引擎。',
       'settingsSubAutoUpdate': '自动更新订阅',
       'settingsSubAnnouncements': '显示公告',
       'settingsSubHwid': '发送硬件 ID',
@@ -277,9 +502,10 @@ class AppLocalizations {
     },
     'fr': {
       'appName': 'AndVPN',
-      'tagline': 'Connexion sécurisée',
+      'tagline': 'Un client. Tous les protocoles.',
       'navHome': 'Connexion',
       'navConfigs': 'Profils',
+      'navServers': 'Serveurs',
       'navSettings': 'Réglages',
       'homeTitle': 'Connexion',
       'homeHint':
@@ -290,6 +516,7 @@ class AppLocalizations {
       'homeConnected': 'Connecté',
       'homeReady': 'Prêt à connecter',
       'homeNoProfile': 'Aucun profil — importez-en un dans Profils.',
+      'homeImportHint': 'Ajoutez un profil avec + ou le bouton QR pour vous connecter.',
       'homeSessionOk': 'Connecté',
       'homeSessionFail': 'Échec de connexion',
       'homeVpnPermissionDenied':
@@ -299,12 +526,94 @@ class AppLocalizations {
       'homeHeartbeatOn': 'Heartbeat actif',
       'homeTraffic': 'Utilisation des données',
       'homeTrafficStub': 'Compteurs visibles quand le tunnel les rapporte.',
+      'homeTrafficLive': 'En direct du tunnel',
       'homeDownload': 'Téléchargement',
       'homeUpload': 'Envoi',
       'homePickProfile': 'Choisir un profil',
+      'homeDuration': 'Session {duration}',
+      'connectProtocol': 'Protocole',
+      'connectServer': 'Serveur',
+      'connectDnsChip': 'DNS',
+      'connectRoutingChip': 'Routage',
+      'connectDuration': 'Durée',
+      'connectReceived': 'Reçu',
+      'connectSent': 'Envoyé',
+      'connectSession': 'Cette connexion',
+      'connectPrivacy': 'Politique de confidentialité',
+      'connectSwitchToV2Ray': 'Passer à V2Ray et connecter',
+      'protocolChoose': 'Choisir le protocole',
+      'protocolConfigured': 'Configuré sur ce profil',
+      'protocolPlanned': 'Absent de ce profil',
+      'serversTitle': 'Emplacements',
+      'serversSubtitle':
+          'Les serveurs viennent de votre .andvpn importé. Sinon la liste reste vide.',
+      'serversNeedProfile': 'Importez et sélectionnez un profil pour voir ses serveurs.',
+      'serversEmpty': 'Aucun serveur — importez un profil.',
+      'serversCurrent': 'Actuel',
+      'serversLoad': 'Charge',
+      'configsSubtitle':
+          'Chaque .andvpn importé est enregistré ici. Changez quand vous voulez.',
+      'subscriptionTitle': 'Abonnement',
+      'subscriptionEmpty': 'Aucun profil',
+      'subscriptionImportCta': 'Importer',
+      'configsSwitchTitle': 'Changer de profil ?',
+      'configsSwitchBody':
+          'AndVPN est connecté. Passer à « {name} » déconnectera d’abord le tunnel.',
+      'configsSwitchConfirm': 'Déconnecter et changer',
+      'configsRenameBlocked':
+          'Déconnectez ou changez de profil avant de renommer celui qui est connecté.',
+      'subscriptionNoExpiry': 'Sans expiration',
+      'subscriptionExpired': 'Expiré',
+      'subscriptionExpiredOn': 'Expiré le {date}',
+      'subscriptionExpiresToday': 'Expire aujourd’hui',
+      'subscriptionExpiresOn': 'Expire le {date}',
+      'subscriptionDayLeft': '1 jour restant',
+      'subscriptionDaysLeft': '{n} jours restants',
+      'settingsHubHint':
+          'Ouvrez une catégorie. Chaque page a un seul rôle — connexion, DNS, routage ou infos.',
+      'settingsNetworkGroup': 'Réseau',
+      'settingsAppGroup': 'Application',
+      'settingsNavTunnelHint': 'Kill switch et trafic dans le tunnel.',
+      'settingsNavDnsHint': 'Résolveurs, FakeDNS et options DNS.',
+      'settingsNavRoutingHint': 'Stratégie de domaine, règles et geo.',
+      'settingsNavSubscriptionHint': 'MàJ auto, annonces et User-Agent.',
+      'settingsNavSpeedTestHint': 'Méthode et points de latence.',
+      'settingsNavAdvancedHint': 'Partage proxy et à la demande.',
+      'settingsNavAboutHint': 'Version, privilèges, confidentialité et backends.',
+      'settingsDnsOptions': 'Options DNS',
+      'settingsDnsOptionsHint': 'Journaux moteur et repli.',
+      'settingsDnsLog': 'Journal DNS',
+      'settingsDnsLogHint': 'Marquer les requêtes DNS dans les logs si supporté.',
+      'settingsDnsDisableCache': 'Désactiver le cache',
+      'settingsDnsDisableCacheHint': 'Ignorer le cache DNS.',
+      'settingsDnsDisableFallback': 'Désactiver le repli',
+      'settingsDnsDisableFallbackHint': 'Ne pas basculer vers d’autres DNS.',
+      'settingsDnsDisableFallbackIfMatch': 'Pas de repli si correspondance',
+      'settingsDnsDisableFallbackIfMatchHint':
+          'Ignorer le repli si une règle de domaine a déjà matché.',
+      'settingsGeoAssets': 'Ressources geo',
+      'settingsGeoAssetsHint':
+          'Garder geosite/geoip intégrés. Import attend un helper.',
+      'settingsGeoImportUrl': 'Importer depuis une URL',
+      'settingsGeoImportFile': 'Importer depuis un fichier',
+      'settingsGeoDownload': 'Télécharger',
+      'settingsGeoStubNote': 'Helper bureau applique les fichiers — stub mobile.',
+      'settingsAboutBody':
+          'AndVPN est développé par EKD Digital, une société logicielle fondée sur la foi qui crée une technologie éthique au service des entreprises, des communautés et des personnes.',
+      'settingsCompanyWebsite': 'Visiter le site',
+      'settingsPrivileges': 'Privilèges',
+      'settingsPrivilegesBodyMobile':
+          'Android demande une fois la permission VPN. iOS exige un entitlement Network Extension pour un Packet Tunnel réel.',
+      'settingsHelper': 'AndVPN Helper',
+      'settingsHelperUnavailable': 'Indisponible',
+      'settingsHelperUnavailableMobile':
+          'Le helper bureau n’est pas utilisé sur mobile — la permission VPN système suffit.',
+      'settingsPrivacyHint': 'Comment AndVPN traite vos données.',
+      'settingsProtocolsHint':
+          'V2Ray, OpenVPN et WireGuard utilisent des moteurs drop-in. Les autres restent planifiés.',
       'configsTitle': 'Profils',
       'configsEmpty':
-          'Aucun profil. Collez du JSON .andvpn (v1 ou manifeste v2).',
+          'Aucun profil. Collez du JSON .andvpn, andvpn:// ou un lien (scan QR puis collage).',
       'configsPingAll': 'Ping tout',
       'configsPingStub': 'Le ping est un placeholder jusqu’à la sonde native.',
       'configsPingDone': 'Ping TCP terminé',
@@ -316,11 +625,14 @@ class AppLocalizations {
       'configsSortRecent': 'Récent',
       'configsSortPing': 'Ping',
       'configsImport': 'Importer',
-      'configsImportHint': 'Collez le JSON .andvpn (config v1 ou manifeste v2)',
+      'configsImportHint':
+          'Collez du JSON .andvpn, URI andvpn:// ou lien (vmess/vless/…). Scannez un QR ailleurs, puis collez.',
       'configsImportAction': 'Importer',
       'configsImportOk': 'Profil importé',
       'configsImportFail': 'Échec import',
       'configsImportFailed': 'Échec import',
+      'configsImportClipboard': 'Coller le presse-papiers',
+      'configsImportClipboardEmpty': 'Presse-papiers vide',
       'configsRemove': 'Supprimer',
       'configsRename': 'Renommer',
       'configsRenameHint': 'Nom affiché',
@@ -337,6 +649,27 @@ class AppLocalizations {
       'shareQrHint': 'Scannez pour importer sur un autre appareil.',
       'shareQrDeferred': 'QR différé — garde l’app légère.',
       'shareQrCrowded': 'URI trop long ; le QR serait illisible.',
+      'shareExportFile': 'Exporter le fichier .andvpn',
+      'shareExported': 'Partagé / exporté.',
+      'shareExportFailed': 'Impossible d’exporter le fichier.',
+      'importTitle': 'Ajouter un profil',
+      'importHint':
+          'Choisissez une méthode d’importation. Chaque import est enregistré séparément, sans remplacer les autres.',
+      'importFileTitle': 'Importer / Ouvrir .andvpn',
+      'importFileSub':
+          '.andvpn, WireGuard .conf ou OpenVPN .ovpn — ou Ouvrir avec AndVPN depuis Fichiers',
+      'importScanTitle': 'Scanner un code QR',
+      'importScanSub': 'Utiliser votre caméra',
+      'importImageTitle': 'Importer une image QR',
+      'importImageSub': 'Image PNG / JPG du code QR — aucune caméra nécessaire',
+      'importOr': 'ou coller',
+      'importPasteLabel': 'Coller une configuration ou un lien andvpn://',
+      'importPastePlaceholder': 'andvpn://… ou { … } ou [Interface] / [Peer] …',
+      'importApply': 'Importer la config collée',
+      'qrHint': 'Pointez votre caméra vers le code QR du tableau de bord AndVPN.',
+      'qrClose': 'Fermer',
+      'qrNotFound': 'Aucun code QR trouvé dans cette image.',
+      'qrBadImage': 'Impossible de lire ce fichier image.',
       'settingsTitle': 'Réglages',
       'settingsApi': 'Hôte API',
       'settingsLanguage': 'Langue',
@@ -372,8 +705,17 @@ class AppLocalizations {
       'settingsManageRulesHint':
           'Si activé, les moteurs peuvent ajouter des règles AndVPN sans supprimer le geo existant.',
       'settingsDomainStrategy': 'Stratégie de domaine',
+      'settingsRoutingRules': 'Règles',
+      'settingsRoutingRulesEmpty': 'Aucune règle personnalisée',
+      'settingsRoutingRulesCount': '{count} règles',
+      'settingsRuleAdd': 'Ajouter une règle',
+      'settingsRuleEdit': 'Modifier la règle',
+      'settingsRuleName': 'Nom',
+      'settingsRuleAction': 'Action',
+      'settingsRuleDomains': 'Domaines',
+      'settingsRuleIps': 'IP / CIDR',
       'settingsRoutingNote':
-          'L’éditeur complet suit le bureau ; mobile garde stratégie + bascule pour l’instant.',
+          'CRUD léger (domaines/IP + proxy/direct/block). Import geo encore sur le bureau. Les règles passent au moteur via startTunnel.',
       'settingsSubAutoUpdate': 'MàJ auto de l’abonnement',
       'settingsSubAnnouncements': 'Afficher les annonces',
       'settingsSubHwid': 'Envoyer l’ID matériel',
@@ -422,6 +764,7 @@ class AppLocalizations {
   String get tagline => _t('tagline');
   String get navHome => _t('navHome');
   String get navConfigs => _t('navConfigs');
+  String get navServers => _t('navServers');
   String get navSettings => _t('navSettings');
   String get homeTitle => _t('homeTitle');
   String get homeHint => _t('homeHint');
@@ -431,6 +774,7 @@ class AppLocalizations {
   String get homeConnected => _t('homeConnected');
   String get homeReady => _t('homeReady');
   String get homeNoProfile => _t('homeNoProfile');
+  String get homeImportHint => _t('homeImportHint');
   String get homeSessionOk => _t('homeSessionOk');
   String get homeSessionFail => _t('homeSessionFail');
   String get homeVpnPermissionDenied => _t('homeVpnPermissionDenied');
@@ -438,9 +782,85 @@ class AppLocalizations {
   String get homeHeartbeatOn => _t('homeHeartbeatOn');
   String get homeTraffic => _t('homeTraffic');
   String get homeTrafficStub => _t('homeTrafficStub');
+  String get homeTrafficLive => _t('homeTrafficLive');
   String get homeDownload => _t('homeDownload');
   String get homeUpload => _t('homeUpload');
   String get homePickProfile => _t('homePickProfile');
+  String homeDuration(String duration) =>
+      _t('homeDuration').replaceAll('{duration}', duration);
+  String get connectProtocol => _t('connectProtocol');
+  String get connectServer => _t('connectServer');
+  String get connectDnsChip => _t('connectDnsChip');
+  String get connectRoutingChip => _t('connectRoutingChip');
+  String get connectDuration => _t('connectDuration');
+  String get connectReceived => _t('connectReceived');
+  String get connectSent => _t('connectSent');
+  String get connectSession => _t('connectSession');
+  String get connectPrivacy => _t('connectPrivacy');
+  String get connectSwitchToV2Ray => _t('connectSwitchToV2Ray');
+  String get protocolChoose => _t('protocolChoose');
+  String get protocolConfigured => _t('protocolConfigured');
+  String get protocolPlanned => _t('protocolPlanned');
+  String get serversTitle => _t('serversTitle');
+  String get serversSubtitle => _t('serversSubtitle');
+  String get serversNeedProfile => _t('serversNeedProfile');
+  String get serversEmpty => _t('serversEmpty');
+  String get serversCurrent => _t('serversCurrent');
+  String get serversLoad => _t('serversLoad');
+  String get configsSubtitle => _t('configsSubtitle');
+  String get subscriptionTitle => _t('subscriptionTitle');
+  String get subscriptionEmpty => _t('subscriptionEmpty');
+  String get subscriptionImportCta => _t('subscriptionImportCta');
+  String get configsSwitchTitle => _t('configsSwitchTitle');
+  String configsSwitchBody(String name) =>
+      _t('configsSwitchBody').replaceAll('{name}', name);
+  String get configsSwitchConfirm => _t('configsSwitchConfirm');
+  String get configsRenameBlocked => _t('configsRenameBlocked');
+  String expiryString(String key, {Map<String, String>? params}) {
+    var s = _t(key);
+    params?.forEach((k, v) => s = s.replaceAll('{$k}', v));
+    return s;
+  }
+
+  String get settingsHubHint => _t('settingsHubHint');
+  String get settingsNetworkGroup => _t('settingsNetworkGroup');
+  String get settingsAppGroup => _t('settingsAppGroup');
+  String get settingsNavTunnelHint => _t('settingsNavTunnelHint');
+  String get settingsNavDnsHint => _t('settingsNavDnsHint');
+  String get settingsNavRoutingHint => _t('settingsNavRoutingHint');
+  String get settingsNavSubscriptionHint => _t('settingsNavSubscriptionHint');
+  String get settingsNavSpeedTestHint => _t('settingsNavSpeedTestHint');
+  String get settingsNavAdvancedHint => _t('settingsNavAdvancedHint');
+  String get settingsNavAboutHint => _t('settingsNavAboutHint');
+  String get settingsDnsOptions => _t('settingsDnsOptions');
+  String get settingsDnsOptionsHint => _t('settingsDnsOptionsHint');
+  String get settingsDnsLog => _t('settingsDnsLog');
+  String get settingsDnsLogHint => _t('settingsDnsLogHint');
+  String get settingsDnsDisableCache => _t('settingsDnsDisableCache');
+  String get settingsDnsDisableCacheHint => _t('settingsDnsDisableCacheHint');
+  String get settingsDnsDisableFallback => _t('settingsDnsDisableFallback');
+  String get settingsDnsDisableFallbackHint =>
+      _t('settingsDnsDisableFallbackHint');
+  String get settingsDnsDisableFallbackIfMatch =>
+      _t('settingsDnsDisableFallbackIfMatch');
+  String get settingsDnsDisableFallbackIfMatchHint =>
+      _t('settingsDnsDisableFallbackIfMatchHint');
+  String get settingsGeoAssets => _t('settingsGeoAssets');
+  String get settingsGeoAssetsHint => _t('settingsGeoAssetsHint');
+  String get settingsGeoImportUrl => _t('settingsGeoImportUrl');
+  String get settingsGeoImportFile => _t('settingsGeoImportFile');
+  String get settingsGeoDownload => _t('settingsGeoDownload');
+  String get settingsGeoStubNote => _t('settingsGeoStubNote');
+  String get settingsAboutBody => _t('settingsAboutBody');
+  String get settingsCompanyWebsite => _t('settingsCompanyWebsite');
+  String get settingsPrivileges => _t('settingsPrivileges');
+  String get settingsPrivilegesBodyMobile => _t('settingsPrivilegesBodyMobile');
+  String get settingsHelper => _t('settingsHelper');
+  String get settingsHelperUnavailable => _t('settingsHelperUnavailable');
+  String get settingsHelperUnavailableMobile =>
+      _t('settingsHelperUnavailableMobile');
+  String get settingsPrivacyHint => _t('settingsPrivacyHint');
+  String get settingsProtocolsHint => _t('settingsProtocolsHint');
   String get configsTitle => _t('configsTitle');
   String get configsEmpty => _t('configsEmpty');
   String get configsPingAll => _t('configsPingAll');
@@ -459,6 +879,8 @@ class AppLocalizations {
   String get configsImportOk => _t('configsImportOk');
   String get configsImportFail => _t('configsImportFail');
   String get configsImportFailed => _t('configsImportFailed');
+  String get configsImportClipboard => _t('configsImportClipboard');
+  String get configsImportClipboardEmpty => _t('configsImportClipboardEmpty');
   String configsImported(String name) => '${_t('configsImportOk')}: $name';
   String get configsRemove => _t('configsRemove');
   String get configsRename => _t('configsRename');
@@ -476,6 +898,25 @@ class AppLocalizations {
   String get shareQrHint => _t('shareQrHint');
   String get shareQrDeferred => _t('shareQrDeferred');
   String get shareQrCrowded => _t('shareQrCrowded');
+  String get shareExportFile => _t('shareExportFile');
+  String get shareExported => _t('shareExported');
+  String get shareExportFailed => _t('shareExportFailed');
+  String get importTitle => _t('importTitle');
+  String get importHint => _t('importHint');
+  String get importFileTitle => _t('importFileTitle');
+  String get importFileSub => _t('importFileSub');
+  String get importScanTitle => _t('importScanTitle');
+  String get importScanSub => _t('importScanSub');
+  String get importImageTitle => _t('importImageTitle');
+  String get importImageSub => _t('importImageSub');
+  String get importOr => _t('importOr');
+  String get importPasteLabel => _t('importPasteLabel');
+  String get importPastePlaceholder => _t('importPastePlaceholder');
+  String get importApply => _t('importApply');
+  String get qrHint => _t('qrHint');
+  String get qrClose => _t('qrClose');
+  String get qrNotFound => _t('qrNotFound');
+  String get qrBadImage => _t('qrBadImage');
   String get settingsTitle => _t('settingsTitle');
   String get settingsApi => _t('settingsApi');
   String get settingsLanguage => _t('settingsLanguage');
@@ -507,6 +948,16 @@ class AppLocalizations {
   String get settingsManageRules => _t('settingsManageRules');
   String get settingsManageRulesHint => _t('settingsManageRulesHint');
   String get settingsDomainStrategy => _t('settingsDomainStrategy');
+  String get settingsRoutingRules => _t('settingsRoutingRules');
+  String get settingsRoutingRulesEmpty => _t('settingsRoutingRulesEmpty');
+  String settingsRoutingRulesCount(int count) =>
+      _t('settingsRoutingRulesCount').replaceAll('{count}', '$count');
+  String get settingsRuleAdd => _t('settingsRuleAdd');
+  String get settingsRuleEdit => _t('settingsRuleEdit');
+  String get settingsRuleName => _t('settingsRuleName');
+  String get settingsRuleAction => _t('settingsRuleAction');
+  String get settingsRuleDomains => _t('settingsRuleDomains');
+  String get settingsRuleIps => _t('settingsRuleIps');
   String get settingsRoutingNote => _t('settingsRoutingNote');
   String get settingsSubAutoUpdate => _t('settingsSubAutoUpdate');
   String get settingsSubAnnouncements => _t('settingsSubAnnouncements');

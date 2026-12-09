@@ -3,10 +3,11 @@ import 'package:flutter/services.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../models/andvpn_models.dart';
+import '../../services/file_pick.dart';
 import '../../services/profile_share.dart';
 import '../../widgets/share_qr.dart';
 
-/// Share sheet — URI / JSON copy + QR when the payload fits.
+/// Share sheet — URI / JSON copy + QR + export file (desktop parity).
 Future<void> showProfileShareSheet(
   BuildContext context,
   AndVpnConfig config,
@@ -84,6 +85,27 @@ Future<void> showProfileShareSheet(
                       Navigator.pop(ctx);
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(content: Text(t.shareCopied)),
+                      );
+                    }
+                  },
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.ios_share),
+                  title: Text(t.shareExportFile),
+                  onTap: () async {
+                    final ok = await FilePick().shareTextFile(
+                      filename: payload.filename,
+                      text: payload.json,
+                    );
+                    if (ctx.mounted) {
+                      Navigator.pop(ctx);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            ok ? t.shareExported : t.shareExportFailed,
+                          ),
+                        ),
                       );
                     }
                   },

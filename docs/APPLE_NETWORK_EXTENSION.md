@@ -70,4 +70,5 @@ separate and does not unblock this mobile entitlement track.
 
 ## Exact next human steps (Enoch)
 
-See [`DISTRIBUTION.md`](DISTRIBUTION.md#ios--next-human-steps-mac--apple-account).
+See [`IOS_XCODE_SETUP.md`](IOS_XCODE_SETUP.md) and
+[`DISTRIBUTION.md`](DISTRIBUTION.md#ios--next-human-steps-mac--apple-account).

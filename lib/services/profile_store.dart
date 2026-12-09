@@ -15,6 +15,8 @@ class ProfileStore extends ChangeNotifier {
   final List<AndVpnConfig> _profiles = [];
   ProfileSort sort = ProfileSort.nameAsc;
   bool _loaded = false;
+  /// Live / connecting tunnel owned by Connect — Profiles uses for rename/switch guards.
+  bool tunnelUp = false;
 
   /// Latency ms keyed by deviceId (`null` = unknown / failed).
   final Map<String, int?> pingMs = {};
@@ -30,6 +32,12 @@ class ProfileStore extends ChangeNotifier {
       if (p.deviceId == id) return p;
     }
     return null;
+  }
+
+  void setTunnelUp(bool up) {
+    if (tunnelUp == up) return;
+    tunnelUp = up;
+    notifyListeners();
   }
 
   Future<void> loadFromDisk() async {
@@ -124,6 +132,53 @@ class ProfileStore extends ChangeNotifier {
     final i = _profiles.indexWhere((p) => p.deviceId == id);
     if (i < 0) return;
     _profiles[i] = _profiles[i].copyWith(deviceName: name.trim());
+    notifyListeners();
+    await _persist();
+  }
+
+  /// Switch active protocol on a profile (Connect protocol picker).
+  Future<void> setActiveProtocol(String id, String protocol) async {
+    final i = _profiles.indexWhere((p) => p.deviceId == id);
+    if (i < 0) return;
+    final next = protocol.trim().toUpperCase();
+    if (next.isEmpty) return;
+    _profiles[i] = _profiles[i].copyWith(activeProtocol: next);
+    notifyListeners();
+    await _persist();
+  }
+
+  /// Mark which server is "current" on the active profile (Servers tab).
+  Future<void> selectServer(String profileId, String serverId) async {
+    final i = _profiles.indexWhere((p) => p.deviceId == profileId);
+    if (i < 0) return;
+    final p = _profiles[i];
+    final servers = p.servers
+        .map(
+          (s) => AndVpnServerInfo(
+            id: s.id,
+            name: s.name,
+            location: s.location,
+            region: s.region,
+            flag: s.flag,
+            endpoint: s.endpoint,
+            load: s.load,
+            protocols: s.protocols,
+            isCurrent: s.id == serverId,
+          ),
+        )
+        .toList();
+    _profiles[i] = AndVpnConfig(
+      version: p.version,
+      deviceId: p.deviceId,
+      deviceName: p.deviceName,
+      ipAddress: p.ipAddress,
+      createdAt: p.createdAt,
+      expiresAt: p.expiresAt,
+      activeProtocol: p.activeProtocol,
+      protocols: p.protocols,
+      servers: servers,
+      connection: p.connection,
+    );
     notifyListeners();
     await _persist();
   }

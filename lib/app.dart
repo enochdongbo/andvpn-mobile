@@ -2,11 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'api/andvpn_api_client.dart';
+import 'features/configs/add_profile_sheet.dart';
 import 'features/configs/configs_page.dart';
+import 'features/configs/qr_scan_page.dart';
 import 'features/home/home_page.dart';
+import 'features/servers/servers_page.dart';
 import 'features/settings/settings_page.dart';
 import 'l10n/app_localizations.dart';
+import 'models/andvpn_models.dart';
+import 'services/incoming_import.dart';
 import 'services/network_settings.dart';
+import 'services/profile_import.dart';
 import 'services/profile_store.dart';
 import 'services/update_checker.dart';
 import 'theme/andvpn_theme.dart';
@@ -33,13 +39,17 @@ class AndVpnApp extends StatefulWidget {
   State<AndVpnApp> createState() => _AndVpnAppState();
 }
 
-class _AndVpnAppState extends State<AndVpnApp> {
+class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
   late final VpnService _vpn = widget.vpn ?? VpnService();
   late final AndVpnApiClient _api = widget.api ?? AndVpnApiClient();
   late final ProfileStore _store = widget.store ?? ProfileStore();
   late final UpdateChecker _updates = widget.updates ?? UpdateChecker();
   late final NetworkSettingsStore _network =
       widget.networkSettings ?? NetworkSettingsStore();
+  late final IncomingImportService _incoming = IncomingImportService(
+    api: _api,
+    store: _store,
+  );
   final GlobalKey<ScaffoldMessengerState> _messengerKey =
       GlobalKey<ScaffoldMessengerState>();
 
@@ -50,16 +60,82 @@ class _AndVpnAppState extends State<AndVpnApp> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _store.loadFromDisk();
     _network.load();
     _updates.scheduleStartupCheck();
+    _incoming.onImported = _onImported;
+    _incoming.onError = _onImportError;
+    _incoming.start();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _incoming.stop();
     _updates.dispose();
     _api.close();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _incoming.consumePending();
+    }
+  }
+
+  void _onImported(AndVpnConfig cfg) {
+    if (!mounted) return;
+    setState(() => _index = 1);
+    final t = _messengerKey.currentContext != null
+        ? AppLocalizations.of(_messengerKey.currentContext!)
+        : null;
+    _messengerKey.currentState?.showSnackBar(
+      SnackBar(
+        content: Text(
+          t?.configsImported(cfg.displayLabel) ??
+              'Imported ${cfg.displayLabel}',
+        ),
+      ),
+    );
+  }
+
+  void _onImportError(Object error) {
+    final t = _messengerKey.currentContext != null
+        ? AppLocalizations.of(_messengerKey.currentContext!)
+        : null;
+    _messengerKey.currentState?.showSnackBar(
+      SnackBar(
+        content: Text(
+          '${t?.configsImportFail ?? 'Import failed'}: $error',
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openAddProfile() async {
+    final ctx = _messengerKey.currentContext;
+    if (ctx == null) return;
+    final cfg = await showAddProfileSheet(ctx, store: _store, api: _api);
+    if (cfg != null) _onImported(cfg);
+  }
+
+  Future<void> _openScanQr() async {
+    final ctx = _messengerKey.currentContext;
+    if (ctx == null) return;
+    final raw = await Navigator.of(ctx).push<String>(
+      MaterialPageRoute(builder: (_) => const QrScanPage()),
+    );
+    if (raw == null || raw.trim().isEmpty) return;
+    try {
+      final cfg = await ProfileImporter(_api).importText(raw, fileName: 'qr-code');
+      await _store.upsert(cfg);
+      await _store.select(cfg.deviceId);
+      _onImported(cfg);
+    } catch (e) {
+      _onImportError(e);
+    }
   }
 
   Future<void> _onMarqueeOpen() async {
@@ -100,6 +176,7 @@ class _AndVpnAppState extends State<AndVpnApp> {
       home: Builder(
         builder: (context) {
           final t = AppLocalizations.of(context);
+          // Desktop IA: Connect · Profiles · Servers · Settings
           final pages = [
             HomePage(
               vpn: _vpn,
@@ -107,8 +184,12 @@ class _AndVpnAppState extends State<AndVpnApp> {
               api: _api,
               networkSettings: _network,
               onOpenProfiles: () => setState(() => _index = 1),
+              onOpenServers: () => setState(() => _index = 2),
+              onAddProfile: _openAddProfile,
+              onScanQr: _openScanQr,
             ),
             ConfigsPage(store: _store, api: _api),
+            ServersPage(store: _store),
             SettingsPage(
               localeOverride: _localeOverride,
               onLocaleChanged: (locale) =>
@@ -153,6 +234,11 @@ class _AndVpnAppState extends State<AndVpnApp> {
                       icon: const Icon(Icons.folder_outlined),
                       selectedIcon: const Icon(Icons.folder),
                       label: t.navConfigs,
+                    ),
+                    NavigationDestination(
+                      icon: const Icon(Icons.dns_outlined),
+                      selectedIcon: const Icon(Icons.dns),
+                      label: t.navServers,
                     ),
                     NavigationDestination(
                       icon: const Icon(Icons.settings_outlined),

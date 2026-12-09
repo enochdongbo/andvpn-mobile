@@ -5,12 +5,15 @@ Source: **andvpn-desktop**. Mobile is a **native Flutter client** of the same pr
 | Desktop (Tauri + Vue) | Mobile (Flutter) | Notes |
 |---|---|---|
 | Connect / Home | **Connect** tab | Brand mark, session + heartbeat, traffic strip, preference chips |
-| Profiles tab (ping, sort, rename, share QR/URI/JSON) | **Profiles** tab | TCP ping, sort (incl. ping), rename, paste import, share URI/JSON/**QR** |
-| Servers tab | Via Profiles select + Connect subtitle | No separate Servers tab (mobile IA) |
-| Settings hub + subpages | **Settings** hub | Tunnel / DNS / Routing / Subscription / Speed test / Advanced / Language / Appearance / About+updates |
+| Profiles tab (ping, sort, rename, share QR/URI/JSON) | **Profiles** tab | TCP ping, sort, rename; **Add profile** sheet (file / camera QR / QR image / paste+clipboard); share URI/JSON/QR/**export file** |
+| Connect QR + Add buttons | Connect row actions | Scan QR + Add profile (desktop parity) |
+| Open `.andvpn` from Files | Android intent-filters + iOS UTI | See [`FILE_ASSOCIATION.md`](FILE_ASSOCIATION.md) |
+| Servers tab | **Servers** tab + Connect server chip | Select current server on active profile |
+| Protocol picker | Connect protocol chip | Protocol accents + configured/planned |
+| Settings hub + subpages | **Settings** hub (Network / App / About) | Tunnel / DNS / Routing / Subscription / Speed test / Advanced / Language / Appearance / About+updates |
 | Language + OS locale detect | `AppLocalizations` + override | en / zh / fr |
 | Appearance | Settings → Appearance | Light / dark / system |
-| Network prefs (`networkSettings.v1`) | `NetworkSettingsStore` → `network_settings.json` | Same shape; rules CRUD trimmed on mobile |
+| Network prefs (`networkSettings.v1`) | `NetworkSettingsStore` → `network_settings.json` | Same shape; **routing rules CRUD lite** (domains/IPs); geo import still desktop |
 | Session API `https://vpn.andgroupco.com` | `AndVpnApiClient` | start / heartbeat / end + v2 hydrate |
 | Profile disk store | `ProfileDisk` → `profiles.json` | Via MethodChannel `getDataDir` |
 | Bundled Xray / OpenVPN | Process when binary dropped; stub otherwise | See [`ENGINE_DROP.md`](ENGINE_DROP.md) |
@@ -28,16 +31,18 @@ Source: **andvpn-desktop**. Mobile is a **native Flutter client** of the same pr
 ## Platform entitlements (honest)
 
 - **Android:** VPN permission + TUN + **packet loop** + optional engine (`ANDVPN_TUN_FD`). Default route **only** when Settings → Tunnel → Enforce default route **and** engine mode. Without a real engine that processes the TUN, enforceRoutes can black-hole traffic.
-- **iOS / Apple:** Flutter UI parity with Android 0.2.0; Packet Tunnel **scaffold** (settings applied then fail-closed). Entitlement + Xcode NE target + engine + IPA still required — see [`APPLE_NETWORK_EXTENSION.md`](APPLE_NETWORK_EXTENSION.md).
+- **iOS / Apple:** Flutter UI parity with Android 0.2.1; Packet Tunnel **scaffold** (settings applied then fail-closed). Entitlement + Xcode NE target + engine + IPA still required — see [`APPLE_NETWORK_EXTENSION.md`](APPLE_NETWORK_EXTENSION.md) · [`IOS_XCODE_SETUP.md`](IOS_XCODE_SETUP.md).
 
 ## Remaining gaps vs desktop
 
-- Full routing-rule CRUD / geo asset import UI
-- Separate Servers tab / protocol picker accents
-- Camera QR import (share QR export exists)
+See [`DESKTOP_PARITY.md`](DESKTOP_PARITY.md) for the full screen checklist.
+
+- Geo asset import UI (rules lite shipped; geosite/geoip lists optional in model)
 - Privileged helper / install-permission sheets (desktop-only)
 - Production engines bundled in CI (still drop-in)
 - iOS NE production path (Apple account blockers)
+- Desktop auto-updater install/restart (mobile uses Releases / Play)
+- Demo servers when profile has none; V2Ray fallback banner
 
 ## Size
 

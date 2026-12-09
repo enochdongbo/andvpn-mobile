@@ -11,6 +11,31 @@ void main() {
     expect(again.dns.remoteDns, '1.1.1.1');
     expect(again.speedTest.endpointKey, 'cloudflare');
     expect(again.toTunnelExtras()['enforceRoutes'], isFalse);
+    expect(again.routing.rules, isEmpty);
+  });
+
+  test('routing rules round-trip and appear in tunnel extras', () {
+    final rule = RoutingRule.create(
+      name: 'Block ads',
+      action: 'block',
+      domains: ['ads.example'],
+    );
+    final original = NetworkSettings.defaults().copyWith(
+      routing: RoutingPrefs(
+        domainStrategy: 'IPIfNonMatch',
+        manageRules: true,
+        rules: [rule],
+      ),
+    );
+    final again = NetworkSettings.fromJson(original.toJson());
+    expect(again.routing.domainStrategy, 'IPIfNonMatch');
+    expect(again.routing.manageRules, isTrue);
+    expect(again.routing.rules, hasLength(1));
+    expect(again.routing.rules.first.domains, ['ads.example']);
+    final extras = again.toTunnelExtras();
+    expect(extras['manageRules'], isTrue);
+    expect(extras['routingRules'], isA<List>());
+    expect((extras['routingRules'] as List), hasLength(1));
   });
 
   test('store persists under override dir', () async {
