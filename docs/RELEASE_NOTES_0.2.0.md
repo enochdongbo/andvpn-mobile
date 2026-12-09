@@ -8,7 +8,7 @@ Polished mobile client closer to desktop parity — brand, settings, share, tunn
 - **Profiles:** Ping all, sort (incl. ping), rename, share URI / JSON / **QR**
 - **Settings:** Real Tunnel / DNS / Routing / Subscription / Speed test / Advanced pages (persisted `network_settings.json`); Language, Appearance, updates
 - **Android tunnel:** `TunPacketLoop` traffic counters; engine gets `--tun-fd` / `ANDVPN_TUN_FD`; default route **gated** by Enforce routes + engine mode
-- **iOS:** Packet Tunnel scaffold applies network settings then fails closed; blockers documented
+- **iOS:** Packet Tunnel scaffold applies network settings then fails closed; NE-pending Connect copy; Info.plist.example; blockers documented
 - Locales: en / zh / fr
 
 ## Not in this release
@@ -17,7 +17,7 @@ Polished mobile client closer to desktop parity — brand, settings, share, tunn
 - Full desktop routing-rule CRUD / geo import
 - Camera QR import
 - App Store / Play listing publish
-- iOS Network Extension entitlement + signed IPA on GitHub Releases
+- iOS Network Extension entitlement + wired Xcode target + signed IPA / TestFlight
 
 ## Sideload test (Android)
 

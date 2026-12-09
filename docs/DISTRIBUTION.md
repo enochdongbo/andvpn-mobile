@@ -57,11 +57,15 @@ the site static beta (`/andvpn-android-beta.apk`) when present.
 
 ## iOS — IPA / TestFlight
 
-Requires macOS + Xcode + Apple Developer account.
+Requires **macOS + Xcode + paid Apple Developer Program**. Cannot be produced on
+this Windows agent machine. Do **not** claim an IPA or TestFlight build exists
+until one of those artifacts is actually uploaded.
 
 ```bash
+# On a Mac, after signing + (optionally) NE target are configured:
 flutter build ipa --release \
-  --dart-define=ANDVPN_API_BASE_URL=https://vpn.andgroupco.com
+  --dart-define=ANDVPN_API_BASE_URL=https://vpn.andgroupco.com \
+  --dart-define=ANDVPN_APP_VERSION=0.2.0
 ```
 
 | Artifact | Typical path | Use |
@@ -76,9 +80,26 @@ Honest limits:
 - Packet Tunnel / Network Extension is **stub only** until entitlement +
   extension are wired ([`APPLE_NETWORK_EXTENSION.md`](APPLE_NETWORK_EXTENSION.md)).
 - Without NE, App Store VPN claims are not valid; TestFlight can still distribute
-  UI + session-API builds for non-tunnel testing.
-- Until an IPA is uploaded to Releases or TestFlight, the download page shows an
-  **iOS** button that points at GitHub Releases / “coming soon”.
+  UI + session-API builds for non-tunnel testing once you can sign an IPA.
+- Until an IPA is uploaded to Releases or TestFlight, the download page shows
+  **iOS · NE pending** (not a downloadable IPA).
+
+### iOS — next human steps (Mac + Apple account)
+
+1. Enroll / renew **Apple Developer Program** ($99/yr) for the AndVPN team.
+2. In Certificates, Identifiers & Profiles:
+   - App ID `com.andgroupco.andvpnMobile` → enable **Network Extensions → Packet Tunnel**.
+   - Create extension App ID (e.g. `com.andgroupco.andvpnMobile.packet-tunnel`) with the same capability.
+   - Create App Group `group.com.andgroupco.andvpn` and attach to both.
+   - Create Development + Distribution profiles for both App IDs.
+3. On a Mac: open `ios/Runner.xcworkspace` in Xcode.
+4. File → New → Target → **Packet Tunnel Provider**; name `AndVpnPacketTunnel`.
+5. Replace generated provider with [`ios/PacketTunnelStub/PacketTunnelProvider.swift`](../ios/PacketTunnelStub/PacketTunnelProvider.swift); merge [`Info.plist.example`](../ios/PacketTunnelStub/Info.plist.example).
+6. Apply `*.entitlements.example` to Runner + extension; set team + profiles.
+7. Update `VpnMethodChannel.swift` to use `NETunnelProviderManager` (stop returning `ne_not_wired`).
+8. Archive → Upload to App Store Connect → enable **TestFlight** internal testers.
+9. Optional: attach `AndVPN-<ver>-ios.ipa` to the GitHub Release so
+   `vpn.andgroupco.com/download` switches from “NE pending” to Download IPA.
 
 ## Sideload checklist (Android)
 

@@ -15,23 +15,35 @@ enum VpnMethodChannel {
       switch call.method {
       case "requestVpnPermission":
         // Real flow loads NETunnelProviderManager after the Packet Tunnel
-        // extension + entitlements exist. Stub: report not granted.
+        // extension + entitlements exist. Stub: report not granted so Flutter
+        // can show the honest iOS NE-pending message (not a user denial).
         result(false)
       case "startTunnel":
         result(
           FlutterError(
             code: "ne_not_wired",
             message:
-              "Packet Tunnel / Network Extension not wired. Entitlement not claimed.",
-            details: nil
+              "Packet Tunnel / Network Extension not wired. Entitlement not claimed. See docs/APPLE_NETWORK_EXTENSION.md.",
+            details: [
+              "mode": "stub",
+              "platform": "ios",
+              "blocker": "ne_not_wired",
+            ]
           )
         )
       case "stopTunnel":
-        result(["state": "disconnected", "message": "No active NE session"])
+        result([
+          "state": "disconnected",
+          "message": "No active NE session",
+          "mode": "stub",
+        ])
       case "tunnelStatus":
         result([
           "state": "disconnected",
           "message": "NE Packet Tunnel stub — entitlement pending",
+          "mode": "stub",
+          "platform": "ios",
+          "blocker": "ne_not_wired",
         ])
       case "getDataDir":
         result(Self.applicationSupportPath())

@@ -38,6 +38,8 @@ class AppLocalizations {
       'homeSessionFail': 'Connect failed',
       'homeVpnPermissionDenied':
           'VPN permission denied — allow the system VPN dialog.',
+      'homeIosNePending':
+          'iOS Packet Tunnel is not wired yet — Apple Developer entitlement + Xcode NE target required. Profiles and Settings still work.',
       'homeHeartbeatOn': 'Heartbeat active',
       'homeTraffic': 'Data usage',
       'homeTrafficStub': 'Counters appear when the tunnel reports traffic.',
@@ -143,6 +145,10 @@ class AppLocalizations {
       'appearanceHint': 'Theme is separate from language (same as desktop).',
       'stubVpn':
           'Android: TUN + packet loop; default route when Enforce routes + engine. iOS: NE stub — entitlement required.',
+      'stubVpnAndroid':
+          'TUN + packet loop ready. Default route only when Enforce routes + engine are on.',
+      'stubVpnIos':
+          'Packet Tunnel scaffold only — no live tunnel until Apple Network Extension entitlement + Xcode target.',
     },
     'zh': {
       'appName': 'AndVPN',
@@ -161,6 +167,8 @@ class AppLocalizations {
       'homeSessionOk': '已连接',
       'homeSessionFail': '连接失败',
       'homeVpnPermissionDenied': '未授予 VPN 权限 — 请在系统对话框中允许。',
+      'homeIosNePending':
+          'iOS Packet Tunnel 尚未接入 — 需要 Apple Developer entitlement 与 Xcode NE 目标。配置与设置仍可用。',
       'homeHeartbeatOn': '心跳运行中',
       'homeTraffic': '流量使用',
       'homeTrafficStub': '隧道上报计数后显示流量。',
@@ -263,6 +271,9 @@ class AppLocalizations {
       'appearanceHint': '外观与语言分开设置（与桌面一致）。',
       'stubVpn':
           'Android：TUN + 包循环；强制路由+引擎时默认路由。iOS：NE 占位 — 需 entitlement。',
+      'stubVpnAndroid': 'TUN + 包循环已就绪。仅在强制路由+引擎开启时添加默认路由。',
+      'stubVpnIos':
+          '仅 Packet Tunnel 脚手架 — 需 Apple Network Extension entitlement 与 Xcode 目标后才有真实隧道。',
     },
     'fr': {
       'appName': 'AndVPN',
@@ -283,6 +294,8 @@ class AppLocalizations {
       'homeSessionFail': 'Échec de connexion',
       'homeVpnPermissionDenied':
           'Permission VPN refusée — acceptez la boîte système.',
+      'homeIosNePending':
+          'Packet Tunnel iOS pas encore branché — entitlement Apple Developer + cible Xcode NE requis. Profils et Réglages restent utilisables.',
       'homeHeartbeatOn': 'Heartbeat actif',
       'homeTraffic': 'Utilisation des données',
       'homeTrafficStub': 'Compteurs visibles quand le tunnel les rapporte.',
@@ -393,6 +406,10 @@ class AppLocalizations {
       'appearanceHint': 'Thème séparé de la langue (comme sur le bureau).',
       'stubVpn':
           'Android : TUN + boucle paquets ; route défaut si Enforce + moteur. iOS : stub NE — entitlement requis.',
+      'stubVpnAndroid':
+          'TUN + boucle paquets prêts. Route défaut seulement si Enforce + moteur sont actifs.',
+      'stubVpnIos':
+          'Scaffold Packet Tunnel seulement — pas de tunnel réel sans entitlement Network Extension + cible Xcode.',
     },
   };
 
@@ -417,6 +434,7 @@ class AppLocalizations {
   String get homeSessionOk => _t('homeSessionOk');
   String get homeSessionFail => _t('homeSessionFail');
   String get homeVpnPermissionDenied => _t('homeVpnPermissionDenied');
+  String get homeIosNePending => _t('homeIosNePending');
   String get homeHeartbeatOn => _t('homeHeartbeatOn');
   String get homeTraffic => _t('homeTraffic');
   String get homeTrafficStub => _t('homeTrafficStub');
@@ -520,6 +538,8 @@ class AppLocalizations {
   String get appearanceDark => _t('appearanceDark');
   String get appearanceHint => _t('appearanceHint');
   String get stubVpn => _t('stubVpn');
+  String get stubVpnAndroid => _t('stubVpnAndroid');
+  String get stubVpnIos => _t('stubVpnIos');
 }
 
 class _AppLocalizationsDelegate

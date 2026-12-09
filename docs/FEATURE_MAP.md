@@ -28,7 +28,7 @@ Source: **andvpn-desktop**. Mobile is a **native Flutter client** of the same pr
 ## Platform entitlements (honest)
 
 - **Android:** VPN permission + TUN + **packet loop** + optional engine (`ANDVPN_TUN_FD`). Default route **only** when Settings → Tunnel → Enforce default route **and** engine mode. Without a real engine that processes the TUN, enforceRoutes can black-hole traffic.
-- **iOS / Apple:** Packet Tunnel **scaffold** (settings applied then fail-closed). Entitlement + Xcode NE target + engine still required — see [`APPLE_NETWORK_EXTENSION.md`](APPLE_NETWORK_EXTENSION.md).
+- **iOS / Apple:** Flutter UI parity with Android 0.2.0; Packet Tunnel **scaffold** (settings applied then fail-closed). Entitlement + Xcode NE target + engine + IPA still required — see [`APPLE_NETWORK_EXTENSION.md`](APPLE_NETWORK_EXTENSION.md).
 
 ## Remaining gaps vs desktop
 

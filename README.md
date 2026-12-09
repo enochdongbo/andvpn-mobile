@@ -52,9 +52,10 @@ Full distribution notes: [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md) · relea
 - [x] Settings subpages (tunnel/DNS/routing/subscription/speed/advanced)
 - [x] Update marquee + manual check
 - [x] Android TUN + packet loop + gated default route
-- [x] iOS Packet Tunnel scaffold (fail-closed) + entitlement docs
+- [x] iOS Packet Tunnel scaffold (fail-closed) + entitlement docs + Info.plist example
+- [x] iOS UI copy (NE-pending on Connect; platform tunnel footnotes)
 - [ ] Bundled production Xray / OpenVPN
-- [ ] Apple Network Extension entitlement + wired Xcode target
+- [ ] Apple Network Extension entitlement + wired Xcode target + signed IPA / TestFlight
 - [ ] Signed APK/AAB on GitHub Releases / site (publish separately)
 
 ## Docs

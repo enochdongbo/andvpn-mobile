@@ -24,14 +24,14 @@ Flutter Home → `VpnService.connect` / `disconnect` → engine → this channel
 
 ## Stub vs real (honest)
 
-| Piece | Android | iOS |
+| Piece | Android (0.2.0) | iOS |
 |---|---|---|
-| VPN permission dialog | **Real** (`VpnService.prepare`) | Stub (`false`) |
-| TUN / interface up | **Real** (`Builder.establish`) | Not wired |
-| Engine process | **When binary dropped** (ready marker + `protect`) | Stub |
-| Default route `0.0.0.0/0` | **Not added** (avoids black-hole) | — |
-| Packet loop TUN ↔ engine | **Not yet** | Stub |
-| Session API + heartbeat | Dart (real HTTP) | Dart (real HTTP) |
+| VPN permission dialog | **Real** (`VpnService.prepare`) | Stub (`false` → Flutter shows NE-pending) |
+| TUN / interface up | **Real** (`Builder.establish`) | Not wired (`ne_not_wired`) |
+| Engine process | **When binary dropped** (`ANDVPN_TUN_FD`) | Stub (must run inside NE) |
+| Default route `0.0.0.0/0` | **Gated** (Enforce routes + engine mode) | Scaffold uses intentional `10.7.0.0/24` only |
+| Packet loop / traffic | **`TunPacketLoop` counters** when available | Stub zeros (`available: false`) |
+| Session API + heartbeat | Dart (real HTTP) | Dart (real HTTP) — Connect blocked until NE |
 
 Engines selected in Dart (`VpnService.engineFor`) hand config to native; drop path
 is [`ENGINE_DROP.md`](ENGINE_DROP.md).

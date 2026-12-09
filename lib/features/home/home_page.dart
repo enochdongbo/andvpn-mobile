@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../../api/andvpn_api_client.dart';
@@ -229,24 +231,27 @@ class _HomePageState extends State<HomePage> {
                   ),
                   const Spacer(),
                   Text(
-                    t.stubVpn,
+                    _tunnelFootnote(t),
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
                   const SizedBox(height: 12),
-                  FilledButton(
-                    onPressed: _busy ? null : () => _onConnect(context),
-                    child: _busy
-                        ? const SizedBox(
-                            height: 22,
-                            width: 22,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Text(
-                            connected ? t.homeDisconnect : t.homeConnect,
-                          ),
+                  SizedBox(
+                    height: 48,
+                    child: FilledButton(
+                      onPressed: _busy ? null : () => _onConnect(context),
+                      child: _busy
+                          ? const SizedBox(
+                              height: 22,
+                              width: 22,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : Text(
+                              connected ? t.homeDisconnect : t.homeConnect,
+                            ),
+                    ),
                   ),
                 ],
               ),
@@ -255,6 +260,14 @@ class _HomePageState extends State<HomePage> {
         );
       },
     );
+  }
+
+  bool get _isIos => !kIsWeb && Platform.isIOS;
+
+  String _tunnelFootnote(AppLocalizations t) {
+    if (_isIos) return t.stubVpnIos;
+    if (!kIsWeb && Platform.isAndroid) return t.stubVpnAndroid;
+    return t.stubVpn;
   }
 
   Future<void> _onConnect(BuildContext context) async {
@@ -299,7 +312,11 @@ class _HomePageState extends State<HomePage> {
       if (!mounted) return;
       setState(() => _busy = false);
       ScaffoldMessenger.of(this.context).showSnackBar(
-        SnackBar(content: Text(t.homeVpnPermissionDenied)),
+        SnackBar(
+          content: Text(
+            _isIos ? t.homeIosNePending : t.homeVpnPermissionDenied,
+          ),
+        ),
       );
       return;
     }
