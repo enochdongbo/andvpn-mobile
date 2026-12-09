@@ -18,6 +18,9 @@ class ProfileStore extends ChangeNotifier {
   /// Live / connecting tunnel owned by Connect — Profiles uses for rename/switch guards.
   bool tunnelUp = false;
 
+  /// Wired by Connect so Profiles can force-disconnect before switch/remove.
+  Future<void> Function()? onForceDisconnect;
+
   /// Latency ms keyed by deviceId (`null` = unknown / failed).
   final Map<String, int?> pingMs = {};
 

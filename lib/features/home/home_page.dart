@@ -60,11 +60,51 @@ class _HomePageState extends State<HomePage> {
   late final SessionHeartbeat _heartbeat = SessionHeartbeat(widget.api);
 
   @override
+  void initState() {
+    super.initState();
+    widget.store.onForceDisconnect = _forceDisconnect;
+  }
+
+  @override
   void dispose() {
+    if (widget.store.onForceDisconnect == _forceDisconnect) {
+      widget.store.onForceDisconnect = null;
+    }
     _trafficTimer?.cancel();
     _durationTimer?.cancel();
     _heartbeat.stop();
     super.dispose();
+  }
+
+  Future<void> _forceDisconnect() async {
+    final active = widget.store.active;
+    final token = _sessionToken;
+    _heartbeat.stop();
+    _stopTrafficPoll();
+    _stopDurationTick();
+    _setTunnelFlag(false);
+    if (token != null && active != null) {
+      try {
+        await widget.api.endSession(
+          sessionToken: token,
+          deviceId: active.deviceId,
+        );
+      } catch (_) {/* best-effort */}
+    }
+    if (active != null) {
+      try {
+        await widget.vpn.disconnect(protocol: _protocolOf(active));
+      } catch (_) {/* best-effort */}
+    }
+    if (mounted) {
+      setState(() {
+        _sessionToken = null;
+        _busy = false;
+      });
+    } else {
+      _sessionToken = null;
+      _busy = false;
+    }
   }
 
   void _setTunnelFlag(bool up) => widget.store.setTunnelUp(up);
