@@ -24,7 +24,7 @@ $flutter = "D:\Tools\flutter_3.50.1\flutter\bin\flutter.bat"
 
 | Artifact | Path | Use |
 |---|---|---|
-| **APK** (sideload) | `build/app/outputs/flutter-apk/app-release.apk` | Direct install / GitHub Releases / site beta |
+| **APK** (sideload) | `build/app/outputs/flutter-apk/app-release.apk` | Direct install / GitHub Releases |
 | **AAB** (Play) | `build/app/outputs/bundle/release/app-release.aab` | Google Play upload |
 
 Suggested release asset names:
@@ -52,8 +52,8 @@ gh release create v0.2.0 `
 ```
 
 
-The web download page prefers GitHub APK/AAB assets; otherwise it falls back to
-the site static beta (`/andvpn-android-beta.apk`) when present.
+The web download page serves Android from GitHub Release APK/AAB assets only
+(no site-hosted beta APK).
 
 ## iOS — IPA / TestFlight
 
