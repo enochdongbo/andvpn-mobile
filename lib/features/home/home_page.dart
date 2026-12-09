@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../api/andvpn_api_client.dart';
 import '../../l10n/app_localizations.dart';
+import '../../models/andvpn_models.dart';
 import '../../services/profile_store.dart';
+import '../../services/session_heartbeat.dart';
 import '../../vpn/vpn_service.dart';
 
 class HomePage extends StatefulWidget {
@@ -24,11 +26,24 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   bool _busy = false;
   String? _sessionToken;
+  late final SessionHeartbeat _heartbeat = SessionHeartbeat(widget.api);
+
+  @override
+  void dispose() {
+    _heartbeat.stop();
+    super.dispose();
+  }
+
+  String _protocolOf(AndVpnConfig active) {
+    final p = active.activeProtocol.trim();
+    return p.isEmpty ? 'V2RAY' : p;
+  }
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final connected = _sessionToken != null;
 
     return AnimatedBuilder(
       animation: widget.store,
@@ -63,6 +78,15 @@ class _HomePageState extends State<HomePage> {
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
+                if (connected) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    t.homeHeartbeatOn,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
+                ],
                 const Spacer(),
                 Center(
                   child: Container(
@@ -70,10 +94,13 @@ class _HomePageState extends State<HomePage> {
                     height: 168,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: theme.colorScheme.primary.withValues(alpha: 0.10),
+                      color: theme.colorScheme.primary.withValues(
+                        alpha: connected ? 0.18 : 0.10,
+                      ),
                       border: Border.all(
-                        color:
-                            theme.colorScheme.primary.withValues(alpha: 0.35),
+                        color: theme.colorScheme.primary.withValues(
+                          alpha: connected ? 0.55 : 0.35,
+                        ),
                         width: 2,
                       ),
                     ),
@@ -105,9 +132,7 @@ class _HomePageState extends State<HomePage> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : Text(
-                          _sessionToken == null
-                              ? t.homeConnect
-                              : t.homeDisconnect,
+                          connected ? t.homeDisconnect : t.homeConnect,
                         ),
                 ),
               ],
@@ -124,6 +149,7 @@ class _HomePageState extends State<HomePage> {
 
     if (_sessionToken != null && active != null) {
       setState(() => _busy = true);
+      _heartbeat.stop();
       try {
         await widget.api.endSession(
           sessionToken: _sessionToken!,
@@ -131,11 +157,10 @@ class _HomePageState extends State<HomePage> {
         );
       } catch (_) {/* best-effort */}
       try {
-        await widget.vpn.disconnect(
-          protocol: active.activeProtocol.isEmpty
-              ? 'V2RAY'
-              : active.activeProtocol,
-        );
+        await widget.vpn.stopNativeTunnel();
+      } catch (_) {/* stub */}
+      try {
+        await widget.vpn.disconnect(protocol: _protocolOf(active));
       } catch (_) {/* stub */}
       if (!mounted) return;
       setState(() {
@@ -153,16 +178,29 @@ class _HomePageState extends State<HomePage> {
     }
 
     setState(() => _busy = true);
+    final protocol = _protocolOf(active);
+    final entry = active.preferredProtocol;
     await widget.vpn.requestVpnPermission();
 
     try {
       final session = await widget.api.startSession(
         deviceId: active.deviceId,
-        protocol: active.activeProtocol.isEmpty
-            ? 'V2RAY'
-            : active.activeProtocol,
+        protocol: protocol,
         deviceToken: active.connection.fetchToken,
       );
+
+      // Native skeleton (Android stub service / iOS ne_not_wired) — not a
+      // production packet tunnel. Documented honestly in UI copy.
+      await widget.vpn.startNativeTunnel(
+        protocol: protocol,
+        config: entry?.config ?? '',
+        endpoint: entry?.endpoint ?? '',
+        port: entry?.port ?? 0,
+      );
+
+      final interval = active.connection.heartbeatInterval;
+      _heartbeat.start(session.sessionToken, intervalSecs: interval);
+
       if (!mounted) return;
       setState(() => _sessionToken = session.sessionToken);
       if (!mounted) return;
@@ -170,6 +208,7 @@ class _HomePageState extends State<HomePage> {
         SnackBar(content: Text(t.homeSessionOk)),
       );
     } catch (e) {
+      _heartbeat.stop();
       if (!mounted) return;
       ScaffoldMessenger.of(this.context).showSnackBar(
         SnackBar(content: Text('${t.homeSessionFail}: $e')),

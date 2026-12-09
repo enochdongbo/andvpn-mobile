@@ -1,10 +1,11 @@
 import 'vpn_engine.dart';
 
-/// OpenVPN engine stub — **bundled** binary (no "install OpenVPN first").
+/// OpenVPN engine stub — drop ABI binary later (no "install OpenVPN first").
 ///
 /// Platform TODOs:
-/// - Android: VpnService + ABI-specific openvpn binary under jniLibs/<abi>/
-/// - iOS: Packet Tunnel / Network Extension (requires Apple Developer entitlement)
+/// - Android: VpnService + ABI-specific openvpn under `jniLibs/<abi>/`
+/// - iOS: Packet Tunnel / Network Extension (entitlement not claimed done)
+/// See docs/ENGINE_DROP.md.
 class OpenVpnEngine implements VpnEngine {
   @override
   VpnEngineId get id => VpnEngineId.openvpn;

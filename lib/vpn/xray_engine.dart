@@ -1,9 +1,9 @@
 import 'vpn_engine.dart';
 
-/// V2Ray/Xray engine stub.
+/// V2Ray/Xray engine stub — binaries land via [`docs/ENGINE_DROP.md`].
 ///
 /// Platform TODOs:
-/// - Android: run Xray in VpnService process; ABI-split `libxray.so` / binary
+/// - Android: run Xray in VpnService process; ABI-split under `jniLibs/<abi>/`
 /// - iOS: Packet Tunnel provider + Network Extension entitlement (not claimed done)
 class XrayEngine implements VpnEngine {
   @override

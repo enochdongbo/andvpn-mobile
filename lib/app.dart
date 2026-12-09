@@ -36,6 +36,13 @@ class _AndVpnAppState extends State<AndVpnApp> {
   ThemeMode _themeMode = ThemeMode.system;
 
   @override
+  void initState() {
+    super.initState();
+    // Fire-and-forget lean disk hydrate (no path_provider dep).
+    _store.loadFromDisk();
+  }
+
+  @override
   void dispose() {
     _api.close();
     super.dispose();

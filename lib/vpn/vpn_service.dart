@@ -1,28 +1,27 @@
-import 'package:flutter/services.dart';
-
 import 'openvpn_engine.dart';
 import 'vpn_engine.dart';
+import 'vpn_platform.dart';
 import 'xray_engine.dart';
 
 /// Facade over engines + platform VPN permission / tunnel lifecycle.
 ///
-/// Platform channel contract (TODO):
-/// - Android: `com.andgroupco.andvpn/vpn` → VpnService prepare + start/stop
-/// - iOS: same channel → NETunnelProviderManager + Packet Tunnel
-///
-/// Apple **Network Extension** entitlement is **required later** — not claimed done.
+/// Platform channel: `com.andgroupco.andvpn/vpn`
+/// - Android: VpnService.prepare + AndVpnTunnelService skeleton (not full tunnel)
+/// - iOS: NE stub — Packet Tunnel entitlement **not claimed done**
 class VpnService {
   VpnService({
-    MethodChannel? channel,
+    VpnPlatform? platform,
     XrayEngine? xray,
     OpenVpnEngine? openvpn,
-  })  : _channel = channel ?? const MethodChannel('com.andgroupco.andvpn/vpn'),
+  })  : _platform = platform ?? VpnPlatform(),
         _xray = xray ?? XrayEngine(),
         _openvpn = openvpn ?? OpenVpnEngine();
 
-  final MethodChannel _channel;
+  final VpnPlatform _platform;
   final XrayEngine _xray;
   final OpenVpnEngine _openvpn;
+
+  VpnPlatform get platform => _platform;
 
   VpnEngine engineFor(String protocol) {
     switch (protocol.toUpperCase()) {
@@ -35,16 +34,25 @@ class VpnService {
     }
   }
 
-  /// Requests OS VPN permission (Android VpnService.prepare / iOS NE prompt).
-  Future<bool> requestVpnPermission() async {
-    try {
-      final ok = await _channel.invokeMethod<bool>('requestVpnPermission');
-      return ok ?? false;
-    } on MissingPluginException {
-      // Scaffold: no native side yet.
-      return false;
-    }
+  /// Requests OS VPN permission (Android VpnService.prepare / iOS NE stub).
+  Future<bool> requestVpnPermission() => _platform.requestVpnPermission();
+
+  /// Starts the native tunnel skeleton (Android stub service / iOS ne_not_wired).
+  Future<Map<String, dynamic>> startNativeTunnel({
+    required String protocol,
+    required String config,
+    required String endpoint,
+    required int port,
+  }) {
+    return _platform.startTunnel(
+      protocol: protocol,
+      config: config,
+      endpoint: endpoint,
+      port: port,
+    );
   }
+
+  Future<Map<String, dynamic>> stopNativeTunnel() => _platform.stopTunnel();
 
   Future<VpnStatus> connect({
     required String protocol,

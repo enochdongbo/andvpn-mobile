@@ -10,15 +10,17 @@ Binary size is a product requirement — treat fat APKs/IPAs as regressions.
 | `flutter_localizations` + `intl` | en / zh / fr |
 | `flutter_lints` (dev) | Analyze only |
 
-**Not added (on purpose):** `http`, QR packages, UI kits, Lottie, shared_preferences (profiles are in-memory for now).
+**Not added (on purpose):** `http`, `path_provider`, QR packages, UI kits, Lottie, shared_preferences.
 
-Network uses `dart:io` `HttpClient` in `AndVpnApiClient`.
+- Network: `dart:io` `HttpClient` in `AndVpnApiClient`
+- Persistence: MethodChannel `getDataDir` + JSON file
+- Ping: `dart:io` `Socket` / `HttpClient`
 
 ## Packaging rules
 
 - Ship **App Bundle** (Play) / thinned IPA — never a universal APK with every ABI’s Xray/OpenVPN.
-- Engines go under `jniLibs/<abi>/` (Android) or thinned slices (iOS) — never fat blobs in `assets/`.
-- See `android/app/build.gradle.kts.example` for `abiFilters` + bundle splits.
+- Engines go under `jniLibs/<abi>/` (Android) or NE extension slices (iOS) — never fat blobs in `assets/`.
+- See [`ENGINE_DROP.md`](ENGINE_DROP.md) and `android/app/build.gradle.kts` (`abiFilters` + bundle splits).
 - Tree-shake Material Icons via `Icons.*` constants only.
 - QR share is **deferred** until a light dep is justified.
 

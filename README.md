@@ -23,11 +23,13 @@ Desktop sibling: [andvpn-desktop](https://github.com/enochdongbo/andvpn-desktop)
 UI (Home / Configs / Settings)
     ↓
 ApiConfig + AndVpnApiClient  →  existing web API (vpn.andgroupco.com)
-VpnService + VpnEngine stubs →  MethodChannel
+SessionHeartbeat             →  /api/vpn/session/heartbeat while connected
+ProfileDisk                  →  profiles.json (app files dir)
+VpnService + VpnPlatform     →  MethodChannel com.andgroupco.andvpn/vpn
     ↓
-Android VpnService  |  iOS Packet Tunnel (Network Extension entitlement later)
+Android AndVpnTunnelService (skeleton)  |  iOS Packet Tunnel stub (NE later)
     ↓
-Bundled Xray / OpenVPN (per-ABI — not fat multi-arch in one blob)
+Bundled Xray / OpenVPN (per-ABI drop path — not in tree yet)
 ```
 
 API host (override at build time):
@@ -42,62 +44,40 @@ See `.env.example` and `lib/config/api_config.dart`.
 
 Goal: **lean release AAB / IPA** — treat binary size as a product requirement.
 
-- **Lean deps** — Flutter SDK + `intl` only at scaffold; no large UI kits.
-- **Android App Bundle + ABI splits** — ship `armeabi-v7a` / `arm64-v8a` (and `x86_64` for emulators in debug only). Do **not** pack every arch’s Xray/OpenVPN into one universal APK by default.
-- **Engine binaries** — per-ABI under `jniLibs/<abi>/` (Android) / thinned app slices (iOS). Never commit fat “all arch” engines into `assets/` for production.
-- **Tree-shake icons** — use `Icons.*` constants (Flutter tree-shakes Material Icons); avoid whole icon font dumps.
-- **Compress / defer assets** — no giant sample `.andvpn` configs in the binary; load profiles from disk / import.
-- **Deferred / split** — heavy optional assets load only when needed; prefer store delivery over fat first install.
-- **Clean UI** — mirror desktop IA without over-drawing (no decorative kits, no unused lottie packs).
-
-Size budget (initial target, refine with CI): keep the **Play AAB download** for a typical arm64 device **well under a “fat VPN client” feel** — measure after first engine drop; reject regressions that double ABI payloads.
-
-Gradle notes (when engines land): enable `android.bundle.enableUncompressedNativeLibs` carefully; use `ndk.abiFilters` / splits so release never ships unused ABIs.
+- **Lean deps** — Flutter SDK + `intl` only; no `http` / `path_provider` / QR kits.
+- **Android App Bundle + ABI splits** — ship `armeabi-v7a` / `arm64-v8a`.
+- **Engine binaries** — drop under `jniLibs/<abi>/` later; see [`docs/ENGINE_DROP.md`](docs/ENGINE_DROP.md).
+- **Tree-shake icons** — `Icons.*` constants only.
+- **Profiles on disk** — single JSON file; no shared_preferences.
 
 ## Run
 
-Prerequisites: [Flutter stable](https://docs.flutter.dev/get-started/install), Android Studio / Xcode as needed.
-
 ```bash
 cd andvpn-mobile
-flutter pub get
-flutter run -d android
-# or
-flutter run -d ios
+set PUB_CACHE=D:\Tools\pub-cache
+D:\Tools\flutter_3.50.1\flutter\bin\flutter pub get
+D:\Tools\flutter_3.50.1\flutter\bin\flutter run -d android
 ```
 
-Flavors / API:
-
-```bash
-flutter run --dart-define=ANDVPN_API_BASE_URL=https://vpn.andgroupco.com \
-  --dart-define=ANDVPN_CLIENT_TYPE=andvpn-mobile
-```
-
-## Size
-
-See [`docs/SIZE.md`](docs/SIZE.md). Pubspec stays lean (Flutter + `intl` only).
-
-## Status (milestone 2)
+## Status (milestone 3 — VPN tunnel foundations)
 
 - [x] Flutter app skeleton + AndVPN branding
-- [x] Android + iOS platform trees (`flutter create`)
-- [x] Nav: Home / Configs / Settings
-- [x] Configs: compact rows, ping placeholder, sort stub, paste import
-- [x] Share sheet stub (URI / JSON; QR deferred)
-- [x] Settings: Language + Appearance as separate stub pages
-- [x] `AndVpnApiClient`: session start/heartbeat/end + v2 manifest hydrate (`dart:io`)
-- [x] Feature map: [`docs/FEATURE_MAP.md`](docs/FEATURE_MAP.md)
-- [x] VPN stubs: `VpnEngine` / Xray / OpenVPN + MethodChannel TODOs
-- [x] i18n: en / zh / fr + OS locale detect
-- [ ] Native VpnService / NEPacketTunnel implementations
-- [ ] Session heartbeat loop while connected
-- [ ] Profile persistence to disk
-- [ ] Bundled engine drop + ABI packaging
-- [ ] Apple **Network Extension** entitlement (document only — **not claimed done**)
+- [x] Android + iOS platform trees
+- [x] Nav: Home / Configs / Settings + i18n
+- [x] `AndVpnApiClient`: session start/heartbeat/end + v2 hydrate
+- [x] Android **VpnService MethodChannel skeleton** + permissions (not full tunnel)
+- [x] iOS Packet Tunnel / NE **stub + entitlement docs** (not App Store ready)
+- [x] Session **heartbeat loop** while connected
+- [x] Profile **persistence** to disk (`profiles.json`)
+- [x] Real **TCP ping** via `dart:io` (HTTP helper available)
+- [x] Engine **drop path** docs (no fat engines in this PR)
+- [ ] Real TUN establish + engine process
+- [ ] Bundled per-ABI Xray / OpenVPN
+- [ ] Apple **Network Extension** entitlement approved + wired
 
 ## Apple entitlement (required later)
 
-Shipping a real iOS/macOS VPN tunnel needs an Apple Developer **Network Extension** (Packet Tunnel) capability. This scaffold does **not** claim that entitlement is approved or wired.
+Shipping a real iOS VPN tunnel needs an Apple Developer **Network Extension** (Packet Tunnel) capability. This repo documents the path and ships stubs — it does **not** claim that entitlement is approved or wired.
 
 ## License / product
 

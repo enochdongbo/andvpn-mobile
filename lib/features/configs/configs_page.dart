@@ -47,7 +47,7 @@ class ConfigsPage extends StatelessWidget {
 
     try {
       final cfg = await api.importRaw(raw);
-      store.upsert(cfg);
+      await store.upsert(cfg);
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(t.configsImportOk)),
@@ -94,10 +94,10 @@ class ConfigsPage extends StatelessWidget {
               ),
               TextButton(
                 onPressed: () async {
-                  await store.pingAllPlaceholder();
+                  await store.pingAll();
                   if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(t.configsPingStub)),
+                    SnackBar(content: Text(t.configsPingDone)),
                   );
                 },
                 child: Text(t.configsPingAll),
@@ -186,7 +186,7 @@ class ConfigsPage extends StatelessWidget {
                             ],
                           ),
                         );
-                        if (remove == true) store.remove(p.deviceId);
+                        if (remove == true) await store.remove(p.deviceId);
                       },
                     );
                   },

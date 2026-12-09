@@ -30,12 +30,14 @@ class AppLocalizations {
       'homeConnect': 'Connect',
       'homeDisconnect': 'Disconnect',
       'homeNoProfile': 'No profile selected — import one in Configs.',
-      'homeSessionOk': 'Session started (API). Tunnel engine still stubbed.',
+      'homeSessionOk': 'Session started (API). Tunnel skeleton only — not a full VPN yet.',
       'homeSessionFail': 'Session API failed',
+      'homeHeartbeatOn': 'Heartbeat active while connected',
       'configsTitle': 'Profiles',
       'configsEmpty': 'No profiles yet. Import .andvpn JSON (v1 or v2 manifest).',
       'configsPingAll': 'Ping all',
       'configsPingStub': 'Ping is a placeholder until the platform probe lands.',
+      'configsPingDone': 'TCP ping finished',
       'configsSort': 'Sort',
       'configsSortName': 'Name',
       'configsSortNameAsc': 'Name A–Z',
@@ -76,7 +78,7 @@ class AppLocalizations {
       'appearanceLight': 'Light',
       'appearanceDark': 'Dark',
       'appearanceHint': 'Theme is separate from language (same as desktop).',
-      'stubVpn': 'VPN engines are stubs — platform channels coming next.',
+      'stubVpn': 'Tunnel is a VpnService / NE skeleton — engines not wired yet.',
     },
     'zh': {
       'appName': 'AndVPN',
@@ -88,12 +90,14 @@ class AppLocalizations {
       'homeConnect': '连接',
       'homeDisconnect': '断开',
       'homeNoProfile': '未选择配置 — 请在“配置”中导入。',
-      'homeSessionOk': '会话已启动（API）。隧道引擎仍为占位。',
+      'homeSessionOk': '会话已启动（API）。仅为隧道骨架 — 非完整 VPN。',
       'homeSessionFail': '会话 API 失败',
+      'homeHeartbeatOn': '已连接，心跳运行中',
       'configsTitle': '配置文件',
       'configsEmpty': '暂无配置。可粘贴 .andvpn JSON（v1 或 v2 清单）。',
       'configsPingAll': '全部测速',
       'configsPingStub': '测速为占位，待平台探测接入。',
+      'configsPingDone': 'TCP 测速完成',
       'configsSort': '排序',
       'configsSortName': '名称',
       'configsSortNameAsc': '名称 A–Z',
@@ -134,7 +138,7 @@ class AppLocalizations {
       'appearanceLight': '浅色',
       'appearanceDark': '深色',
       'appearanceHint': '外观与语言分开设置（与桌面一致）。',
-      'stubVpn': 'VPN 引擎为占位 — 平台通道即将接入。',
+      'stubVpn': '隧道为 VpnService / NE 骨架 — 引擎尚未接入。',
     },
     'fr': {
       'appName': 'AndVPN',
@@ -146,12 +150,14 @@ class AppLocalizations {
       'homeConnect': 'Connecter',
       'homeDisconnect': 'Déconnecter',
       'homeNoProfile': 'Aucun profil — importez-en un dans Configs.',
-      'homeSessionOk': 'Session démarrée (API). Tunnel encore en stub.',
+      'homeSessionOk': 'Session démarrée (API). Squelette tunnel seulement — pas un VPN complet.',
       'homeSessionFail': 'Échec API session',
+      'homeHeartbeatOn': 'Heartbeat actif pendant la connexion',
       'configsTitle': 'Profils',
       'configsEmpty': 'Aucun profil. Collez du JSON .andvpn (v1 ou manifeste v2).',
       'configsPingAll': 'Ping tout',
       'configsPingStub': 'Le ping est un placeholder jusqu’à la sonde native.',
+      'configsPingDone': 'Ping TCP terminé',
       'configsSort': 'Trier',
       'configsSortName': 'Nom',
       'configsSortNameAsc': 'Nom A–Z',
@@ -192,7 +198,7 @@ class AppLocalizations {
       'appearanceLight': 'Clair',
       'appearanceDark': 'Sombre',
       'appearanceHint': 'Thème séparé de la langue (comme sur le bureau).',
-      'stubVpn': 'Moteurs VPN en stub — canaux natifs à venir.',
+      'stubVpn': 'Tunnel = squelette VpnService / NE — moteurs pas encore branchés.',
     },
   };
 
@@ -212,10 +218,12 @@ class AppLocalizations {
   String get homeNoProfile => _t('homeNoProfile');
   String get homeSessionOk => _t('homeSessionOk');
   String get homeSessionFail => _t('homeSessionFail');
+  String get homeHeartbeatOn => _t('homeHeartbeatOn');
   String get configsTitle => _t('configsTitle');
   String get configsEmpty => _t('configsEmpty');
   String get configsPingAll => _t('configsPingAll');
   String get configsPingStub => _t('configsPingStub');
+  String get configsPingDone => _t('configsPingDone');
   String get configsSort => _t('configsSort');
   String get configsSortName => _t('configsSortName');
   String get configsSortNameAsc => _t('configsSortNameAsc');
