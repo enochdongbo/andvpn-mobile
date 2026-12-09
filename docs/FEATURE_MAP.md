@@ -14,6 +14,8 @@ Source: **andvpn-desktop**. Mobile is a **native Flutter client** of the same pr
 | Profile disk store | `ProfileDisk` → `profiles.json` | Via MethodChannel `getDataDir` (no path_provider) |
 | Bundled Xray / OpenVPN | Process when binary dropped; stub otherwise | See [`ENGINE_DROP.md`](ENGINE_DROP.md) |
 | Install-permission interim sheet | **N/A** on mobile | Platform VPN consent dialogs |
+| Update marquee + Settings check | Top marquee + Settings “Check for updates” | GitHub Releases feed; opens release/Play URL (no in-app APK fetch) |
+| Connect traffic strip | Home strip | Stub zeros until `getTrafficStats.available` |
 
 ## API (existing web — do not rebuild)
 

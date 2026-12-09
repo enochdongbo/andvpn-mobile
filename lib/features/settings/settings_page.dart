@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../config/api_config.dart';
+import '../../config/app_version.dart';
 import '../../l10n/app_localizations.dart';
+import '../../services/update_checker.dart';
+import '../../vpn/vpn_service.dart';
 import 'appearance_page.dart';
 import 'language_page.dart';
 
@@ -12,12 +15,38 @@ class SettingsPage extends StatelessWidget {
     required this.onLocaleChanged,
     required this.themeMode,
     required this.onThemeModeChanged,
+    required this.updates,
+    required this.vpn,
   });
 
   final Locale? localeOverride;
   final ValueChanged<Locale?> onLocaleChanged;
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeModeChanged;
+  final UpdateChecker updates;
+  final VpnService vpn;
+
+  Future<void> _checkUpdates(BuildContext context) async {
+    final t = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.showSnackBar(SnackBar(content: Text(t.updateChecking)));
+    final phase = await updates.check(userInitiated: true);
+    if (!context.mounted) return;
+    final String msg;
+    switch (phase) {
+      case UpdatePhase.available:
+        msg = t.updateAvailable(updates.remoteVersion);
+      case UpdatePhase.upToDate:
+        msg = t.updateUpToDate;
+      case UpdatePhase.error:
+        msg = '${t.updateFailed} ${updates.lastError ?? ''}'.trim();
+      case UpdatePhase.checking:
+      case UpdatePhase.idle:
+        msg = t.updateChecking;
+    }
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(SnackBar(content: Text(msg)));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +60,34 @@ class SettingsPage extends StatelessWidget {
             title: Text(t.settingsApi),
             subtitle: Text(ApiConfig.apiBaseUrl),
             dense: true,
+          ),
+          ListTile(
+            title: Text(t.settingsVersion),
+            subtitle: Text('AndVPN Mobile v${AppVersion.current}'),
+            dense: true,
+          ),
+          AnimatedBuilder(
+            animation: updates,
+            builder: (context, _) {
+              final subtitle = updates.phase == UpdatePhase.available
+                  ? t.updateAvailable(updates.remoteVersion)
+                  : t.settingsCheckUpdates;
+              return ListTile(
+                leading: const Icon(Icons.system_update_alt_outlined),
+                title: Text(t.settingsCheckUpdates),
+                subtitle: Text(subtitle),
+                trailing: updates.phase == UpdatePhase.checking
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.refresh),
+                onTap: updates.phase == UpdatePhase.checking
+                    ? null
+                    : () => _checkUpdates(context),
+              );
+            },
           ),
           const Divider(height: 1),
           _hub(
@@ -93,10 +150,14 @@ class SettingsPage extends StatelessWidget {
             title: Text(t.settingsPrivacy),
             subtitle: Text(ApiConfig.privacyUrl),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('${t.settingsPrivacy} — URL ready')),
-              );
+            onTap: () async {
+              final ok = await vpn.platform.openExternal(ApiConfig.privacyUrl);
+              if (!context.mounted) return;
+              if (!ok) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(ApiConfig.privacyUrl)),
+                );
+              }
             },
           ),
         ],

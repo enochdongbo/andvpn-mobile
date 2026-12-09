@@ -34,6 +34,10 @@ class AppLocalizations {
       'homeSessionFail': 'Connect failed',
       'homeVpnPermissionDenied': 'VPN permission denied — allow the system VPN dialog.',
       'homeHeartbeatOn': 'Heartbeat active while connected',
+      'homeTraffic': 'Data usage',
+      'homeTrafficStub': 'Counters appear when the tunnel reports traffic.',
+      'homeDownload': 'Download',
+      'homeUpload': 'Upload',
       'configsTitle': 'Profiles',
       'configsEmpty': 'No profiles yet. Import .andvpn JSON (v1 or v2 manifest).',
       'configsPingAll': 'Ping all',
@@ -44,7 +48,7 @@ class AppLocalizations {
       'configsSortNameAsc': 'Name A–Z',
       'configsSortNameDesc': 'Name Z–A',
       'configsSortProtocol': 'Protocol',
-      'configsSortRecent': 'Recent (stub)',
+      'configsSortRecent': 'Recent',
       'configsImport': 'Import',
       'configsImportHint': 'Paste .andvpn JSON (v1 config or v2 manifest)',
       'configsImportAction': 'Import',
@@ -56,8 +60,8 @@ class AppLocalizations {
       'actionImport': 'Import',
       'cancel': 'Cancel',
       'shareTitle': 'Share',
-      'shareCopyUri': 'Copy URI',
-      'shareCopyJson': 'Copy JSON',
+      'shareCopyUri': 'Copy AndVPN URI',
+      'shareCopyJson': 'Copy AndVPN JSON',
       'shareCopied': 'Copied',
       'shareQrLater': 'QR code',
       'shareQrHint': 'Deferred — avoid a QR dependency until needed.',
@@ -73,6 +77,16 @@ class AppLocalizations {
       'settingsSubscription': 'Subscription',
       'settingsAdvanced': 'Advanced',
       'settingsPrivacy': 'Privacy',
+      'settingsVersion': 'Version',
+      'settingsCheckUpdates': 'Check for updates',
+      'updateLater': 'Later',
+      'updateMarqueeTap': 'Open update',
+      'updateChecking': 'Checking for updates…',
+      'updateUpToDate': 'You are on the latest version.',
+      'updateAvailable': 'Update available: v{version}.',
+      'updateFailed': 'Update check failed.',
+      'updateMarqueeAvailable':
+          'AndVPN {version} is available — tap to update',
       'languageSystem': 'System default',
       'languageHint': 'Overrides the OS language for AndVPN UI only.',
       'appearanceSystem': 'System',
@@ -96,6 +110,10 @@ class AppLocalizations {
       'homeSessionFail': '连接失败',
       'homeVpnPermissionDenied': '未授予 VPN 权限 — 请在系统对话框中允许。',
       'homeHeartbeatOn': '已连接，心跳运行中',
+      'homeTraffic': '流量使用',
+      'homeTrafficStub': '隧道上报计数后显示流量。',
+      'homeDownload': '下载',
+      'homeUpload': '上传',
       'configsTitle': '配置文件',
       'configsEmpty': '暂无配置。可粘贴 .andvpn JSON（v1 或 v2 清单）。',
       'configsPingAll': '全部测速',
@@ -106,7 +124,7 @@ class AppLocalizations {
       'configsSortNameAsc': '名称 A–Z',
       'configsSortNameDesc': '名称 Z–A',
       'configsSortProtocol': '协议',
-      'configsSortRecent': '最近（占位）',
+      'configsSortRecent': '最近',
       'configsImport': '导入',
       'configsImportHint': '粘贴 .andvpn JSON（v1 配置或 v2 清单）',
       'configsImportAction': '导入',
@@ -118,8 +136,8 @@ class AppLocalizations {
       'actionImport': '导入',
       'cancel': '取消',
       'shareTitle': '分享',
-      'shareCopyUri': '复制 URI',
-      'shareCopyJson': '复制 JSON',
+      'shareCopyUri': '复制 AndVPN URI',
+      'shareCopyJson': '复制 AndVPN JSON',
       'shareCopied': '已复制',
       'shareQrLater': '二维码',
       'shareQrHint': '暂缓 — 避免引入二维码依赖。',
@@ -135,6 +153,15 @@ class AppLocalizations {
       'settingsSubscription': '订阅',
       'settingsAdvanced': '高级',
       'settingsPrivacy': '隐私',
+      'settingsVersion': '版本',
+      'settingsCheckUpdates': '检查更新',
+      'updateLater': '稍后',
+      'updateMarqueeTap': '打开更新',
+      'updateChecking': '正在检查更新…',
+      'updateUpToDate': '已是最新版本。',
+      'updateAvailable': '有可用更新：v{version}。',
+      'updateFailed': '检查更新失败。',
+      'updateMarqueeAvailable': 'AndVPN {version} 可用 — 点按更新',
       'languageSystem': '跟随系统',
       'languageHint': '仅覆盖 AndVPN 界面语言。',
       'appearanceSystem': '系统',
@@ -157,6 +184,10 @@ class AppLocalizations {
       'homeSessionFail': 'Échec de connexion',
       'homeVpnPermissionDenied': 'Permission VPN refusée — acceptez la boîte système.',
       'homeHeartbeatOn': 'Heartbeat actif pendant la connexion',
+      'homeTraffic': 'Utilisation des données',
+      'homeTrafficStub': 'Compteurs visibles quand le tunnel les rapporte.',
+      'homeDownload': 'Téléchargement',
+      'homeUpload': 'Envoi',
       'configsTitle': 'Profils',
       'configsEmpty': 'Aucun profil. Collez du JSON .andvpn (v1 ou manifeste v2).',
       'configsPingAll': 'Ping tout',
@@ -167,7 +198,7 @@ class AppLocalizations {
       'configsSortNameAsc': 'Nom A–Z',
       'configsSortNameDesc': 'Nom Z–A',
       'configsSortProtocol': 'Protocole',
-      'configsSortRecent': 'Récent (stub)',
+      'configsSortRecent': 'Récent',
       'configsImport': 'Importer',
       'configsImportHint': 'Collez le JSON .andvpn (config v1 ou manifeste v2)',
       'configsImportAction': 'Importer',
@@ -179,8 +210,8 @@ class AppLocalizations {
       'actionImport': 'Importer',
       'cancel': 'Annuler',
       'shareTitle': 'Partager',
-      'shareCopyUri': 'Copier l’URI',
-      'shareCopyJson': 'Copier JSON',
+      'shareCopyUri': 'Copier l’URI AndVPN',
+      'shareCopyJson': 'Copier le JSON AndVPN',
       'shareCopied': 'Copié',
       'shareQrLater': 'QR code',
       'shareQrHint': 'Différé — éviter une dépendance QR pour l’instant.',
@@ -196,6 +227,16 @@ class AppLocalizations {
       'settingsSubscription': 'Abonnement',
       'settingsAdvanced': 'Avancé',
       'settingsPrivacy': 'Confidentialité',
+      'settingsVersion': 'Version',
+      'settingsCheckUpdates': 'Rechercher des mises à jour',
+      'updateLater': 'Plus tard',
+      'updateMarqueeTap': 'Ouvrir la mise à jour',
+      'updateChecking': 'Recherche de mises à jour…',
+      'updateUpToDate': 'Vous utilisez la dernière version.',
+      'updateAvailable': 'Mise à jour disponible : v{version}.',
+      'updateFailed': 'Échec de la recherche de mise à jour.',
+      'updateMarqueeAvailable':
+          'AndVPN {version} est disponible — touchez pour mettre à jour',
       'languageSystem': 'Système',
       'languageHint': 'Remplace la langue OS pour l’UI AndVPN uniquement.',
       'appearanceSystem': 'Système',
@@ -225,6 +266,10 @@ class AppLocalizations {
   String get homeSessionFail => _t('homeSessionFail');
   String get homeVpnPermissionDenied => _t('homeVpnPermissionDenied');
   String get homeHeartbeatOn => _t('homeHeartbeatOn');
+  String get homeTraffic => _t('homeTraffic');
+  String get homeTrafficStub => _t('homeTrafficStub');
+  String get homeDownload => _t('homeDownload');
+  String get homeUpload => _t('homeUpload');
   String get configsTitle => _t('configsTitle');
   String get configsEmpty => _t('configsEmpty');
   String get configsPingAll => _t('configsPingAll');
@@ -265,6 +310,17 @@ class AppLocalizations {
   String get settingsSubscription => _t('settingsSubscription');
   String get settingsAdvanced => _t('settingsAdvanced');
   String get settingsPrivacy => _t('settingsPrivacy');
+  String get settingsVersion => _t('settingsVersion');
+  String get settingsCheckUpdates => _t('settingsCheckUpdates');
+  String get updateLater => _t('updateLater');
+  String get updateMarqueeTap => _t('updateMarqueeTap');
+  String get updateChecking => _t('updateChecking');
+  String get updateUpToDate => _t('updateUpToDate');
+  String get updateFailed => _t('updateFailed');
+  String updateAvailable(String version) =>
+      _t('updateAvailable').replaceAll('{version}', version);
+  String updateMarqueeAvailable(String version) =>
+      _t('updateMarqueeAvailable').replaceAll('{version}', version);
   String get languageSystem => _t('languageSystem');
   String get languageHint => _t('languageHint');
   String get appearanceSystem => _t('appearanceSystem');

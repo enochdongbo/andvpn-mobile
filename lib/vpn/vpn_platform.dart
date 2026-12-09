@@ -83,6 +83,44 @@ class VpnPlatform {
     }
   }
 
+  /// Open https URL in the system browser (update / privacy) — no url_launcher dep.
+  Future<bool> openExternal(String url) async {
+    try {
+      final ok = await _channel.invokeMethod<bool>('openExternal', {'url': url});
+      return ok ?? false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
+  /// Tunnel byte counters when the native side reports them.
+  ///
+  /// Until a packet loop exists, Android/iOS return `available: false` zeros.
+  Future<Map<String, dynamic>> getTrafficStats() async {
+    try {
+      final raw = await _channel.invokeMethod<dynamic>('getTrafficStats');
+      return _asStringMap(raw);
+    } on MissingPluginException {
+      return {
+        'rxBytes': 0,
+        'txBytes': 0,
+        'rxRateBps': 0,
+        'txRateBps': 0,
+        'available': false,
+      };
+    } on PlatformException {
+      return {
+        'rxBytes': 0,
+        'txBytes': 0,
+        'rxRateBps': 0,
+        'txRateBps': 0,
+        'available': false,
+      };
+    }
+  }
+
   static Map<String, dynamic> _asStringMap(dynamic raw) {
     if (raw is Map) {
       return raw.map((k, v) => MapEntry(k.toString(), v));

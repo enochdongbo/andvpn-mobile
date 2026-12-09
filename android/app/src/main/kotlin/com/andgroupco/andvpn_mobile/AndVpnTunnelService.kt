@@ -54,7 +54,26 @@ class AndVpnTunnelService : VpnService() {
         var currentMode: String = "stub"
             private set
 
+        /** Byte counters — stay at 0 until a TUN↔engine packet loop exists. */
+        @Volatile
+        var rxBytes: Long = 0
+            private set
+
+        @Volatile
+        var txBytes: Long = 0
+            private set
+
         private val readyLatch = AtomicReference<CountDownLatch?>(null)
+
+        /** Map for Flutter `getTrafficStats`. `available` flips true when counters are real. */
+        fun trafficStats(): Map<String, Any> = mapOf(
+            "rxBytes" to rxBytes,
+            "txBytes" to txBytes,
+            "rxRateBps" to 0L,
+            "txRateBps" to 0L,
+            // false until packet loop increments counters
+            "available" to false,
+        )
 
         fun start(
             context: Context,

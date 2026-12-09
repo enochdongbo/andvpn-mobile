@@ -5,7 +5,7 @@ import '../../l10n/app_localizations.dart';
 import '../../services/profile_store.dart';
 import 'share_sheet.dart';
 
-/// Profiles list — compact rows, ping placeholder, sort stub (desktop IA).
+/// Profiles list — compact rows, TCP ping, sort, share (desktop IA).
 class ConfigsPage extends StatelessWidget {
   const ConfigsPage({
     super.key,
@@ -80,7 +80,11 @@ class ConfigsPage extends StatelessWidget {
                 itemBuilder: (_) => [
                   PopupMenuItem(
                     value: ProfileSort.nameAsc,
-                    child: Text(t.configsSortName),
+                    child: Text(t.configsSortNameAsc),
+                  ),
+                  PopupMenuItem(
+                    value: ProfileSort.nameDesc,
+                    child: Text(t.configsSortNameDesc),
                   ),
                   PopupMenuItem(
                     value: ProfileSort.protocol,

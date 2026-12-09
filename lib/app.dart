@@ -7,8 +7,10 @@ import 'features/home/home_page.dart';
 import 'features/settings/settings_page.dart';
 import 'l10n/app_localizations.dart';
 import 'services/profile_store.dart';
+import 'services/update_checker.dart';
 import 'theme/andvpn_theme.dart';
 import 'vpn/vpn_service.dart';
+import 'widgets/update_marquee.dart';
 
 class AndVpnApp extends StatefulWidget {
   const AndVpnApp({
@@ -16,11 +18,13 @@ class AndVpnApp extends StatefulWidget {
     this.vpn,
     this.api,
     this.store,
+    this.updates,
   });
 
   final VpnService? vpn;
   final AndVpnApiClient? api;
   final ProfileStore? store;
+  final UpdateChecker? updates;
 
   @override
   State<AndVpnApp> createState() => _AndVpnAppState();
@@ -30,6 +34,9 @@ class _AndVpnAppState extends State<AndVpnApp> {
   late final VpnService _vpn = widget.vpn ?? VpnService();
   late final AndVpnApiClient _api = widget.api ?? AndVpnApiClient();
   late final ProfileStore _store = widget.store ?? ProfileStore();
+  late final UpdateChecker _updates = widget.updates ?? UpdateChecker();
+  final GlobalKey<ScaffoldMessengerState> _messengerKey =
+      GlobalKey<ScaffoldMessengerState>();
 
   int _index = 0;
   Locale? _localeOverride;
@@ -40,18 +47,31 @@ class _AndVpnAppState extends State<AndVpnApp> {
     super.initState();
     // Fire-and-forget lean disk hydrate (no path_provider dep).
     _store.loadFromDisk();
+    _updates.scheduleStartupCheck();
   }
 
   @override
   void dispose() {
+    _updates.dispose();
     _api.close();
     super.dispose();
+  }
+
+  Future<void> _onMarqueeOpen() async {
+    final url = _updates.openUrl;
+    final ok = await _vpn.platform.openExternal(url);
+    if (!ok) {
+      _messengerKey.currentState?.showSnackBar(
+        SnackBar(content: Text(url)),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'AndVPN',
+      scaffoldMessengerKey: _messengerKey,
       debugShowCheckedModeBanner: false,
       theme: AndVpnTheme.light(),
       darkTheme: AndVpnTheme.dark(),
@@ -85,31 +105,53 @@ class _AndVpnAppState extends State<AndVpnApp> {
               themeMode: _themeMode,
               onThemeModeChanged: (mode) =>
                   setState(() => _themeMode = mode),
+              updates: _updates,
+              vpn: _vpn,
             ),
           ];
-          return Scaffold(
-            body: IndexedStack(index: _index, children: pages),
-            bottomNavigationBar: NavigationBar(
-              selectedIndex: _index,
-              onDestinationSelected: (i) => setState(() => _index = i),
-              destinations: [
-                NavigationDestination(
-                  icon: const Icon(Icons.home_outlined),
-                  selectedIcon: const Icon(Icons.home),
-                  label: t.navHome,
+          return AnimatedBuilder(
+            animation: _updates,
+            builder: (context, _) {
+              return Scaffold(
+                body: Column(
+                  children: [
+                    SafeArea(
+                      bottom: false,
+                      child: UpdateMarquee(
+                        visible: _updates.marqueeVisible,
+                        version: _updates.remoteVersion,
+                        onOpen: _onMarqueeOpen,
+                        onDismiss: _updates.dismiss,
+                      ),
+                    ),
+                    Expanded(
+                      child: IndexedStack(index: _index, children: pages),
+                    ),
+                  ],
                 ),
-                NavigationDestination(
-                  icon: const Icon(Icons.folder_outlined),
-                  selectedIcon: const Icon(Icons.folder),
-                  label: t.navConfigs,
+                bottomNavigationBar: NavigationBar(
+                  selectedIndex: _index,
+                  onDestinationSelected: (i) => setState(() => _index = i),
+                  destinations: [
+                    NavigationDestination(
+                      icon: const Icon(Icons.home_outlined),
+                      selectedIcon: const Icon(Icons.home),
+                      label: t.navHome,
+                    ),
+                    NavigationDestination(
+                      icon: const Icon(Icons.folder_outlined),
+                      selectedIcon: const Icon(Icons.folder),
+                      label: t.navConfigs,
+                    ),
+                    NavigationDestination(
+                      icon: const Icon(Icons.settings_outlined),
+                      selectedIcon: const Icon(Icons.settings),
+                      label: t.navSettings,
+                    ),
+                  ],
                 ),
-                NavigationDestination(
-                  icon: const Icon(Icons.settings_outlined),
-                  selectedIcon: const Icon(Icons.settings),
-                  label: t.navSettings,
-                ),
-              ],
-            ),
+              );
+            },
           );
         },
       ),

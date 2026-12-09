@@ -9,6 +9,8 @@ Channel name: `com.andgroupco.andvpn/vpn`
 | `stopTunnel` | Stops tunnel service / engine / closes TUN | No-op disconnected |
 | `tunnelStatus` | `{ state, message, mode }` from service | Stub disconnected |
 | `getDataDir` | `context.filesDir` | Application Support `/AndVPN` |
+| `getTrafficStats` | `{ rxBytes, txBytes, rxRateBps, txRateBps, available }` — zeros + `available:false` until packet loop | Same stub zeros |
+| `openExternal` | `ACTION_VIEW` https URL (updates / privacy) | `UIApplication.open` |
 
 `startTunnel` args (map):
 

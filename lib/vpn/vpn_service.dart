@@ -77,4 +77,7 @@ class VpnService {
   Future<VpnStatus> status({required String protocol}) {
     return engineFor(protocol).status();
   }
+
+  /// Byte counters from the native tunnel (stub zeros until counters exist).
+  Future<Map<String, dynamic>> trafficStats() => _platform.getTrafficStats();
 }

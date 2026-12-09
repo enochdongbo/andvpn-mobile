@@ -59,7 +59,7 @@ D:\Tools\flutter_3.50.1\flutter\bin\flutter pub get
 D:\Tools\flutter_3.50.1\flutter\bin\flutter run -d android
 ```
 
-## Status (milestone 5 — Android engine process when dropped)
+## Status (milestone 6 — traffic strip + update marquee)
 
 - [x] Flutter app skeleton + AndVPN branding
 - [x] Android + iOS platform trees
@@ -67,16 +67,16 @@ D:\Tools\flutter_3.50.1\flutter\bin\flutter run -d android
 - [x] `AndVpnApiClient`: session start/heartbeat/end + v2 hydrate
 - [x] Android **VpnService.prepare** + **Builder.establish()** TUN
 - [x] Android **engine process** when binary under filesDir/engines or jniLibs (`protect` + ready marker; intentional DNS/route; **no** default route)
-- [x] No-engine path keeps **TUN stub** messaging
-- [x] Home **connect/disconnect** → MethodChannel end-to-end
-- [x] iOS Packet Tunnel / NE **stub** (unchanged; not App Store ready)
-- [x] Session **heartbeat loop** while connected
-- [x] Profile **persistence** to disk (`profiles.json`)
-- [x] Real **TCP ping** via `dart:io` (HTTP helper available)
-- [x] Engine **drop path** docs + CI guard (no committed `*.so`)
+- [x] Home **connect/disconnect** + **traffic strip** (stub until counters)
+- [x] Profiles: compact + TCP ping + sort + AndVPN URI/JSON share
+- [x] Settings hub, Language / Appearance, **Check for updates**
+- [x] Top **update marquee** (GitHub Releases vs `ANDVPN_APP_VERSION`)
+- [x] Session heartbeat + profile disk persistence
+- [x] Distribution docs ([`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md))
 - [ ] Packet loop TUN ↔ engine + default route when healthy
 - [ ] Bundled per-ABI production Xray / OpenVPN (release artifacts, not git)
 - [ ] Apple **Network Extension** entitlement approved + wired
+- [ ] Publish signed APK/AAB to GitHub Releases for sideload
 
 ## Apple entitlement (required later)
 

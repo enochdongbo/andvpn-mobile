@@ -1,5 +1,6 @@
 import Flutter
 import Foundation
+import UIKit
 
 /// MethodChannel skeleton for iOS VPN permission / tunnel lifecycle.
 ///
@@ -34,6 +35,29 @@ enum VpnMethodChannel {
         ])
       case "getDataDir":
         result(Self.applicationSupportPath())
+      case "getTrafficStats":
+        // NE not wired — honest stub zeros (mirrors Android until counters exist).
+        result([
+          "rxBytes": 0,
+          "txBytes": 0,
+          "rxRateBps": 0,
+          "txRateBps": 0,
+          "available": false,
+        ])
+      case "openExternal":
+        guard
+          let args = call.arguments as? [String: Any],
+          let urlString = args["url"] as? String,
+          let url = URL(string: urlString)
+        else {
+          result(
+            FlutterError(code: "bad_args", message: "url required", details: nil)
+          )
+          return
+        }
+        UIApplication.shared.open(url, options: [:]) { ok in
+          result(ok)
+        }
       default:
         result(FlutterMethodNotImplemented)
       }

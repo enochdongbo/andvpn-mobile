@@ -1,0 +1,154 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+
+import '../config/app_version.dart';
+import 'version_compare.dart';
+
+enum UpdatePhase { idle, checking, available, upToDate, error }
+
+/// Lean GitHub Releases check — automatic + manual (Settings).
+///
+/// No in-app APK download (keeps binary small). Marquee "Update" opens the
+/// release / Play / download URL via platform `openExternal`.
+class UpdateChecker extends ChangeNotifier {
+  UpdateChecker({
+    HttpClient? httpClient,
+    String? installedVersion,
+    String? feedUrl,
+    Duration startupDelay = const Duration(seconds: 4),
+  })  : _http = httpClient ?? HttpClient(),
+        installedVersion = installedVersion ?? AppVersion.current,
+        feedUrl = feedUrl ?? AppVersion.releaseApiUrl,
+        _startupDelay = startupDelay;
+
+  final HttpClient _http;
+  final String installedVersion;
+  final String feedUrl;
+  final Duration _startupDelay;
+
+  UpdatePhase phase = UpdatePhase.idle;
+  String remoteVersion = '';
+  String? releasePageUrl;
+  String? apkAssetUrl;
+  String? lastError;
+  String? dismissedVersion;
+  bool _ownsHttp = true;
+  Timer? _startupTimer;
+
+  bool get marqueeVisible {
+    if (phase != UpdatePhase.available) return false;
+    if (remoteVersion.isEmpty) return false;
+    return dismissedVersion != normalizeVersion(remoteVersion);
+  }
+
+  String get openUrl {
+    if (AppVersion.playStoreUrl.trim().isNotEmpty) {
+      return AppVersion.playStoreUrl.trim();
+    }
+    if (apkAssetUrl != null && apkAssetUrl!.isNotEmpty) return apkAssetUrl!;
+    if (releasePageUrl != null && releasePageUrl!.isNotEmpty) {
+      return releasePageUrl!;
+    }
+    return AppVersion.openTarget;
+  }
+
+  /// Background check a few seconds after launch (same idea as desktop).
+  void scheduleStartupCheck() {
+    _startupTimer?.cancel();
+    _startupTimer = Timer(_startupDelay, () {
+      unawaited(check(userInitiated: false));
+    });
+  }
+
+  /// Manual Settings action — always runs and surfaces snackbar-friendly phase.
+  Future<UpdatePhase> check({bool userInitiated = true}) async {
+    if (phase == UpdatePhase.checking) return phase;
+    phase = UpdatePhase.checking;
+    lastError = null;
+    if (userInitiated) dismissedVersion = null;
+    notifyListeners();
+
+    try {
+      final uri = Uri.parse(feedUrl);
+      final req = await _http.getUrl(uri);
+      req.headers.set(HttpHeaders.acceptHeader, 'application/vnd.github+json');
+      req.headers.set('X-GitHub-Api-Version', '2022-11-28');
+      req.headers.set(HttpHeaders.userAgentHeader, 'AndVPN-Mobile/$installedVersion');
+      final res = await req.close().timeout(const Duration(seconds: 12));
+      final body = await res.transform(utf8.decoder).join();
+      if (res.statusCode == 404) {
+        // No releases yet — treat as up to date, not an error for startup.
+        phase = UpdatePhase.upToDate;
+        remoteVersion = '';
+        notifyListeners();
+        return phase;
+      }
+      if (res.statusCode < 200 || res.statusCode >= 300) {
+        throw StateError('Release feed HTTP ${res.statusCode}');
+      }
+      final json = jsonDecode(body);
+      if (json is! Map) throw StateError('Unexpected release payload');
+      if (json['draft'] == true) {
+        phase = UpdatePhase.upToDate;
+        notifyListeners();
+        return phase;
+      }
+
+      final tag = (json['tag_name'] as String?) ?? '';
+      final htmlUrl = json['html_url'] as String?;
+      final assets = json['assets'];
+      String? apk;
+      if (assets is List) {
+        for (final a in assets) {
+          if (a is! Map) continue;
+          final name = (a['name'] as String?) ?? '';
+          final url = a['browser_download_url'] as String?;
+          if (url == null) continue;
+          if (name.toLowerCase().endsWith('.apk')) {
+            apk = url;
+            break;
+          }
+        }
+      }
+
+      if (shouldOfferUpdate(tag, [installedVersion])) {
+        remoteVersion = normalizeVersion(tag);
+        releasePageUrl = htmlUrl;
+        apkAssetUrl = apk;
+        phase = UpdatePhase.available;
+      } else {
+        remoteVersion = normalizeVersion(tag);
+        phase = UpdatePhase.upToDate;
+      }
+      notifyListeners();
+      return phase;
+    } catch (e) {
+      lastError = e.toString();
+      phase = UpdatePhase.error;
+      notifyListeners();
+      return phase;
+    }
+  }
+
+  void dismiss() {
+    if (remoteVersion.isEmpty) return;
+    dismissedVersion = normalizeVersion(remoteVersion);
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _startupTimer?.cancel();
+    if (_ownsHttp) {
+      _http.close(force: true);
+    }
+    super.dispose();
+  }
+
+  /// Tests can inject a shared [HttpClient] without closing it.
+  // ignore: use_setters_to_change_properties
+  void adoptExternalHttpClient() => _ownsHttp = false;
+}

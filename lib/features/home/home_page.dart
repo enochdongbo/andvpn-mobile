@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../api/andvpn_api_client.dart';
@@ -5,6 +7,7 @@ import '../../l10n/app_localizations.dart';
 import '../../models/andvpn_models.dart';
 import '../../services/profile_store.dart';
 import '../../services/session_heartbeat.dart';
+import '../../services/traffic_format.dart';
 import '../../vpn/vpn_engine.dart';
 import '../../vpn/vpn_service.dart';
 
@@ -27,10 +30,13 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   bool _busy = false;
   String? _sessionToken;
+  TrafficStats _traffic = TrafficStats.zero;
+  Timer? _trafficTimer;
   late final SessionHeartbeat _heartbeat = SessionHeartbeat(widget.api);
 
   @override
   void dispose() {
+    _trafficTimer?.cancel();
     _heartbeat.stop();
     super.dispose();
   }
@@ -38,6 +44,30 @@ class _HomePageState extends State<HomePage> {
   String _protocolOf(AndVpnConfig active) {
     final p = active.activeProtocol.trim();
     return p.isEmpty ? 'V2RAY' : p;
+  }
+
+  void _startTrafficPoll() {
+    _trafficTimer?.cancel();
+    _trafficTimer = Timer.periodic(const Duration(seconds: 2), (_) {
+      unawaited(_refreshTraffic());
+    });
+    unawaited(_refreshTraffic());
+  }
+
+  void _stopTrafficPoll() {
+    _trafficTimer?.cancel();
+    _trafficTimer = null;
+    if (mounted) setState(() => _traffic = TrafficStats.zero);
+  }
+
+  Future<void> _refreshTraffic() async {
+    try {
+      final raw = await widget.vpn.trafficStats();
+      if (!mounted) return;
+      setState(() => _traffic = TrafficStats.fromNative(raw));
+    } catch (_) {
+      /* keep last */
+    }
   }
 
   @override
@@ -87,6 +117,8 @@ class _HomePageState extends State<HomePage> {
                       color: theme.colorScheme.primary,
                     ),
                   ),
+                  const SizedBox(height: 12),
+                  _TrafficStrip(stats: _traffic, t: t),
                 ],
                 const Spacer(),
                 Center(
@@ -151,6 +183,7 @@ class _HomePageState extends State<HomePage> {
     if (_sessionToken != null && active != null) {
       setState(() => _busy = true);
       _heartbeat.stop();
+      _stopTrafficPoll();
       try {
         await widget.api.endSession(
           sessionToken: _sessionToken!,
@@ -212,6 +245,7 @@ class _HomePageState extends State<HomePage> {
 
       final interval = active.connection.heartbeatInterval;
       _heartbeat.start(session.sessionToken, intervalSecs: interval);
+      _startTrafficPoll();
 
       if (!mounted) return;
       setState(() => _sessionToken = session.sessionToken);
@@ -221,6 +255,7 @@ class _HomePageState extends State<HomePage> {
       );
     } catch (e) {
       _heartbeat.stop();
+      _stopTrafficPoll();
       if (sessionToken != null) {
         try {
           await widget.api.endSession(
@@ -239,5 +274,114 @@ class _HomePageState extends State<HomePage> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+}
+
+class _TrafficStrip extends StatelessWidget {
+  const _TrafficStrip({required this.stats, required this.t});
+
+  final TrafficStats stats;
+  final AppLocalizations t;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final stubNote = !stats.available;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.7),
+        ),
+        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            t.homeTraffic,
+            style: theme.textTheme.labelLarge?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          if (stubNote) ...[
+            const SizedBox(height: 4),
+            Text(
+              t.homeTrafficStub,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: _TrafficCell(
+                  label: t.homeDownload,
+                  total: formatDataBytes(stats.rxBytes),
+                  rate: stats.available
+                      ? formatRate(stats.rxRateBps)
+                      : '—',
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _TrafficCell(
+                  label: t.homeUpload,
+                  total: formatDataBytes(stats.txBytes),
+                  rate: stats.available
+                      ? formatRate(stats.txRateBps)
+                      : '—',
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TrafficCell extends StatelessWidget {
+  const _TrafficCell({
+    required this.label,
+    required this.total,
+    required this.rate,
+  });
+
+  final String label;
+  final String total;
+  final String rate;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: theme.textTheme.labelMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          total,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        Text(
+          rate,
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
   }
 }

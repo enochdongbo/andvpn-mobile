@@ -1,6 +1,8 @@
 package com.andgroupco.andvpn_mobile
 
 import android.app.Activity
+import android.content.Intent
+import android.net.Uri
 import android.net.VpnService
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -48,6 +50,24 @@ object VpnMethodChannel {
                     }
                     "getDataDir" -> {
                         result.success(activity.applicationContext.filesDir.absolutePath)
+                    }
+                    "getTrafficStats" -> {
+                        // Packet loop not wired yet — return honest stub zeros.
+                        result.success(AndVpnTunnelService.trafficStats())
+                    }
+                    "openExternal" -> {
+                        val url = (call.arguments as? Map<*, *>)?.get("url") as? String
+                        if (url.isNullOrBlank()) {
+                            result.error("bad_args", "url required", null)
+                            return@setMethodCallHandler
+                        }
+                        try {
+                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                            activity.startActivity(intent)
+                            result.success(true)
+                        } catch (e: Exception) {
+                            result.error("open_failed", e.message, null)
+                        }
                     }
                     else -> result.notImplemented()
                 }
