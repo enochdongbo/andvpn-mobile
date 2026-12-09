@@ -9,9 +9,10 @@ Desktop-parity polish for Android; stronger iOS NE scaffold (still fail-closed).
 - **Add profile sheet (desktop parity)** — Import file `.andvpn`/`.conf`/`.ovpn`, **camera QR scan**, **QR image upload**, paste + clipboard
 - Connect row: QR + Add buttons; share sheet can **export .andvpn** via system share
 - **4-tab IA** — Connect · Profiles · Servers · Settings (desktop parity)
-- Connect: protocol + server selector chips, profile picker, session duration
+- **Connect layout match** — brand-row QR/Add, profile pill, circular Connect orb, chips under orb, traffic + subscription foot (desktop chrome)
+- Profiles: masked host, switch-while-connected confirm, rename blocked while connected
 - Settings hub grouped Network / App / About with subpage hints
-- Full checklist: [`DESKTOP_PARITY.md`](DESKTOP_PARITY.md)
+- Full checklist: [`DESKTOP_PARITY_CHECKLIST.md`](DESKTOP_PARITY_CHECKLIST.md) (**Done 68 · Partial 10 · Missing 0 · Blocked 11**)
 - **Routing CRUD lite** — add / edit / reorder / enable rules (domains, IPs, proxy|direct|block); persisted in `network_settings.json`; passed as `routingRules` tunnel extras
 - **Traffic strip** — live badge + session Σ when the packet loop reports counters
 - Store strings: `app_name`, notification channel copy; display name **AndVPN**
