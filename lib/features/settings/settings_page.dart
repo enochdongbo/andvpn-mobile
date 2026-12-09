@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import '../../config/api_config.dart';
 import '../../config/app_version.dart';
 import '../../l10n/app_localizations.dart';
+import '../../services/network_settings.dart';
 import '../../services/update_checker.dart';
 import '../../vpn/vpn_service.dart';
 import 'appearance_page.dart';
 import 'language_page.dart';
+import 'network_settings_pages.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({
@@ -17,6 +19,7 @@ class SettingsPage extends StatelessWidget {
     required this.onThemeModeChanged,
     required this.updates,
     required this.vpn,
+    required this.networkSettings,
   });
 
   final Locale? localeOverride;
@@ -25,6 +28,7 @@ class SettingsPage extends StatelessWidget {
   final ValueChanged<ThemeMode> onThemeModeChanged;
   final UpdateChecker updates;
   final VpnService vpn;
+  final NetworkSettingsStore networkSettings;
 
   Future<void> _checkUpdates(BuildContext context) async {
     final t = AppLocalizations.of(context);
@@ -51,11 +55,22 @@ class SettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
+    final theme = Theme.of(context);
 
     return Scaffold(
       appBar: AppBar(title: Text(t.settingsTitle)),
       body: ListView(
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+            child: Text(
+              t.settingsAbout,
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: theme.colorScheme.primary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
           ListTile(
             title: Text(t.settingsApi),
             subtitle: Text(ApiConfig.apiBaseUrl),
@@ -64,6 +79,11 @@ class SettingsPage extends StatelessWidget {
           ListTile(
             title: Text(t.settingsVersion),
             subtitle: Text('AndVPN Mobile v${AppVersion.current}'),
+            dense: true,
+          ),
+          ListTile(
+            title: Text(t.settingsProtocols),
+            subtitle: const Text('V2RAY · OPENVPN · WIREGUARD* · others*'),
             dense: true,
           ),
           AnimatedBuilder(
@@ -94,20 +114,31 @@ class SettingsPage extends StatelessWidget {
             context,
             Icons.lan_outlined,
             t.settingsTunnel,
-            stub: true,
+            () => openTunnelSettings(context, networkSettings),
           ),
-          _hub(context, Icons.dns_outlined, t.settingsDns, stub: true),
+          _hub(
+            context,
+            Icons.dns_outlined,
+            t.settingsDns,
+            () => openDnsSettings(context, networkSettings),
+          ),
           _hub(
             context,
             Icons.alt_route_outlined,
             t.settingsRouting,
-            stub: true,
+            () => openRoutingSettings(context, networkSettings),
           ),
           _hub(
             context,
             Icons.card_membership_outlined,
             t.settingsSubscription,
-            stub: true,
+            () => openSubscriptionSettings(context, networkSettings),
+          ),
+          _hub(
+            context,
+            Icons.speed_outlined,
+            t.settingsSpeedTest,
+            () => openSpeedTestSettings(context, networkSettings),
           ),
           ListTile(
             leading: const Icon(Icons.translate_outlined),
@@ -143,7 +174,7 @@ class SettingsPage extends StatelessWidget {
             context,
             Icons.tune_outlined,
             t.settingsAdvanced,
-            stub: true,
+            () => openAdvancedSettings(context, networkSettings),
           ),
           ListTile(
             leading: const Icon(Icons.privacy_tip_outlined),
@@ -168,20 +199,14 @@ class SettingsPage extends StatelessWidget {
   Widget _hub(
     BuildContext context,
     IconData icon,
-    String label, {
-    bool stub = false,
-  }) {
+    String label,
+    VoidCallback onTap,
+  ) {
     return ListTile(
       leading: Icon(icon),
       title: Text(label),
       trailing: const Icon(Icons.chevron_right),
-      onTap: stub
-          ? () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('$label — TODO')),
-              );
-            }
-          : null,
+      onTap: onTap,
     );
   }
 }

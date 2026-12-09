@@ -52,7 +52,6 @@ object VpnMethodChannel {
                         result.success(activity.applicationContext.filesDir.absolutePath)
                     }
                     "getTrafficStats" -> {
-                        // Packet loop not wired yet — return honest stub zeros.
                         result.success(AndVpnTunnelService.trafficStats())
                     }
                     "openExternal" -> {
@@ -106,6 +105,24 @@ object VpnMethodChannel {
             else -> 0
         }
         val config = (map?.get("config") as? String) ?: ""
+        val extras = mutableMapOf<String, Any?>()
+        fun boolExtra(key: String) {
+            when (val v = map?.get(key)) {
+                is Boolean -> extras[key] = v
+            }
+        }
+        boolExtra("enforceRoutes")
+        boolExtra("killSwitch")
+        boolExtra("includeAllNetworks")
+        boolExtra("includeLocalNetworks")
+        boolExtra("fakeDns")
+        boolExtra("applyDns")
+        boolExtra("proxyShareEnabled")
+        boolExtra("onDemandEnabled")
+        (map?.get("dnsServer") as? String)?.let { extras["dnsServer"] = it }
+        when (val p = map?.get("proxySharePort")) {
+            is Number -> extras["proxySharePort"] = p.toInt()
+        }
 
         val prepare = VpnService.prepare(activity)
         if (prepare != null) {
@@ -123,6 +140,7 @@ object VpnMethodChannel {
             endpoint = endpoint,
             port = port,
             config = config,
+            extras = extras,
         )
         if (!ok) {
             result.error(

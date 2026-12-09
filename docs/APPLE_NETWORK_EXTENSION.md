@@ -1,13 +1,21 @@
 # Apple Network Extension (Packet Tunnel)
 
 **Status: not done.** Do **not** claim App Store VPN entitlement is complete,
-approved, or production-ready. This repo keeps an **NE stub only** — no fake
-production Packet Tunnel.
+approved, or production-ready. This repo keeps an **NE scaffold** that applies
+tunnel settings then **fails closed** — no fake production Packet Tunnel.
+
+## Hard blockers (cannot finish without Apple / Mac)
+
+1. **Paid Apple Developer Program** membership
+2. **Network Extension → Packet Tunnel** capability on App ID + extension App ID
+3. Provisioning profiles for Runner **and** extension
+4. Xcode Network Extension target (sources under `PacketTunnelStub/` are not wired into the Runner project yet)
+5. ABI-thinned engine binary **inside** the extension process
 
 ## What exists in-repo
 
 - Flutter MethodChannel stub (`ios/Runner/VpnMethodChannel.swift`) — `startTunnel` → `ne_not_wired`
-- Drop-path sources under [`ios/PacketTunnelStub/`](../ios/PacketTunnelStub/) (not an Xcode NE target yet)
+- [`ios/PacketTunnelStub/PacketTunnelProvider.swift`](../ios/PacketTunnelStub/PacketTunnelProvider.swift) — builds `NEPacketTunnelNetworkSettings` (IPv4 `10.7.0.2`, intentional `10.7.0.0/24`, DNS) then refuses connected without engine/entitlement
 - Example entitlements: `AndVpnPacketTunnel.entitlements.example`, `Runner.entitlements.example`
 
 ## Entitlement steps (developer account — docs only)

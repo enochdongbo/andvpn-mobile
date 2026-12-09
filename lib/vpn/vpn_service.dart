@@ -62,11 +62,13 @@ class VpnService {
     required String config,
     required String endpoint,
     required int port,
+    Map<String, dynamic>? extras,
   }) {
     return engineFor(protocol).connect(
       config: config,
       endpoint: endpoint,
       port: port,
+      extras: extras,
     );
   }
 

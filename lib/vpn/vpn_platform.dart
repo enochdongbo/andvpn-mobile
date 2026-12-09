@@ -27,14 +27,17 @@ class VpnPlatform {
     required String config,
     required String endpoint,
     required int port,
+    Map<String, dynamic>? extras,
   }) async {
     try {
-      final raw = await _channel.invokeMethod<dynamic>('startTunnel', {
+      final args = <String, dynamic>{
         'protocol': protocol,
         'config': config,
         'endpoint': endpoint,
         'port': port,
-      });
+        if (extras != null) ...extras,
+      };
+      final raw = await _channel.invokeMethod<dynamic>('startTunnel', args);
       return _asStringMap(raw);
     } on MissingPluginException {
       return {

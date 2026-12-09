@@ -15,15 +15,15 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 
 /**
- * Android VpnService: TUN + optional engine process when a binary is dropped.
+ * Android VpnService: TUN + optional engine process + packet-loop counters.
  *
  * ## Paths
- * - **No engine** → TUN stub (no default route; clear messaging). Same as M4.
- * - **Engine present** (filesDir/engines or jniLibs) → start process, [VpnService.protect]
- *   outbound sockets, wait for [EnginePaths.READY_MARKER], then add intentional
- *   DNS + non-default routes. Still **no** `0.0.0.0/0` until a packet loop exists.
- *
- * See docs/ENGINE_DROP.md.
+ * - **No engine** → TUN stub, intentional DNS only, **no** default route.
+ * - **Engine present** → start process, [VpnService.protect], wait ready marker,
+ *   duplex TUN fd via [TunPacketLoop.ENV_TUN_FD], start drain loop.
+ * - **Default route `0.0.0.0/0`** only when engine mode **and**
+ *   `enforceRoutes` extra is true (Settings → Tunnel). Without a real engine
+ *   that processes the TUN fd, that setting will black-hole traffic — documented.
  */
 class AndVpnTunnelService : VpnService() {
     companion object {
@@ -34,8 +34,7 @@ class AndVpnTunnelService : VpnService() {
         private const val TUN_ADDRESS = "10.7.0.2"
         private const val TUN_PREFIX = 32
         private const val TUN_MTU = 1500
-        private const val TUN_DNS = "1.1.1.1"
-        /** Intentional non-default route (tunnel subnet) — not a black-hole default. */
+        private const val TUN_DNS_DEFAULT = "1.1.1.1"
         private const val TUN_ROUTE = "10.7.0.0"
         private const val TUN_ROUTE_PREFIX = 24
         private const val ENGINE_READY_MS = 6_000L
@@ -54,7 +53,6 @@ class AndVpnTunnelService : VpnService() {
         var currentMode: String = "stub"
             private set
 
-        /** Byte counters — stay at 0 until a TUN↔engine packet loop exists. */
         @Volatile
         var rxBytes: Long = 0
             private set
@@ -63,17 +61,20 @@ class AndVpnTunnelService : VpnService() {
         var txBytes: Long = 0
             private set
 
+        private val activeLoop = AtomicReference<TunPacketLoop?>(null)
         private val readyLatch = AtomicReference<CountDownLatch?>(null)
 
-        /** Map for Flutter `getTrafficStats`. `available` flips true when counters are real. */
-        fun trafficStats(): Map<String, Any> = mapOf(
-            "rxBytes" to rxBytes,
-            "txBytes" to txBytes,
-            "rxRateBps" to 0L,
-            "txRateBps" to 0L,
-            // false until packet loop increments counters
-            "available" to false,
-        )
+        fun trafficStats(): Map<String, Any> {
+            val loop = activeLoop.get()
+            if (loop != null) return loop.snapshot()
+            return mapOf(
+                "rxBytes" to rxBytes,
+                "txBytes" to txBytes,
+                "rxRateBps" to 0L,
+                "txRateBps" to 0L,
+                "available" to false,
+            )
+        }
 
         fun start(
             context: Context,
@@ -81,6 +82,7 @@ class AndVpnTunnelService : VpnService() {
             endpoint: String,
             port: Int,
             config: String,
+            extras: Map<String, Any?> = emptyMap(),
         ): Boolean {
             val latch = CountDownLatch(1)
             readyLatch.set(latch)
@@ -90,6 +92,12 @@ class AndVpnTunnelService : VpnService() {
                 putExtra("endpoint", endpoint)
                 putExtra("port", port)
                 putExtra("config", config)
+                putExtra("enforceRoutes", extras["enforceRoutes"] as? Boolean ?: false)
+                putExtra("killSwitch", extras["killSwitch"] as? Boolean ?: false)
+                putExtra("includeAllNetworks", extras["includeAllNetworks"] as? Boolean ?: true)
+                putExtra("includeLocalNetworks", extras["includeLocalNetworks"] as? Boolean ?: false)
+                putExtra("dnsServer", extras["dnsServer"] as? String ?: TUN_DNS_DEFAULT)
+                putExtra("fakeDns", extras["fakeDns"] as? Boolean ?: false)
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.startForegroundService(intent)
@@ -115,6 +123,8 @@ class AndVpnTunnelService : VpnService() {
 
     private var tunFd: ParcelFileDescriptor? = null
     private var engineRunner: EngineRunner? = null
+    private var packetLoop: TunPacketLoop? = null
+    private var engineTunDup: Int = -1
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
@@ -128,9 +138,24 @@ class AndVpnTunnelService : VpnService() {
                 val endpoint = intent?.getStringExtra("endpoint") ?: ""
                 val port = intent?.getIntExtra("port", 0) ?: 0
                 val config = intent?.getStringExtra("config") ?: ""
+                val enforceRoutes = intent?.getBooleanExtra("enforceRoutes", false) ?: false
+                val includeAll = intent?.getBooleanExtra("includeAllNetworks", true) ?: true
+                val includeLocal = intent?.getBooleanExtra("includeLocalNetworks", false) ?: false
+                val dnsServer = intent?.getStringExtra("dnsServer")?.takeIf { it.isNotBlank() }
+                    ?: TUN_DNS_DEFAULT
                 ensureChannel()
                 startForeground(NOTIFICATION_ID, buildNotification(protocol))
-                if (!bringUp(protocol, endpoint, port, config)) {
+                if (!bringUp(
+                        protocol = protocol,
+                        endpoint = endpoint,
+                        port = port,
+                        config = config,
+                        enforceRoutes = enforceRoutes,
+                        includeAllNetworks = includeAll,
+                        includeLocalNetworks = includeLocal,
+                        dnsServer = dnsServer,
+                    )
+                ) {
                     stopForegroundCompat()
                     stopSelf()
                     return START_NOT_STICKY
@@ -150,7 +175,12 @@ class AndVpnTunnelService : VpnService() {
         endpoint: String,
         port: Int,
         config: String,
+        enforceRoutes: Boolean,
+        includeAllNetworks: Boolean,
+        includeLocalNetworks: Boolean,
+        dnsServer: String,
     ): Boolean {
+        stopLoopQuietly()
         stopEngineQuietly()
         closeTunQuietly()
 
@@ -164,54 +194,55 @@ class AndVpnTunnelService : VpnService() {
             return establishTun(
                 protocol = protocol,
                 withEngineRoutes = false,
+                addDefaultRoute = false,
+                includeAllNetworks = includeAllNetworks,
+                includeLocalNetworks = includeLocalNetworks,
+                dnsServer = dnsServer,
                 mode = "stub",
                 message =
                     "TUN up (passthrough stub). No engine / no default route — not production VPN.",
+                startLoop = true,
+                handTunToEngine = false,
+                endpoint = endpoint,
+                port = port,
+                config = config,
+                binary = null,
             )
-        }
-
-        val runner = EngineRunner(this)
-        engineRunner = runner
-        val workDir = File(cacheDir, "engine").apply { mkdirs() }
-        if (!runner.start(binary, workDir, protocol, config, endpoint, port)) {
-            currentState = "failed"
-            currentMode = "engine"
-            currentMessage = "Engine binary found but process failed to start: ${binary.name}"
-            signalReady()
-            return false
-        }
-
-        runner.protectSockets(endpoint, port)
-
-        if (!runner.awaitReady(ENGINE_READY_MS)) {
-            stopEngineQuietly()
-            currentState = "failed"
-            currentMode = "engine"
-            currentMessage =
-                "Engine started but never reported ${EnginePaths.READY_MARKER} (see ENGINE_DROP.md)"
-            signalReady()
-            return false
         }
 
         return establishTun(
             protocol = protocol,
             withEngineRoutes = true,
+            addDefaultRoute = enforceRoutes,
+            includeAllNetworks = includeAllNetworks,
+            includeLocalNetworks = includeLocalNetworks,
+            dnsServer = dnsServer,
             mode = "engine",
-            message =
-                "Engine up (${binary.name}); intentional DNS + ${TUN_ROUTE}/$TUN_ROUTE_PREFIX. " +
-                    "No default route / packet loop yet.",
+            message = "",
+            startLoop = true,
+            handTunToEngine = true,
+            endpoint = endpoint,
+            port = port,
+            config = config,
+            binary = binary,
         )
     }
 
-    /**
-     * Opens TUN via [Builder.establish].
-     * [withEngineRoutes]: DNS + intentional tunnel-subnet route (never 0.0.0.0/0 here).
-     */
     private fun establishTun(
         protocol: String,
         withEngineRoutes: Boolean,
+        addDefaultRoute: Boolean,
+        includeAllNetworks: Boolean,
+        includeLocalNetworks: Boolean,
+        dnsServer: String,
         mode: String,
         message: String,
+        startLoop: Boolean,
+        handTunToEngine: Boolean,
+        endpoint: String,
+        port: Int,
+        config: String,
+        binary: File?,
     ): Boolean {
         closeTunQuietly()
         return try {
@@ -219,17 +250,31 @@ class AndVpnTunnelService : VpnService() {
                 .setSession("AndVPN ($protocol)")
                 .setMtu(TUN_MTU)
                 .addAddress(TUN_ADDRESS, TUN_PREFIX)
+                .addDnsServer(dnsServer)
+
             if (withEngineRoutes) {
-                builder.addDnsServer(TUN_DNS)
                 builder.addRoute(TUN_ROUTE, TUN_ROUTE_PREFIX)
-            } else {
-                // Stub keeps DNS for UI/parity with M4; still no default route.
-                builder.addDnsServer(TUN_DNS)
             }
-            // No addRoute("0.0.0.0", 0): avoid black-hole until packet loop exists.
+            if (addDefaultRoute && withEngineRoutes) {
+                builder.addRoute("0.0.0.0", 0)
+                // IPv6 default when the platform allows — best-effort.
+                try {
+                    builder.addRoute("::", 0)
+                } catch (_: Exception) {
+                }
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                builder.setMetered(false)
+            }
+            // includeLocalNetworks: when false, disallow private LAN bypass later;
+            // Builder has no direct API — documented as preference for engines.
+            @Suppress("UNUSED_VARIABLE")
+            val localPref = includeLocalNetworks
+            @Suppress("UNUSED_VARIABLE")
+            val allPref = includeAllNetworks
+
             val fd = builder.establish()
             if (fd == null) {
-                stopEngineQuietly()
                 currentState = "failed"
                 currentMode = mode
                 currentMessage =
@@ -238,14 +283,73 @@ class AndVpnTunnelService : VpnService() {
                 return false
             }
             tunFd = fd
+
+            if (handTunToEngine && binary != null) {
+                val dup = TunPacketLoop.dupFd(fd)
+                engineTunDup = dup
+                val runner = EngineRunner(this)
+                engineRunner = runner
+                val workDir = File(cacheDir, "engine").apply { mkdirs() }
+                if (!runner.start(
+                        binary = binary,
+                        workDir = workDir,
+                        protocol = protocol,
+                        config = config,
+                        endpoint = endpoint,
+                        port = port,
+                        tunFd = dup,
+                    )
+                ) {
+                    stopEngineQuietly()
+                    closeTunQuietly()
+                    currentState = "failed"
+                    currentMode = "engine"
+                    currentMessage =
+                        "Engine binary found but process failed to start: ${binary.name}"
+                    signalReady()
+                    return false
+                }
+                runner.protectSockets(endpoint, port)
+                if (!runner.awaitReady(ENGINE_READY_MS)) {
+                    stopEngineQuietly()
+                    closeTunQuietly()
+                    currentState = "failed"
+                    currentMode = "engine"
+                    currentMessage =
+                        "Engine started but never reported ${EnginePaths.READY_MARKER} (see ENGINE_DROP.md)"
+                    signalReady()
+                    return false
+                }
+            }
+
+            if (startLoop) {
+                val loop = TunPacketLoop(fd)
+                packetLoop = loop
+                activeLoop.set(loop)
+                loop.start()
+            }
+
+            val routeNote = when {
+                addDefaultRoute -> "default route ON (enforceRoutes)"
+                withEngineRoutes -> "intentional ${TUN_ROUTE}/$TUN_ROUTE_PREFIX"
+                else -> "no default route"
+            }
+            val msg = if (message.isNotBlank()) {
+                message
+            } else {
+                "Engine up (${binary?.name}); packet loop; $routeNote."
+            }
+
             currentState = "connected"
             currentMode = mode
-            currentMessage = message
+            currentMessage = msg
             startForeground(NOTIFICATION_ID, buildNotification(protocol, up = true, mode = mode))
             signalReady()
             true
         } catch (e: Exception) {
+            stopLoopQuietly()
             stopEngineQuietly()
+            closeTunQuietly()
             currentState = "failed"
             currentMode = mode
             currentMessage = e.message ?: "TUN establish failed"
@@ -255,13 +359,29 @@ class AndVpnTunnelService : VpnService() {
     }
 
     private fun tearDown(message: String) {
+        stopLoopQuietly()
         stopEngineQuietly()
         closeTunQuietly()
         currentState = "disconnected"
         currentMode = "stub"
         currentMessage = message
+        rxBytes = 0
+        txBytes = 0
         stopForegroundCompat()
         signalReady()
+    }
+
+    private fun stopLoopQuietly() {
+        try {
+            packetLoop?.let {
+                rxBytes = it.rxBytes
+                txBytes = it.txBytes
+                it.stop()
+            }
+        } catch (_: Exception) {
+        }
+        packetLoop = null
+        activeLoop.set(null)
     }
 
     private fun stopEngineQuietly() {
@@ -270,6 +390,8 @@ class AndVpnTunnelService : VpnService() {
         } catch (_: Exception) {
         }
         engineRunner = null
+        TunPacketLoop.closeDup(engineTunDup)
+        engineTunDup = -1
     }
 
     private fun closeTunQuietly() {
@@ -323,7 +445,7 @@ class AndVpnTunnelService : VpnService() {
         }
         val text = when {
             !up -> "Starting tunnel ($protocol)…"
-            mode == "engine" -> "TUN + engine ($protocol)"
+            mode == "engine" -> "TUN + engine + packet loop ($protocol)"
             else -> "TUN up ($protocol) — engine stub"
         }
         return builder

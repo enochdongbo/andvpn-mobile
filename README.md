@@ -1,87 +1,68 @@
 # AndVPN Mobile
 
-**One Flutter codebase** for **Android + iOS** (Apple devices). Native client only.
+**One Flutter codebase** for **Android + iOS**. Native client only.
 
 > **Native shell + existing web API; no new backend in this repo.**  
 > Auth, subscription, and config/session endpoints come from the AndVPN web app (`https://vpn.andgroupco.com`).  
-> Xray (V2Ray) and OpenVPN engines run **on-device**, bundled per ABI — same idea as andvpn-desktop for Win/Mac/Linux.
+> Xray (V2Ray) and OpenVPN engines run **on-device**, bundled per ABI — same idea as andvpn-desktop.
 
 Desktop sibling: [andvpn-desktop](https://github.com/enochdongbo/andvpn-desktop) (Tauri + Vue).
-
-## Why Flutter (not Capacitor / RN / Tauri-mobile)
-
-| Option | Why not (for AndVPN) |
-|---|---|
-| **Capacitor** | Reuses web UI, but production VPN needs deep `VpnService` / Network Extension plugins; webview shell fights tunnel lifecycle and background constraints. |
-| **React Native** | Viable UI, weaker / fragmented path to Packet Tunnel + long-lived tunnel processes vs Flutter’s mature platform-channel + FFI story for native VPN. |
-| **Tauri mobile** | Early for production VPN clients; desktop Tauri is great — mobile tunnel entitlements and plugin maturity are not the fit yet. |
-| **Flutter** | Real one-codebase Android + iOS, mature path to **VpnService** + **NEPacketTunnel**, lean UI that can still mirror desktop IA. |
 
 ## Architecture
 
 ```
-UI (Home / Configs / Settings)
+UI (Connect / Profiles / Settings)
     ↓
 ApiConfig + AndVpnApiClient  →  existing web API (vpn.andgroupco.com)
 SessionHeartbeat             →  /api/vpn/session/heartbeat while connected
-ProfileDisk                  →  profiles.json (app files dir)
+ProfileDisk + NetworkSettingsStore → profiles.json / network_settings.json
 VpnService + VpnPlatform     →  MethodChannel com.andgroupco.andvpn/vpn
     ↓
-Android AndVpnTunnelService (TUN + optional engine process)  |  iOS Packet Tunnel stub (NE later)
+Android AndVpnTunnelService (TUN + packet loop + optional engine)  |  iOS NE scaffold
     ↓
 Per-ABI Xray / OpenVPN drop (jniLibs / filesDir — not committed)
 ```
 
-API host (override at build time):
-
-```bash
-flutter run --dart-define=ANDVPN_API_BASE_URL=https://vpn.andgroupco.com
-```
-
-See `.env.example` and `lib/config/api_config.dart`.
-
 ## Keeping the app small
 
-Goal: **lean release AAB / IPA** — treat binary size as a product requirement.
+- Lean deps — Flutter SDK + `intl` + small `qr` for share codes
+- Android App Bundle + ABI splits (`armeabi-v7a` / `arm64-v8a`)
+- Engine binaries drop under `jniLibs/<abi>/` — see [`docs/ENGINE_DROP.md`](docs/ENGINE_DROP.md)
+- Profiles + network prefs as JSON files (no shared_preferences)
 
-- **Lean deps** — Flutter SDK + `intl` only; no `http` / `path_provider` / QR kits.
-- **Android App Bundle + ABI splits** — ship `armeabi-v7a` / `arm64-v8a`.
-- **Engine binaries** — drop under `jniLibs/<abi>/` later; see [`docs/ENGINE_DROP.md`](docs/ENGINE_DROP.md).
-- **Tree-shake icons** — `Icons.*` constants only.
-- **Profiles on disk** — single JSON file; no shared_preferences.
+## Run / sideload
 
-## Run
-
-```bash
+```powershell
 cd andvpn-mobile
-set PUB_CACHE=D:\Tools\pub-cache
+$env:PUB_CACHE = "D:\Tools\pub-cache"
 D:\Tools\flutter_3.50.1\flutter\bin\flutter pub get
 D:\Tools\flutter_3.50.1\flutter\bin\flutter run -d android
+# release APK:
+D:\Tools\flutter_3.50.1\flutter\bin\flutter build apk --release --dart-define=ANDVPN_APP_VERSION=0.2.0
 ```
 
-## Status (milestone 6 — traffic strip + update marquee)
+Full distribution notes: [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md) · release notes: [`docs/RELEASE_NOTES_0.2.0.md`](docs/RELEASE_NOTES_0.2.0.md)
 
-- [x] Flutter app skeleton + AndVPN branding
-- [x] Android + iOS platform trees
-- [x] Nav: Home / Configs / Settings + i18n
-- [x] `AndVpnApiClient`: session start/heartbeat/end + v2 hydrate
-- [x] Android **VpnService.prepare** + **Builder.establish()** TUN
-- [x] Android **engine process** when binary under filesDir/engines or jniLibs (`protect` + ready marker; intentional DNS/route; **no** default route)
-- [x] Home **connect/disconnect** + **traffic strip** (stub until counters)
-- [x] Profiles: compact + TCP ping + sort + AndVPN URI/JSON share
-- [x] Settings hub, Language / Appearance, **Check for updates**
-- [x] Top **update marquee** (GitHub Releases vs `ANDVPN_APP_VERSION`)
-- [x] Session heartbeat + profile disk persistence
-- [x] Distribution docs ([`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md))
-- [ ] Packet loop TUN ↔ engine + default route when healthy
-- [ ] Bundled per-ABI production Xray / OpenVPN (release artifacts, not git)
-- [ ] Apple **Network Extension** entitlement approved + wired
-- [ ] Publish signed APK/AAB to GitHub Releases for sideload
+## Status (0.2.0)
 
-## Apple entitlement (required later)
+- [x] Brand tokens + mark aligned with desktop
+- [x] Connect / Profiles / Settings + en/zh/fr
+- [x] Session API + heartbeat + profile disk
+- [x] Profiles: ping, sort, rename, share URI/JSON/QR
+- [x] Settings subpages (tunnel/DNS/routing/subscription/speed/advanced)
+- [x] Update marquee + manual check
+- [x] Android TUN + packet loop + gated default route
+- [x] iOS Packet Tunnel scaffold (fail-closed) + entitlement docs
+- [ ] Bundled production Xray / OpenVPN
+- [ ] Apple Network Extension entitlement + wired Xcode target
+- [ ] Signed APK/AAB on GitHub Releases / site (publish separately)
 
-Shipping a real iOS VPN tunnel needs an Apple Developer **Network Extension** (Packet Tunnel) capability. This repo documents the path and ships stubs — it does **not** claim that entitlement is approved or wired.
+## Docs
 
-## License / product
-
-AndVPN — And Group. Client mirrors desktop feature set over time; see the feature map for sequencing.
+| Doc | Topic |
+|---|---|
+| [`docs/FEATURE_MAP.md`](docs/FEATURE_MAP.md) | Desktop ↔ mobile parity |
+| [`docs/ENGINE_DROP.md`](docs/ENGINE_DROP.md) | Engine binaries + TUN fd |
+| [`docs/APPLE_NETWORK_EXTENSION.md`](docs/APPLE_NETWORK_EXTENSION.md) | iOS blockers |
+| [`docs/PLATFORM_CHANNELS.md`](docs/PLATFORM_CHANNELS.md) | MethodChannel |
+| [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md) | Sideload / artifacts |

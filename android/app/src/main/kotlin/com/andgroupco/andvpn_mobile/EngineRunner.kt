@@ -31,6 +31,7 @@ class EngineRunner(private val vpn: VpnService) {
         config: String,
         endpoint: String,
         port: Int,
+        tunFd: Int = -1,
     ): Boolean {
         stop()
         ready.set(false)
@@ -43,19 +44,28 @@ class EngineRunner(private val vpn: VpnService) {
         configFile.writeText(config)
 
         return try {
-            val pb = ProcessBuilder(
+            val args = mutableListOf(
                 binary.absolutePath,
                 "--protocol", protocol,
                 "--config", configFile.absolutePath,
                 "--endpoint", endpoint,
                 "--port", port.toString(),
-            ).directory(workDir)
+            )
+            if (tunFd >= 0) {
+                args.add("--tun-fd")
+                args.add(tunFd.toString())
+            }
+            val pb = ProcessBuilder(args)
+                .directory(workDir)
                 .redirectErrorStream(true)
 
             val env = pb.environment()
             env["ANDVPN_PROTOCOL"] = protocol
             env["ANDVPN_ENDPOINT"] = endpoint
             env["ANDVPN_PORT"] = port.toString()
+            if (tunFd >= 0) {
+                env[TunPacketLoop.ENV_TUN_FD] = tunFd.toString()
+            }
 
             val proc = pb.start()
             process = proc

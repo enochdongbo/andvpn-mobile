@@ -72,6 +72,7 @@ abstract class VpnEngine {
     required String config,
     required String endpoint,
     required int port,
+    Map<String, dynamic>? extras,
   });
 
   Future<VpnStatus> disconnect();

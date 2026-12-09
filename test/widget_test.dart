@@ -8,6 +8,6 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.textContaining('AndVPN'), findsWidgets);
-    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Connect'), findsWidgets);
   });
 }

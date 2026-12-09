@@ -6,6 +6,7 @@ import 'features/configs/configs_page.dart';
 import 'features/home/home_page.dart';
 import 'features/settings/settings_page.dart';
 import 'l10n/app_localizations.dart';
+import 'services/network_settings.dart';
 import 'services/profile_store.dart';
 import 'services/update_checker.dart';
 import 'theme/andvpn_theme.dart';
@@ -19,12 +20,14 @@ class AndVpnApp extends StatefulWidget {
     this.api,
     this.store,
     this.updates,
+    this.networkSettings,
   });
 
   final VpnService? vpn;
   final AndVpnApiClient? api;
   final ProfileStore? store;
   final UpdateChecker? updates;
+  final NetworkSettingsStore? networkSettings;
 
   @override
   State<AndVpnApp> createState() => _AndVpnAppState();
@@ -35,6 +38,8 @@ class _AndVpnAppState extends State<AndVpnApp> {
   late final AndVpnApiClient _api = widget.api ?? AndVpnApiClient();
   late final ProfileStore _store = widget.store ?? ProfileStore();
   late final UpdateChecker _updates = widget.updates ?? UpdateChecker();
+  late final NetworkSettingsStore _network =
+      widget.networkSettings ?? NetworkSettingsStore();
   final GlobalKey<ScaffoldMessengerState> _messengerKey =
       GlobalKey<ScaffoldMessengerState>();
 
@@ -45,8 +50,8 @@ class _AndVpnAppState extends State<AndVpnApp> {
   @override
   void initState() {
     super.initState();
-    // Fire-and-forget lean disk hydrate (no path_provider dep).
     _store.loadFromDisk();
+    _network.load();
     _updates.scheduleStartupCheck();
   }
 
@@ -96,17 +101,23 @@ class _AndVpnAppState extends State<AndVpnApp> {
         builder: (context) {
           final t = AppLocalizations.of(context);
           final pages = [
-            HomePage(vpn: _vpn, store: _store, api: _api),
+            HomePage(
+              vpn: _vpn,
+              store: _store,
+              api: _api,
+              networkSettings: _network,
+              onOpenProfiles: () => setState(() => _index = 1),
+            ),
             ConfigsPage(store: _store, api: _api),
             SettingsPage(
               localeOverride: _localeOverride,
               onLocaleChanged: (locale) =>
                   setState(() => _localeOverride = locale),
               themeMode: _themeMode,
-              onThemeModeChanged: (mode) =>
-                  setState(() => _themeMode = mode),
+              onThemeModeChanged: (mode) => setState(() => _themeMode = mode),
               updates: _updates,
               vpn: _vpn,
+              networkSettings: _network,
             ),
           ];
           return AnimatedBuilder(
@@ -134,8 +145,8 @@ class _AndVpnAppState extends State<AndVpnApp> {
                   onDestinationSelected: (i) => setState(() => _index = i),
                   destinations: [
                     NavigationDestination(
-                      icon: const Icon(Icons.home_outlined),
-                      selectedIcon: const Icon(Icons.home),
+                      icon: const Icon(Icons.shield_outlined),
+                      selectedIcon: const Icon(Icons.shield),
                       label: t.navHome,
                     ),
                     NavigationDestination(

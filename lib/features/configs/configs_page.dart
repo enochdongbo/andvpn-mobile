@@ -5,7 +5,7 @@ import '../../l10n/app_localizations.dart';
 import '../../services/profile_store.dart';
 import 'share_sheet.dart';
 
-/// Profiles list — compact rows, TCP ping, sort, share (desktop IA).
+/// Profiles list — compact rows, TCP ping, sort, rename, share (desktop IA).
 class ConfigsPage extends StatelessWidget {
   const ConfigsPage({
     super.key,
@@ -60,6 +60,37 @@ class ConfigsPage extends StatelessWidget {
     }
   }
 
+  Future<void> _rename(BuildContext context, String id, String current) async {
+    final t = AppLocalizations.of(context);
+    final controller = TextEditingController(text: current);
+    final next = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(t.configsRename),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: InputDecoration(
+            hintText: t.configsRenameHint,
+            border: const OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(t.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, controller.text),
+            child: Text(t.actionSave),
+          ),
+        ],
+      ),
+    );
+    if (next == null || next.trim().isEmpty) return;
+    await store.rename(id, next);
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
@@ -93,6 +124,10 @@ class ConfigsPage extends StatelessWidget {
                   PopupMenuItem(
                     value: ProfileSort.recent,
                     child: Text(t.configsSortRecent),
+                  ),
+                  PopupMenuItem(
+                    value: ProfileSort.ping,
+                    child: Text(t.configsSortPing),
                   ),
                 ],
               ),
@@ -163,35 +198,63 @@ class ConfigsPage extends StatelessWidget {
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
                           ),
-                          IconButton(
-                            icon: const Icon(Icons.ios_share, size: 20),
-                            tooltip: t.shareTitle,
-                            onPressed: () =>
-                                showProfileShareSheet(context, p),
-                          ),
-                        ],
-                      ),
-                      onTap: () => store.select(p.deviceId),
-                      onLongPress: () async {
-                        final remove = await showDialog<bool>(
-                          context: context,
-                          builder: (ctx) => AlertDialog(
-                            title: Text(t.configsRemove),
-                            content: Text(p.displayLabel),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.pop(ctx, false),
-                                child: Text(t.cancel),
+                          PopupMenuButton<String>(
+                            icon: const Icon(Icons.more_vert, size: 20),
+                            onSelected: (action) async {
+                              switch (action) {
+                                case 'rename':
+                                  await _rename(
+                                    context,
+                                    p.deviceId,
+                                    p.displayLabel,
+                                  );
+                                case 'share':
+                                  await showProfileShareSheet(context, p);
+                                case 'remove':
+                                  final remove = await showDialog<bool>(
+                                    context: context,
+                                    builder: (ctx) => AlertDialog(
+                                      title: Text(t.configsRemove),
+                                      content: Text(p.displayLabel),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () =>
+                                              Navigator.pop(ctx, false),
+                                          child: Text(t.cancel),
+                                        ),
+                                        FilledButton(
+                                          onPressed: () =>
+                                              Navigator.pop(ctx, true),
+                                          child: Text(t.configsRemove),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                  if (remove == true) {
+                                    await store.remove(p.deviceId);
+                                  }
+                              }
+                            },
+                            itemBuilder: (_) => [
+                              PopupMenuItem(
+                                value: 'rename',
+                                child: Text(t.configsRename),
                               ),
-                              FilledButton(
-                                onPressed: () => Navigator.pop(ctx, true),
+                              PopupMenuItem(
+                                value: 'share',
+                                child: Text(t.shareTitle),
+                              ),
+                              PopupMenuItem(
+                                value: 'remove',
                                 child: Text(t.configsRemove),
                               ),
                             ],
                           ),
-                        );
-                        if (remove == true) await store.remove(p.deviceId);
-                      },
+                        ],
+                      ),
+                      onTap: () => store.select(p.deviceId),
+                      onLongPress: () =>
+                          _rename(context, p.deviceId, p.displayLabel),
                     );
                   },
                 ),

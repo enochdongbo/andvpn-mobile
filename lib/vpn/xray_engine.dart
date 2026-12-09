@@ -25,6 +25,7 @@ class XrayEngine implements VpnEngine {
     required String config,
     required String endpoint,
     required int port,
+    Map<String, dynamic>? extras,
   }) async {
     _status = const VpnStatus(
       state: VpnConnState.connecting,
@@ -36,6 +37,7 @@ class XrayEngine implements VpnEngine {
       config: config,
       endpoint: endpoint,
       port: port,
+      extras: extras,
     );
     _status = vpnStatusFromNative(raw, protocol: 'V2RAY');
     return _status;

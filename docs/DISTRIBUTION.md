@@ -44,12 +44,13 @@ Notes:
 ### Publish to GitHub Releases
 
 ```powershell
-gh release create v0.1.0 `
-  "build/app/outputs/flutter-apk/app-release.apk#AndVPN-0.1.0-android.apk" `
+gh release create v0.2.0 `
+  "build/app/outputs/flutter-apk/app-release.apk#AndVPN-0.2.0-android.apk" `
   --repo enochdongbo/andvpn-mobile `
-  --title "AndVPN Mobile v0.1.0" `
-  --notes "Android sideload APK. iOS IPA not yet published."
+  --title "AndVPN Mobile v0.2.0" `
+  --notes-file docs/RELEASE_NOTES_0.2.0.md
 ```
+
 
 The web download page prefers GitHub APK/AAB assets; otherwise it falls back to
 the site static beta (`/andvpn-android-beta.apk`) when present.

@@ -4,7 +4,7 @@ import '../models/andvpn_models.dart';
 import 'endpoint_ping.dart';
 import 'profile_disk.dart';
 
-enum ProfileSort { nameAsc, nameDesc, protocol, recent }
+enum ProfileSort { nameAsc, nameDesc, protocol, recent, ping }
 
 /// Profiles with lean disk persistence + TCP ping.
 class ProfileStore extends ChangeNotifier {
@@ -71,6 +71,16 @@ class ProfileStore extends ChangeNotifier {
         return list;
       case ProfileSort.recent:
         return list.reversed.toList();
+      case ProfileSort.ping:
+        list.sort((a, b) {
+          final pa = pingMs[a.deviceId];
+          final pb = pingMs[b.deviceId];
+          if (pa == null && pb == null) return 0;
+          if (pa == null) return 1;
+          if (pb == null) return -1;
+          return pa.compareTo(pb);
+        });
+        return list;
     }
   }
 

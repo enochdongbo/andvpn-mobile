@@ -8,7 +8,7 @@ class AppVersion {
 
   static const String current = String.fromEnvironment(
     'ANDVPN_APP_VERSION',
-    defaultValue: '0.1.0',
+    defaultValue: '0.2.0',
   );
 
   /// GitHub Releases latest API (lean; no Play scrape).
