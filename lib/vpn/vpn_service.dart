@@ -6,16 +6,18 @@ import 'xray_engine.dart';
 /// Facade over engines + platform VPN permission / tunnel lifecycle.
 ///
 /// Platform channel: `com.andgroupco.andvpn/vpn`
-/// - Android: VpnService.prepare + AndVpnTunnelService skeleton (not full tunnel)
+/// - Android: permission + TUN establish (engine process still stub)
 /// - iOS: NE stub — Packet Tunnel entitlement **not claimed done**
 class VpnService {
   VpnService({
     VpnPlatform? platform,
     XrayEngine? xray,
     OpenVpnEngine? openvpn,
-  })  : _platform = platform ?? VpnPlatform(),
-        _xray = xray ?? XrayEngine(),
-        _openvpn = openvpn ?? OpenVpnEngine();
+  }) : this._(platform ?? VpnPlatform(), xray, openvpn);
+
+  VpnService._(this._platform, XrayEngine? xray, OpenVpnEngine? openvpn)
+      : _xray = xray ?? XrayEngine(platform: _platform),
+        _openvpn = openvpn ?? OpenVpnEngine(platform: _platform);
 
   final VpnPlatform _platform;
   final XrayEngine _xray;
@@ -37,7 +39,7 @@ class VpnService {
   /// Requests OS VPN permission (Android VpnService.prepare / iOS NE stub).
   Future<bool> requestVpnPermission() => _platform.requestVpnPermission();
 
-  /// Starts the native tunnel skeleton (Android stub service / iOS ne_not_wired).
+  /// Starts the native tunnel (Android TUN / iOS ne_not_wired).
   Future<Map<String, dynamic>> startNativeTunnel({
     required String protocol,
     required String config,
@@ -54,6 +56,7 @@ class VpnService {
 
   Future<Map<String, dynamic>> stopNativeTunnel() => _platform.stopTunnel();
 
+  /// End-to-end connect: engine → MethodChannel → native TUN (Android).
   Future<VpnStatus> connect({
     required String protocol,
     required String config,

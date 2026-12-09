@@ -27,7 +27,7 @@ SessionHeartbeat             →  /api/vpn/session/heartbeat while connected
 ProfileDisk                  →  profiles.json (app files dir)
 VpnService + VpnPlatform     →  MethodChannel com.andgroupco.andvpn/vpn
     ↓
-Android AndVpnTunnelService (skeleton)  |  iOS Packet Tunnel stub (NE later)
+Android AndVpnTunnelService (TUN up; engine stub)  |  iOS Packet Tunnel stub (NE later)
     ↓
 Bundled Xray / OpenVPN (per-ABI drop path — not in tree yet)
 ```
@@ -59,19 +59,20 @@ D:\Tools\flutter_3.50.1\flutter\bin\flutter pub get
 D:\Tools\flutter_3.50.1\flutter\bin\flutter run -d android
 ```
 
-## Status (milestone 3 — VPN tunnel foundations)
+## Status (milestone 4 — Android TUN path)
 
 - [x] Flutter app skeleton + AndVPN branding
 - [x] Android + iOS platform trees
 - [x] Nav: Home / Configs / Settings + i18n
 - [x] `AndVpnApiClient`: session start/heartbeat/end + v2 hydrate
-- [x] Android **VpnService MethodChannel skeleton** + permissions (not full tunnel)
-- [x] iOS Packet Tunnel / NE **stub + entitlement docs** (not App Store ready)
+- [x] Android **VpnService.prepare** + **Builder.establish()** TUN (engine still stub; no default route)
+- [x] Home **connect/disconnect** → MethodChannel end-to-end
+- [x] iOS Packet Tunnel / NE **stub + expanded entitlement docs** (not App Store ready)
 - [x] Session **heartbeat loop** while connected
 - [x] Profile **persistence** to disk (`profiles.json`)
 - [x] Real **TCP ping** via `dart:io` (HTTP helper available)
-- [x] Engine **drop path** docs (no fat engines in this PR)
-- [ ] Real TUN establish + engine process
+- [x] Engine **drop path** docs + lean `EngineDrop` sidecar probe (no fat binaries)
+- [ ] Engine process + packet loop + intentional routes
 - [ ] Bundled per-ABI Xray / OpenVPN
 - [ ] Apple **Network Extension** entitlement approved + wired
 

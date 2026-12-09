@@ -28,7 +28,7 @@
             </intent-filter>
         </activity>
 
-        <!-- VpnService skeleton — not a production packet tunnel yet. -->
+        <!-- VpnService: real TUN establish; engine process still stub (no default route). -->
         <service
             android:name=".AndVpnTunnelService"
             android:exported="false"
@@ -39,7 +39,7 @@
             </intent-filter>
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="vpn_tunnel_stub"/>
+                android:value="vpn_tunnel"/>
             <meta-data
                 android:name="android.net.VpnService.SUPPORTS_ALWAYS_ON"
                 android:value="false"/>

@@ -1,6 +1,8 @@
 # Apple Network Extension (Packet Tunnel)
 
-**Status: not done.** Do **not** claim App Store VPN entitlement is complete or approved.
+**Status: not done.** Do **not** claim App Store VPN entitlement is complete,
+approved, or production-ready. This repo keeps an **NE stub only** — no fake
+production Packet Tunnel.
 
 ## What exists in-repo
 
@@ -8,14 +10,38 @@
 - Drop-path sources under [`ios/PacketTunnelStub/`](../ios/PacketTunnelStub/) (not an Xcode NE target yet)
 - Example entitlements: `AndVpnPacketTunnel.entitlements.example`, `Runner.entitlements.example`
 
-## Before shipping a real iOS tunnel
+## Entitlement steps (developer account — docs only)
 
-1. Apple Developer Program membership with **Network Extension** capability on the App ID.
-2. App + Packet Tunnel **extension** target (separate process).
-3. Entitlements: `com.apple.developer.networking.networkextension` with `packet-tunnel-provider`.
-4. Provisioning profiles that include those entitlements.
-5. User-facing VPN permission / connect UX via `NETunnelProviderManager`.
-6. ABI-thinned engine inside the extension (see [`ENGINE_DROP.md`](ENGINE_DROP.md)).
+Do these on a Mac with Xcode + an Apple Developer Program membership. Nothing
+here is automated in CI.
+
+1. **App ID**
+   - Certificates, Identifiers & Profiles → Identifiers → App IDs.
+   - Enable **Network Extensions**.
+   - Under Network Extensions, enable **Packet Tunnel Provider**.
+2. **Extension App ID**
+   - Create a second App ID for the Packet Tunnel extension
+     (e.g. `com.andgroupco.andvpn.packet-tunnel`).
+   - Same Network Extension → Packet Tunnel capability.
+3. **App Group (recommended)**
+   - Shared container for config / engine assets between Runner and extension
+     (e.g. `group.com.andgroupco.andvpn`).
+4. **Provisioning**
+   - Development + Distribution profiles for **both** App IDs that include the
+     Network Extension entitlement and App Group.
+5. **Xcode signing**
+   - Runner + extension targets use those profiles.
+   - Entitlement keys (see `*.entitlements.example`):
+     - `com.apple.developer.networking.networkextension` = `packet-tunnel-provider`
+     - `com.apple.security.application-groups` when sharing files
+6. **User consent**
+   - Load/save `NETunnelProviderManager`; start the tunnel only after the system
+     VPN permission UI succeeds.
+7. **Engine inside the extension**
+   - ABI-thinned binary in the extension process only — see [`ENGINE_DROP.md`](ENGINE_DROP.md).
+
+Apple may require additional review for VPN apps; entitlement presence ≠ App
+Store approval.
 
 ## Wire-up notes (Mac + Xcode)
 
@@ -23,5 +49,8 @@
 2. Apply example entitlements; enable App Group if sharing configs with Runner.
 3. Set `NETunnelProviderProtocol.providerBundleIdentifier` to the extension id.
 4. Flip MethodChannel `requestVpnPermission` / `startTunnel` to load/save managers and start the session.
+5. Do **not** report `connected` from the Flutter stub until the extension
+   actually brings up `NEPacketTunnelNetworkSettings`.
 
-Until then, Flutter reports “not wired”. Desktop Mac OpenVPN-bundle work is separate and does not unblock this mobile entitlement track.
+Until then, Flutter reports “not wired”. Desktop Mac OpenVPN-bundle work is
+separate and does not unblock this mobile entitlement track.

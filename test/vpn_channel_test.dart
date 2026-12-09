@@ -1,0 +1,103 @@
+import 'package:andvpn_mobile/vpn/vpn_engine.dart';
+import 'package:andvpn_mobile/vpn/vpn_platform.dart';
+import 'package:andvpn_mobile/vpn/vpn_service.dart';
+import 'package:andvpn_mobile/vpn/xray_engine.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  const channel = MethodChannel('com.andgroupco.andvpn/vpn');
+  final calls = <MethodCall>[];
+
+  setUp(() {
+    calls.clear();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      calls.add(call);
+      switch (call.method) {
+        case 'requestVpnPermission':
+          return true;
+        case 'startTunnel':
+          return {
+            'state': 'connected',
+            'message': 'TUN up (test stub)',
+            'protocol': (call.arguments as Map?)?['protocol'] ?? 'V2RAY',
+          };
+        case 'stopTunnel':
+          return {'state': 'disconnected'};
+        case 'tunnelStatus':
+          return {'state': 'connected', 'message': 'TUN up (test stub)'};
+        default:
+          return null;
+      }
+    });
+  });
+
+  tearDown(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, null);
+  });
+
+  test('VpnPlatform startTunnel maps connected', () async {
+    final platform = VpnPlatform(channel: channel);
+    final raw = await platform.startTunnel(
+      protocol: 'V2RAY',
+      config: 'cfg',
+      endpoint: '1.2.3.4',
+      port: 443,
+    );
+    expect(raw['state'], 'connected');
+    expect(calls.map((c) => c.method), contains('startTunnel'));
+  });
+
+  test('VpnService connect/disconnect end-to-end via channel', () async {
+    final vpn = VpnService(
+      platform: VpnPlatform(channel: channel),
+    );
+    expect(await vpn.requestVpnPermission(), isTrue);
+
+    final status = await vpn.connect(
+      protocol: 'V2RAY',
+      config: '{}',
+      endpoint: 'example.test',
+      port: 443,
+    );
+    expect(status.state, VpnConnState.connected);
+    expect(status.protocol, 'V2RAY');
+
+    final stopped = await vpn.disconnect(protocol: 'V2RAY');
+    expect(stopped.state, VpnConnState.disconnected);
+    expect(calls.map((c) => c.method), containsAll(['startTunnel', 'stopTunnel']));
+  });
+
+  test('XrayEngine maps failed native state', () async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'startTunnel') {
+        return {'state': 'failed', 'message': 'permission_required'};
+      }
+      return null;
+    });
+    final engine = XrayEngine(platform: VpnPlatform(channel: channel));
+    final status = await engine.connect(
+      config: '',
+      endpoint: '',
+      port: 0,
+    );
+    expect(status.state, VpnConnState.failed);
+    expect(status.message, 'permission_required');
+  });
+
+  test('vpnStatusFromNative covers states', () {
+    expect(
+      vpnStatusFromNative({'state': 'connected'}, protocol: 'OPENVPN').state,
+      VpnConnState.connected,
+    );
+    expect(
+      vpnStatusFromNative({'state': 'stub'}, protocol: 'V2RAY').state,
+      VpnConnState.failed,
+    );
+  });
+}

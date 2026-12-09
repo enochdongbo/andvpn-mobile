@@ -1,11 +1,20 @@
 import 'vpn_engine.dart';
+import 'vpn_platform.dart';
 
-/// V2Ray/Xray engine stub — binaries land via [`docs/ENGINE_DROP.md`].
+/// V2Ray/Xray engine facade — native TUN via MethodChannel; binary still stub.
 ///
-/// Platform TODOs:
-/// - Android: run Xray in VpnService process; ABI-split under `jniLibs/<abi>/`
-/// - iOS: Packet Tunnel provider + Network Extension entitlement (not claimed done)
+/// ## Real
+/// - Calls `startTunnel` / `stopTunnel` on Android (TUN establish path)
+///
+/// ## Stub
+/// - No Xray process; config is handed to native and ignored by the engine
+/// - iOS returns `ne_not_wired` until Packet Tunnel + entitlement land
+/// See docs/ENGINE_DROP.md.
 class XrayEngine implements VpnEngine {
+  XrayEngine({VpnPlatform? platform}) : _platform = platform ?? VpnPlatform();
+
+  final VpnPlatform _platform;
+
   @override
   VpnEngineId get id => VpnEngineId.xray;
 
@@ -17,21 +26,35 @@ class XrayEngine implements VpnEngine {
     required String endpoint,
     required int port,
   }) async {
-    // TODO(platform): MethodChannel → Android VpnService / iOS NEPacketTunnel
     _status = const VpnStatus(
-      state: VpnConnState.failed,
+      state: VpnConnState.connecting,
       protocol: 'V2RAY',
-      message: 'Xray tunnel not wired yet (platform channel stub)',
+      message: 'Starting native tunnel…',
     );
+    final raw = await _platform.startTunnel(
+      protocol: 'V2RAY',
+      config: config,
+      endpoint: endpoint,
+      port: port,
+    );
+    _status = vpnStatusFromNative(raw, protocol: 'V2RAY');
     return _status;
   }
 
   @override
   Future<VpnStatus> disconnect() async {
+    await _platform.stopTunnel();
     _status = VpnStatus.disconnected;
     return _status;
   }
 
   @override
-  Future<VpnStatus> status() async => _status;
+  Future<VpnStatus> status() async {
+    final raw = await _platform.tunnelStatus();
+    if (_status.state == VpnConnState.connected ||
+        _status.state == VpnConnState.connecting) {
+      _status = vpnStatusFromNative(raw, protocol: 'V2RAY');
+    }
+    return _status;
+  }
 }

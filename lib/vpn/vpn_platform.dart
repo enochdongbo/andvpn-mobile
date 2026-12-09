@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 /// Thin MethodChannel client for OS VPN permission / tunnel lifecycle + data dir.
 ///
 /// Channel: `com.andgroupco.andvpn/vpn`
-/// Android: VpnService.prepare + AndVpnTunnelService skeleton
+/// Android: VpnService.prepare + TUN establish (engine still stub)
 /// iOS: returns not-wired until Packet Tunnel + entitlement land
 class VpnPlatform {
   VpnPlatform({MethodChannel? channel})

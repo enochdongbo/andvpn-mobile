@@ -6,10 +6,16 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 /**
- * MethodChannel skeleton for Android VPN permission + tunnel lifecycle.
+ * MethodChannel for Android VPN permission + tunnel lifecycle.
  *
- * This does **not** claim a production packet tunnel. Engines (Xray/OpenVPN)
- * drop in later under jniLibs/<abi>/ — see docs/ENGINE_DROP.md.
+ * ## Real
+ * - `requestVpnPermission` → [VpnService.prepare]
+ * - `startTunnel` → [AndVpnTunnelService] TUN establish (waits until connected/failed)
+ * - `stopTunnel` / `tunnelStatus` / `getDataDir`
+ *
+ * ## Stub
+ * - Engine binaries not started (config is accepted, ignored by process)
+ * - See docs/PLATFORM_CHANNELS.md + docs/ENGINE_DROP.md
  */
 object VpnMethodChannel {
     const val CHANNEL = "com.andgroupco.andvpn/vpn"
@@ -25,7 +31,12 @@ object VpnMethodChannel {
                     "startTunnel" -> startTunnel(activity, call.arguments, result)
                     "stopTunnel" -> {
                         AndVpnTunnelService.stop(activity)
-                        result.success(mapOf("state" to "disconnected"))
+                        result.success(
+                            mapOf(
+                                "state" to "disconnected",
+                                "message" to "Stop requested",
+                            ),
+                        )
                     }
                     "tunnelStatus" -> {
                         result.success(
@@ -74,7 +85,6 @@ object VpnMethodChannel {
             is Number -> p.toInt()
             else -> 0
         }
-        // Config string is accepted for the channel contract; engine not wired yet.
         val config = (map?.get("config") as? String) ?: ""
 
         val prepare = VpnService.prepare(activity)
@@ -87,13 +97,24 @@ object VpnMethodChannel {
             return
         }
 
-        AndVpnTunnelService.start(
+        val ok = AndVpnTunnelService.start(
             activity,
             protocol = protocol,
             endpoint = endpoint,
             port = port,
             config = config,
         )
+        if (!ok) {
+            result.error(
+                "tun_failed",
+                AndVpnTunnelService.currentMessage,
+                mapOf(
+                    "state" to AndVpnTunnelService.currentState,
+                    "message" to AndVpnTunnelService.currentMessage,
+                ),
+            )
+            return
+        }
         result.success(
             mapOf(
                 "state" to AndVpnTunnelService.currentState,

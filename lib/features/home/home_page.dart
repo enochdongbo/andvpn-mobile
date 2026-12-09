@@ -5,6 +5,7 @@ import '../../l10n/app_localizations.dart';
 import '../../models/andvpn_models.dart';
 import '../../services/profile_store.dart';
 import '../../services/session_heartbeat.dart';
+import '../../vpn/vpn_engine.dart';
 import '../../vpn/vpn_service.dart';
 
 class HomePage extends StatefulWidget {
@@ -157,11 +158,8 @@ class _HomePageState extends State<HomePage> {
         );
       } catch (_) {/* best-effort */}
       try {
-        await widget.vpn.stopNativeTunnel();
-      } catch (_) {/* stub */}
-      try {
         await widget.vpn.disconnect(protocol: _protocolOf(active));
-      } catch (_) {/* stub */}
+      } catch (_) {/* best-effort */}
       if (!mounted) return;
       setState(() {
         _sessionToken = null;
@@ -180,23 +178,37 @@ class _HomePageState extends State<HomePage> {
     setState(() => _busy = true);
     final protocol = _protocolOf(active);
     final entry = active.preferredProtocol;
-    await widget.vpn.requestVpnPermission();
 
+    final permitted = await widget.vpn.requestVpnPermission();
+    if (!permitted) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      ScaffoldMessenger.of(this.context).showSnackBar(
+        SnackBar(content: Text(t.homeVpnPermissionDenied)),
+      );
+      return;
+    }
+
+    String? sessionToken;
     try {
       final session = await widget.api.startSession(
         deviceId: active.deviceId,
         protocol: protocol,
         deviceToken: active.connection.fetchToken,
       );
+      sessionToken = session.sessionToken;
 
-      // Native skeleton (Android stub service / iOS ne_not_wired) — not a
-      // production packet tunnel. Documented honestly in UI copy.
-      await widget.vpn.startNativeTunnel(
+      // MethodChannel end-to-end: engine → startTunnel → Android TUN (or iOS stub).
+      final status = await widget.vpn.connect(
         protocol: protocol,
         config: entry?.config ?? '',
         endpoint: entry?.endpoint ?? '',
         port: entry?.port ?? 0,
       );
+
+      if (status.state != VpnConnState.connected) {
+        throw StateError(status.message ?? 'Native tunnel not connected');
+      }
 
       final interval = active.connection.heartbeatInterval;
       _heartbeat.start(session.sessionToken, intervalSecs: interval);
@@ -209,6 +221,17 @@ class _HomePageState extends State<HomePage> {
       );
     } catch (e) {
       _heartbeat.stop();
+      if (sessionToken != null) {
+        try {
+          await widget.api.endSession(
+            sessionToken: sessionToken,
+            deviceId: active.deviceId,
+          );
+        } catch (_) {/* best-effort */}
+      }
+      try {
+        await widget.vpn.disconnect(protocol: protocol);
+      } catch (_) {/* best-effort */}
       if (!mounted) return;
       ScaffoldMessenger.of(this.context).showSnackBar(
         SnackBar(content: Text('${t.homeSessionFail}: $e')),

@@ -4,7 +4,7 @@ Source: **andvpn-desktop**. Mobile is a **native Flutter client** of the same pr
 
 | Desktop (Tauri + Vue) | Mobile (Flutter) | Notes |
 |---|---|---|
-| Connect / Home | **Home** tab | Connect CTA; session + heartbeat; tunnel skeleton |
+| Connect / Home | **Home** tab | Connect CTA → MethodChannel; session + heartbeat; Android TUN |
 | Profiles tab (compact, ping ms, Ping all, sort, rename, share QR/URI/JSON) | **Configs** tab | Compact rows, **TCP ping**, sort, paste import, share sheet (URI/JSON; QR deferred) |
 | Settings hub | **Settings** hub | Language + Appearance as separate pages |
 | Language + OS locale detect | `AppLocalizations` + override stub | en / zh / fr |
@@ -12,7 +12,7 @@ Source: **andvpn-desktop**. Mobile is a **native Flutter client** of the same pr
 | Session API `https://vpn.andgroupco.com` | `AndVpnApiClient` | start / heartbeat / end + v2 hydrate |
 | Heartbeat while connected | `SessionHeartbeat` | Timer → `/api/vpn/session/heartbeat` |
 | Profile disk store | `ProfileDisk` → `profiles.json` | Via MethodChannel `getDataDir` (no path_provider) |
-| Bundled Xray / OpenVPN | Engine stubs + drop path | See [`ENGINE_DROP.md`](ENGINE_DROP.md) |
+| Bundled Xray / OpenVPN | Engine stubs + drop probe | See [`ENGINE_DROP.md`](ENGINE_DROP.md) |
 | Install-permission interim sheet | **N/A** on mobile | Platform VPN consent dialogs |
 
 ## API (existing web — do not rebuild)
@@ -24,8 +24,8 @@ Source: **andvpn-desktop**. Mobile is a **native Flutter client** of the same pr
 
 ## Platform entitlements (honest)
 
-- **Android:** `VpnService` skeleton + INTERNET / FGS permissions; user consent via system VPN dialog — **not a full tunnel**
-- **iOS / Apple:** **Network Extension (Packet Tunnel)** — stub + docs only. Required before App Store VPN shipping.
+- **Android:** **Real** VPN permission + `Builder.establish()` TUN; **stub** engine / no default route — not production VPN
+- **iOS / Apple:** **Network Extension (Packet Tunnel)** — stub + entitlement docs only. Required before App Store VPN shipping.
 
 ## Size
 

@@ -30,8 +30,9 @@ class AppLocalizations {
       'homeConnect': 'Connect',
       'homeDisconnect': 'Disconnect',
       'homeNoProfile': 'No profile selected — import one in Configs.',
-      'homeSessionOk': 'Session started (API). Tunnel skeleton only — not a full VPN yet.',
-      'homeSessionFail': 'Session API failed',
+      'homeSessionOk': 'Connected: API session + Android TUN up (engine still stub).',
+      'homeSessionFail': 'Connect failed',
+      'homeVpnPermissionDenied': 'VPN permission denied — allow the system VPN dialog.',
       'homeHeartbeatOn': 'Heartbeat active while connected',
       'configsTitle': 'Profiles',
       'configsEmpty': 'No profiles yet. Import .andvpn JSON (v1 or v2 manifest).',
@@ -78,7 +79,8 @@ class AppLocalizations {
       'appearanceLight': 'Light',
       'appearanceDark': 'Dark',
       'appearanceHint': 'Theme is separate from language (same as desktop).',
-      'stubVpn': 'Tunnel is a VpnService / NE skeleton — engines not wired yet.',
+      'stubVpn':
+          'Android: real TUN after permission (no engine / no default route). iOS: NE stub only.',
     },
     'zh': {
       'appName': 'AndVPN',
@@ -90,8 +92,9 @@ class AppLocalizations {
       'homeConnect': '连接',
       'homeDisconnect': '断开',
       'homeNoProfile': '未选择配置 — 请在“配置”中导入。',
-      'homeSessionOk': '会话已启动（API）。仅为隧道骨架 — 非完整 VPN。',
-      'homeSessionFail': '会话 API 失败',
+      'homeSessionOk': '已连接：API 会话 + Android TUN 已建立（引擎仍为占位）。',
+      'homeSessionFail': '连接失败',
+      'homeVpnPermissionDenied': '未授予 VPN 权限 — 请在系统对话框中允许。',
       'homeHeartbeatOn': '已连接，心跳运行中',
       'configsTitle': '配置文件',
       'configsEmpty': '暂无配置。可粘贴 .andvpn JSON（v1 或 v2 清单）。',
@@ -138,7 +141,7 @@ class AppLocalizations {
       'appearanceLight': '浅色',
       'appearanceDark': '深色',
       'appearanceHint': '外观与语言分开设置（与桌面一致）。',
-      'stubVpn': '隧道为 VpnService / NE 骨架 — 引擎尚未接入。',
+      'stubVpn': 'Android：授权后真实 TUN（无引擎/无默认路由）。iOS：仅 NE 占位。',
     },
     'fr': {
       'appName': 'AndVPN',
@@ -150,8 +153,9 @@ class AppLocalizations {
       'homeConnect': 'Connecter',
       'homeDisconnect': 'Déconnecter',
       'homeNoProfile': 'Aucun profil — importez-en un dans Configs.',
-      'homeSessionOk': 'Session démarrée (API). Squelette tunnel seulement — pas un VPN complet.',
-      'homeSessionFail': 'Échec API session',
+      'homeSessionOk': 'Connecté : session API + TUN Android (moteur toujours stub).',
+      'homeSessionFail': 'Échec de connexion',
+      'homeVpnPermissionDenied': 'Permission VPN refusée — acceptez la boîte système.',
       'homeHeartbeatOn': 'Heartbeat actif pendant la connexion',
       'configsTitle': 'Profils',
       'configsEmpty': 'Aucun profil. Collez du JSON .andvpn (v1 ou manifeste v2).',
@@ -198,7 +202,8 @@ class AppLocalizations {
       'appearanceLight': 'Clair',
       'appearanceDark': 'Sombre',
       'appearanceHint': 'Thème séparé de la langue (comme sur le bureau).',
-      'stubVpn': 'Tunnel = squelette VpnService / NE — moteurs pas encore branchés.',
+      'stubVpn':
+          'Android : vrai TUN après permission (pas de moteur / pas de route par défaut). iOS : stub NE.',
     },
   };
 
@@ -218,6 +223,7 @@ class AppLocalizations {
   String get homeNoProfile => _t('homeNoProfile');
   String get homeSessionOk => _t('homeSessionOk');
   String get homeSessionFail => _t('homeSessionFail');
+  String get homeVpnPermissionDenied => _t('homeVpnPermissionDenied');
   String get homeHeartbeatOn => _t('homeHeartbeatOn');
   String get configsTitle => _t('configsTitle');
   String get configsEmpty => _t('configsEmpty');

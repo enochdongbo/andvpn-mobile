@@ -30,6 +30,41 @@ class VpnStatus {
   static const disconnected = VpnStatus(state: VpnConnState.disconnected);
 }
 
+/// Map native MethodChannel `{state, message}` into [VpnStatus].
+VpnStatus vpnStatusFromNative(
+  Map<String, dynamic> raw, {
+  required String protocol,
+}) {
+  final state = '${raw['state'] ?? ''}';
+  final message = raw['message']?.toString();
+  switch (state) {
+    case 'connected':
+      return VpnStatus(
+        state: VpnConnState.connected,
+        protocol: protocol,
+        message: message,
+      );
+    case 'connecting':
+      return VpnStatus(
+        state: VpnConnState.connecting,
+        protocol: protocol,
+        message: message,
+      );
+    case 'disconnected':
+      return VpnStatus(
+        state: VpnConnState.disconnected,
+        protocol: protocol,
+        message: message,
+      );
+    default:
+      return VpnStatus(
+        state: VpnConnState.failed,
+        protocol: protocol,
+        message: message ?? 'Native tunnel failed ($state)',
+      );
+  }
+}
+
 abstract class VpnEngine {
   VpnEngineId get id;
 

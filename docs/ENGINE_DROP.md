@@ -7,10 +7,11 @@ binaries — never a fat multi-arch blob in Flutter `assets/`.
 
 | Piece | Status |
 |---|---|
-| Dart `VpnEngine` stubs | Done |
-| Android `VpnService` MethodChannel skeleton | Done — **no packet tunnel yet** |
+| Dart `VpnEngine` → MethodChannel | Done |
+| Android `VpnService` + **TUN establish** | Done — **engine process still stub** |
 | iOS Packet Tunnel / NE | Stub + docs — **entitlement not claimed** |
 | Bundled `libxray` / OpenVPN | **Not in this PR** |
+| Optional filesDir sidecar probe | `lib/vpn/engine_drop.dart` (probe only; **no download**) |
 
 ## Android drop layout
 
@@ -24,14 +25,23 @@ android/app/src/main/jniLibs/
     libopenvpn.so
 ```
 
+Optional single-ABI sidecar (not auto-downloaded):
+
+```
+<filesDir>/engines/xray/libxray.so
+<filesDir>/engines/openvpn/libopenvpn.so
+```
+
+Probe with `EngineDrop(dataDir).probe(protocol: …)` — paths only; no network fetch
+in this milestone.
+
 Rules:
 
 - Release `ndk.abiFilters` already limits to `armeabi-v7a` + `arm64-v8a`.
 - Play App Bundle ABI splits must stay enabled (`bundle.abi.enableSplit`).
 - Do **not** commit multi-arch zips under `assets/engines/`.
-- Optional future: first-connect download of a **single ABI** sidecar into
-  `filesDir/engines/<name>/` (mirror desktop app-data engines) — review size +
-  signature before enabling.
+- First-connect download of a **single ABI** sidecar stays optional and must pass
+  size + signature review before enabling.
 
 ## iOS drop layout
 
@@ -45,9 +55,9 @@ AndVpnPacketTunnel/          # Xcode NE target — see ios/PacketTunnelStub/
 
 Require Apple **Network Extension** entitlement before claiming App Store VPN.
 
-## Wiring checklist (next milestones)
+## Wiring checklist (remaining for production)
 
-1. Establish real TUN (`VpnService.Builder` / `NEPacketTunnelNetworkSettings`).
-2. Start ABI engine; `protect()` sockets on Android; route DNS.
-3. Map Dart `connect` → native `startTunnel` success only when engine is up.
+1. ~~Establish TUN (`VpnService.Builder`)~~ — done on Android (no default route yet).
+2. Start ABI engine; `protect()` sockets on Android; add intentional routes + DNS.
+3. Packet loop: TUN ↔ engine; report connected only when engine is healthy.
 4. Measure arm64 AAB / IPA download size; reject doubles.
