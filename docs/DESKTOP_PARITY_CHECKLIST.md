@@ -3,7 +3,7 @@
 Source walkthrough: `andvpn-desktop` (Vue + Tauri) vs `andvpn-mobile` (Flutter).  
 Statuses: **Done** · **Partial** · **Missing** · **Blocked** (platform / desktop-only; UI stub noted when present).
 
-Counts (after layout-match pass): **Done 68** · **Partial 10** · **Missing 0** · **Blocked 11**
+Counts (after layout-match pass): **Done 90** · **Partial 12** · **Missing 0** · **Blocked 6**
 
 Layout rule: mobile mirrors desktop information architecture and Connect/Profiles/Servers/Settings chrome (brand-row actions, connect orb, chips under orb, settings hub groups) — not a different product IA.
 
