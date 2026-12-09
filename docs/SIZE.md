@@ -27,3 +27,6 @@ Binary size is a product requirement — treat fat APKs/IPAs as regressions.
 ## Measure later
 
 After the first engine drop, record arm64 AAB download size in CI and reject doubles.
+
+CI already fails if tracked `*.so` / unexpected jniLibs files appear
+(`.github/workflows/ci.yml` → `scripts/check_no_engine_binaries.sh`).

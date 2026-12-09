@@ -30,7 +30,7 @@ class AppLocalizations {
       'homeConnect': 'Connect',
       'homeDisconnect': 'Disconnect',
       'homeNoProfile': 'No profile selected — import one in Configs.',
-      'homeSessionOk': 'Connected: API session + Android TUN up (engine still stub).',
+      'homeSessionOk': 'Connected: API session + Android TUN (engine if dropped; else stub).',
       'homeSessionFail': 'Connect failed',
       'homeVpnPermissionDenied': 'VPN permission denied — allow the system VPN dialog.',
       'homeHeartbeatOn': 'Heartbeat active while connected',
@@ -80,7 +80,7 @@ class AppLocalizations {
       'appearanceDark': 'Dark',
       'appearanceHint': 'Theme is separate from language (same as desktop).',
       'stubVpn':
-          'Android: real TUN after permission (no engine / no default route). iOS: NE stub only.',
+          'Android: TUN + optional engine drop (no default route). iOS: NE stub only.',
     },
     'zh': {
       'appName': 'AndVPN',
@@ -92,7 +92,7 @@ class AppLocalizations {
       'homeConnect': '连接',
       'homeDisconnect': '断开',
       'homeNoProfile': '未选择配置 — 请在“配置”中导入。',
-      'homeSessionOk': '已连接：API 会话 + Android TUN 已建立（引擎仍为占位）。',
+      'homeSessionOk': '已连接：API 会话 + Android TUN（有引擎则启动，否则占位）。',
       'homeSessionFail': '连接失败',
       'homeVpnPermissionDenied': '未授予 VPN 权限 — 请在系统对话框中允许。',
       'homeHeartbeatOn': '已连接，心跳运行中',
@@ -141,7 +141,7 @@ class AppLocalizations {
       'appearanceLight': '浅色',
       'appearanceDark': '深色',
       'appearanceHint': '外观与语言分开设置（与桌面一致）。',
-      'stubVpn': 'Android：授权后真实 TUN（无引擎/无默认路由）。iOS：仅 NE 占位。',
+      'stubVpn': 'Android：TUN + 可选引擎投放（无默认路由）。iOS：仅 NE 占位。',
     },
     'fr': {
       'appName': 'AndVPN',
@@ -153,7 +153,7 @@ class AppLocalizations {
       'homeConnect': 'Connecter',
       'homeDisconnect': 'Déconnecter',
       'homeNoProfile': 'Aucun profil — importez-en un dans Configs.',
-      'homeSessionOk': 'Connecté : session API + TUN Android (moteur toujours stub).',
+      'homeSessionOk': 'Connecté : session API + TUN Android (moteur si déposé, sinon stub).',
       'homeSessionFail': 'Échec de connexion',
       'homeVpnPermissionDenied': 'Permission VPN refusée — acceptez la boîte système.',
       'homeHeartbeatOn': 'Heartbeat actif pendant la connexion',
@@ -203,7 +203,7 @@ class AppLocalizations {
       'appearanceDark': 'Sombre',
       'appearanceHint': 'Thème séparé de la langue (comme sur le bureau).',
       'stubVpn':
-          'Android : vrai TUN après permission (pas de moteur / pas de route par défaut). iOS : stub NE.',
+          'Android : TUN + dépôt moteur optionnel (pas de route par défaut). iOS : stub NE.',
     },
   };
 

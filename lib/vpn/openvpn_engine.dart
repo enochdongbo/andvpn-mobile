@@ -1,13 +1,13 @@
 import 'vpn_engine.dart';
 import 'vpn_platform.dart';
 
-/// OpenVPN engine facade — native TUN via MethodChannel; binary still stub.
+/// OpenVPN engine facade — native TUN via MethodChannel.
 ///
-/// ## Real
-/// - Calls `startTunnel` / `stopTunnel` on Android (TUN establish path)
+/// ## Real (Android)
+/// - `startTunnel` / `stopTunnel`; native starts process when `libopenvpn.so` is dropped
 ///
 /// ## Stub
-/// - No OpenVPN process; config handed to native only
+/// - No binary → TUN stub (no default route)
 /// - iOS returns `ne_not_wired` until Packet Tunnel + entitlement land
 /// See docs/ENGINE_DROP.md.
 class OpenVpnEngine implements VpnEngine {

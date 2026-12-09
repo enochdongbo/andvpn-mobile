@@ -10,12 +10,11 @@ import io.flutter.plugin.common.MethodChannel
  *
  * ## Real
  * - `requestVpnPermission` → [VpnService.prepare]
- * - `startTunnel` → [AndVpnTunnelService] TUN establish (waits until connected/failed)
+ * - `startTunnel` → [AndVpnTunnelService] TUN (+ engine process when binary dropped)
  * - `stopTunnel` / `tunnelStatus` / `getDataDir`
  *
- * ## Stub
- * - Engine binaries not started (config is accepted, ignored by process)
- * - See docs/PLATFORM_CHANNELS.md + docs/ENGINE_DROP.md
+ * Engine binaries are optional (filesDir/engines or jniLibs). Missing → TUN stub.
+ * See docs/PLATFORM_CHANNELS.md + docs/ENGINE_DROP.md
  */
 object VpnMethodChannel {
     const val CHANNEL = "com.andgroupco.andvpn/vpn"
@@ -43,6 +42,7 @@ object VpnMethodChannel {
                             mapOf(
                                 "state" to AndVpnTunnelService.currentState,
                                 "message" to AndVpnTunnelService.currentMessage,
+                                "mode" to AndVpnTunnelService.currentMode,
                             ),
                         )
                     }
@@ -119,6 +119,7 @@ object VpnMethodChannel {
             mapOf(
                 "state" to AndVpnTunnelService.currentState,
                 "message" to AndVpnTunnelService.currentMessage,
+                "mode" to AndVpnTunnelService.currentMode,
                 "protocol" to protocol,
             ),
         )

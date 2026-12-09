@@ -31,4 +31,12 @@ void main() {
     expect(report.sidecarPresent, isTrue);
     expect(report.protocol, 'OPENVPN');
   });
+
+  test('EngineDrop paths match ENGINE_DROP layout for xray', () {
+    final drop = EngineDrop('/data/files');
+    expect(
+      drop.sidecarFile('xray', 'libxray.so').path.replaceAll('\\', '/'),
+      '/data/files/engines/xray/libxray.so',
+    );
+  });
 }

@@ -23,12 +23,17 @@ void main() {
           return {
             'state': 'connected',
             'message': 'TUN up (test stub)',
+            'mode': 'stub',
             'protocol': (call.arguments as Map?)?['protocol'] ?? 'V2RAY',
           };
         case 'stopTunnel':
           return {'state': 'disconnected'};
         case 'tunnelStatus':
-          return {'state': 'connected', 'message': 'TUN up (test stub)'};
+          return {
+            'state': 'connected',
+            'message': 'TUN up (test stub)',
+            'mode': 'stub',
+          };
         default:
           return null;
       }
@@ -99,5 +104,29 @@ void main() {
       vpnStatusFromNative({'state': 'stub'}, protocol: 'V2RAY').state,
       VpnConnState.failed,
     );
+  });
+
+  test('startTunnel success map may include mode engine', () async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'startTunnel') {
+        return {
+          'state': 'connected',
+          'message': 'Engine up (libxray.so)',
+          'mode': 'engine',
+          'protocol': 'V2RAY',
+        };
+      }
+      return null;
+    });
+    final platform = VpnPlatform(channel: channel);
+    final raw = await platform.startTunnel(
+      protocol: 'V2RAY',
+      config: '{}',
+      endpoint: '1.2.3.4',
+      port: 443,
+    );
+    expect(raw['mode'], 'engine');
+    expect(raw['state'], 'connected');
   });
 }

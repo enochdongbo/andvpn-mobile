@@ -28,7 +28,7 @@
             </intent-filter>
         </activity>
 
-        <!-- VpnService: real TUN establish; engine process still stub (no default route). -->
+        <!-- VpnService: TUN + optional engine process; no default route without packet loop. -->
         <service
             android:name=".AndVpnTunnelService"
             android:exported="false"

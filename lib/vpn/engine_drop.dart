@@ -2,9 +2,9 @@ import 'dart:io';
 
 /// Lean probe for optional engine sidecars under app files dir.
 ///
-/// Does **not** download binaries. jniLibs packaged engines are separate;
-/// this only checks `filesDir/engines/<name>/` for a future single-ABI drop
-/// (see docs/ENGINE_DROP.md).
+/// Does **not** download binaries. Native also resolves jniLibs
+/// (`nativeLibraryDir`); this Dart probe only checks
+/// `filesDir/engines/<name>/` (see docs/ENGINE_DROP.md).
 class EngineDrop {
   EngineDrop(this.dataDir);
 

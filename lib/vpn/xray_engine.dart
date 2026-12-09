@@ -1,13 +1,13 @@
 import 'vpn_engine.dart';
 import 'vpn_platform.dart';
 
-/// V2Ray/Xray engine facade — native TUN via MethodChannel; binary still stub.
+/// V2Ray/Xray engine facade — native TUN via MethodChannel.
 ///
-/// ## Real
-/// - Calls `startTunnel` / `stopTunnel` on Android (TUN establish path)
+/// ## Real (Android)
+/// - `startTunnel` / `stopTunnel`; native starts process when `libxray.so` is dropped
 ///
 /// ## Stub
-/// - No Xray process; config is handed to native and ignored by the engine
+/// - No binary → TUN stub (no default route)
 /// - iOS returns `ne_not_wired` until Packet Tunnel + entitlement land
 /// See docs/ENGINE_DROP.md.
 class XrayEngine implements VpnEngine {

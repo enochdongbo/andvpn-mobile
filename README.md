@@ -27,9 +27,9 @@ SessionHeartbeat             →  /api/vpn/session/heartbeat while connected
 ProfileDisk                  →  profiles.json (app files dir)
 VpnService + VpnPlatform     →  MethodChannel com.andgroupco.andvpn/vpn
     ↓
-Android AndVpnTunnelService (TUN up; engine stub)  |  iOS Packet Tunnel stub (NE later)
+Android AndVpnTunnelService (TUN + optional engine process)  |  iOS Packet Tunnel stub (NE later)
     ↓
-Bundled Xray / OpenVPN (per-ABI drop path — not in tree yet)
+Per-ABI Xray / OpenVPN drop (jniLibs / filesDir — not committed)
 ```
 
 API host (override at build time):
@@ -59,21 +59,23 @@ D:\Tools\flutter_3.50.1\flutter\bin\flutter pub get
 D:\Tools\flutter_3.50.1\flutter\bin\flutter run -d android
 ```
 
-## Status (milestone 4 — Android TUN path)
+## Status (milestone 5 — Android engine process when dropped)
 
 - [x] Flutter app skeleton + AndVPN branding
 - [x] Android + iOS platform trees
 - [x] Nav: Home / Configs / Settings + i18n
 - [x] `AndVpnApiClient`: session start/heartbeat/end + v2 hydrate
-- [x] Android **VpnService.prepare** + **Builder.establish()** TUN (engine still stub; no default route)
+- [x] Android **VpnService.prepare** + **Builder.establish()** TUN
+- [x] Android **engine process** when binary under filesDir/engines or jniLibs (`protect` + ready marker; intentional DNS/route; **no** default route)
+- [x] No-engine path keeps **TUN stub** messaging
 - [x] Home **connect/disconnect** → MethodChannel end-to-end
-- [x] iOS Packet Tunnel / NE **stub + expanded entitlement docs** (not App Store ready)
+- [x] iOS Packet Tunnel / NE **stub** (unchanged; not App Store ready)
 - [x] Session **heartbeat loop** while connected
 - [x] Profile **persistence** to disk (`profiles.json`)
 - [x] Real **TCP ping** via `dart:io` (HTTP helper available)
-- [x] Engine **drop path** docs + lean `EngineDrop` sidecar probe (no fat binaries)
-- [ ] Engine process + packet loop + intentional routes
-- [ ] Bundled per-ABI Xray / OpenVPN
+- [x] Engine **drop path** docs + CI guard (no committed `*.so`)
+- [ ] Packet loop TUN ↔ engine + default route when healthy
+- [ ] Bundled per-ABI production Xray / OpenVPN (release artifacts, not git)
 - [ ] Apple **Network Extension** entitlement approved + wired
 
 ## Apple entitlement (required later)

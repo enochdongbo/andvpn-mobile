@@ -12,7 +12,7 @@ Source: **andvpn-desktop**. Mobile is a **native Flutter client** of the same pr
 | Session API `https://vpn.andgroupco.com` | `AndVpnApiClient` | start / heartbeat / end + v2 hydrate |
 | Heartbeat while connected | `SessionHeartbeat` | Timer → `/api/vpn/session/heartbeat` |
 | Profile disk store | `ProfileDisk` → `profiles.json` | Via MethodChannel `getDataDir` (no path_provider) |
-| Bundled Xray / OpenVPN | Engine stubs + drop probe | See [`ENGINE_DROP.md`](ENGINE_DROP.md) |
+| Bundled Xray / OpenVPN | Process when binary dropped; stub otherwise | See [`ENGINE_DROP.md`](ENGINE_DROP.md) |
 | Install-permission interim sheet | **N/A** on mobile | Platform VPN consent dialogs |
 
 ## API (existing web — do not rebuild)
@@ -24,7 +24,7 @@ Source: **andvpn-desktop**. Mobile is a **native Flutter client** of the same pr
 
 ## Platform entitlements (honest)
 
-- **Android:** **Real** VPN permission + `Builder.establish()` TUN; **stub** engine / no default route — not production VPN
+- **Android:** **Real** VPN permission + TUN; engine **process** when binary dropped (`protect` + ready); **no** default route / packet loop — not production VPN
 - **iOS / Apple:** **Network Extension (Packet Tunnel)** — stub + entitlement docs only. Required before App Store VPN shipping.
 
 ## Size
