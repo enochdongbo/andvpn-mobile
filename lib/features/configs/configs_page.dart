@@ -1,51 +1,203 @@
 import 'package:flutter/material.dart';
 
+import '../../api/andvpn_api_client.dart';
 import '../../l10n/app_localizations.dart';
+import '../../services/profile_store.dart';
+import 'share_sheet.dart';
 
-/// Profiles list (desktop Configs/Profiles IA) — empty scaffold for now.
+/// Profiles list — compact rows, ping placeholder, sort stub (desktop IA).
 class ConfigsPage extends StatelessWidget {
-  const ConfigsPage({super.key});
+  const ConfigsPage({
+    super.key,
+    required this.store,
+    required this.api,
+  });
+
+  final ProfileStore store;
+  final AndVpnApiClient api;
+
+  Future<void> _importPaste(BuildContext context) async {
+    final t = AppLocalizations.of(context);
+    final controller = TextEditingController();
+    final raw = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(t.configsImport),
+        content: TextField(
+          controller: controller,
+          maxLines: 8,
+          decoration: InputDecoration(
+            hintText: t.configsImportHint,
+            border: const OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(t.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, controller.text),
+            child: Text(t.configsImportAction),
+          ),
+        ],
+      ),
+    );
+    if (raw == null || raw.trim().isEmpty || !context.mounted) return;
+
+    try {
+      final cfg = await api.importRaw(raw);
+      store.upsert(cfg);
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(t.configsImportOk)),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${t.configsImportFail}: $e')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(t.configsTitle),
-        actions: [
-          TextButton(
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(t.configsPingAll)),
-              );
-            },
-            child: Text(t.configsPingAll),
+    return AnimatedBuilder(
+      animation: store,
+      builder: (context, _) {
+        final profiles = store.profiles;
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(t.configsTitle),
+            actions: [
+              PopupMenuButton<ProfileSort>(
+                tooltip: t.configsSort,
+                icon: const Icon(Icons.sort),
+                onSelected: store.setSort,
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    value: ProfileSort.nameAsc,
+                    child: Text(t.configsSortName),
+                  ),
+                  PopupMenuItem(
+                    value: ProfileSort.protocol,
+                    child: Text(t.configsSortProtocol),
+                  ),
+                  PopupMenuItem(
+                    value: ProfileSort.recent,
+                    child: Text(t.configsSortRecent),
+                  ),
+                ],
+              ),
+              TextButton(
+                onPressed: () async {
+                  await store.pingAllPlaceholder();
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(t.configsPingStub)),
+                  );
+                },
+                child: Text(t.configsPingAll),
+              ),
+            ],
           ),
-        ],
-      ),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(
-            t.configsEmpty,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyLarge?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
+          body: profiles.isEmpty
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(
+                      t.configsEmpty,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                )
+              : ListView.separated(
+                  itemCount: profiles.length,
+                  separatorBuilder: (_, __) => const Divider(height: 1),
+                  itemBuilder: (context, index) {
+                    final p = profiles[index];
+                    final active = store.activeId == p.deviceId;
+                    final ping = store.pingMs[p.deviceId];
+                    final proto =
+                        p.preferredProtocol?.protocol ?? p.activeProtocol;
+                    return ListTile(
+                      dense: true,
+                      selected: active,
+                      leading: Icon(
+                        active
+                            ? Icons.radio_button_checked
+                            : Icons.radio_button_off,
+                        color: active ? theme.colorScheme.primary : null,
+                        size: 20,
+                      ),
+                      title: Text(
+                        p.displayLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      subtitle: Text(
+                        [
+                          if (proto.isNotEmpty) proto,
+                          if (p.ipAddress.isNotEmpty) p.ipAddress,
+                        ].join(' · '),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            ping == null ? '—' : '${ping}ms',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.ios_share, size: 20),
+                            tooltip: t.shareTitle,
+                            onPressed: () =>
+                                showProfileShareSheet(context, p),
+                          ),
+                        ],
+                      ),
+                      onTap: () => store.select(p.deviceId),
+                      onLongPress: () async {
+                        final remove = await showDialog<bool>(
+                          context: context,
+                          builder: (ctx) => AlertDialog(
+                            title: Text(t.configsRemove),
+                            content: Text(p.displayLabel),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(ctx, false),
+                                child: Text(t.cancel),
+                              ),
+                              FilledButton(
+                                onPressed: () => Navigator.pop(ctx, true),
+                                child: Text(t.configsRemove),
+                              ),
+                            ],
+                          ),
+                        );
+                        if (remove == true) store.remove(p.deviceId);
+                      },
+                    );
+                  },
+                ),
+          floatingActionButton: FloatingActionButton(
+            onPressed: () => _importPaste(context),
+            tooltip: t.configsImport,
+            child: const Icon(Icons.add),
           ),
-        ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Import: QR / URI / JSON — TODO')),
-          );
-        },
-        tooltip: 'Import',
-        child: const Icon(Icons.add),
-      ),
+        );
+      },
     );
   }
 }

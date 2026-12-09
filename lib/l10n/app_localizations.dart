@@ -29,9 +29,37 @@ class AppLocalizations {
       'homeHint': 'Import a profile, then connect. Tunnel engines run on-device.',
       'homeConnect': 'Connect',
       'homeDisconnect': 'Disconnect',
+      'homeNoProfile': 'No profile selected — import one in Configs.',
+      'homeSessionOk': 'Session started (API). Tunnel engine still stubbed.',
+      'homeSessionFail': 'Session API failed',
       'configsTitle': 'Profiles',
-      'configsEmpty': 'No profiles yet. Import .andvpn, QR, or URI.',
+      'configsEmpty': 'No profiles yet. Import .andvpn JSON (v1 or v2 manifest).',
       'configsPingAll': 'Ping all',
+      'configsPingStub': 'Ping is a placeholder until the platform probe lands.',
+      'configsSort': 'Sort',
+      'configsSortName': 'Name',
+      'configsSortNameAsc': 'Name A–Z',
+      'configsSortNameDesc': 'Name Z–A',
+      'configsSortProtocol': 'Protocol',
+      'configsSortRecent': 'Recent (stub)',
+      'configsImport': 'Import',
+      'configsImportHint': 'Paste .andvpn JSON (v1 config or v2 manifest)',
+      'configsImportAction': 'Import',
+      'configsImportOk': 'Profile imported',
+      'configsImportFail': 'Import failed',
+      'configsImportFailed': 'Import failed',
+      'configsRemove': 'Remove',
+      'actionCancel': 'Cancel',
+      'actionImport': 'Import',
+      'cancel': 'Cancel',
+      'shareTitle': 'Share',
+      'shareCopyUri': 'Copy URI',
+      'shareCopyJson': 'Copy JSON',
+      'shareCopied': 'Copied',
+      'shareQrLater': 'QR code',
+      'shareQrHint': 'Deferred — avoid a QR dependency until needed.',
+      'shareQrDeferred': 'QR deferred — keeps the app small.',
+      'shareQrCrowded': 'URI is long; QR would be hard to scan.',
       'settingsTitle': 'Settings',
       'settingsApi': 'API host',
       'settingsLanguage': 'Language',
@@ -42,6 +70,12 @@ class AppLocalizations {
       'settingsSubscription': 'Subscription',
       'settingsAdvanced': 'Advanced',
       'settingsPrivacy': 'Privacy',
+      'languageSystem': 'System default',
+      'languageHint': 'Overrides the OS language for AndVPN UI only.',
+      'appearanceSystem': 'System',
+      'appearanceLight': 'Light',
+      'appearanceDark': 'Dark',
+      'appearanceHint': 'Theme is separate from language (same as desktop).',
       'stubVpn': 'VPN engines are stubs — platform channels coming next.',
     },
     'zh': {
@@ -53,9 +87,37 @@ class AppLocalizations {
       'homeHint': '导入配置后连接。隧道引擎在设备本地运行。',
       'homeConnect': '连接',
       'homeDisconnect': '断开',
+      'homeNoProfile': '未选择配置 — 请在“配置”中导入。',
+      'homeSessionOk': '会话已启动（API）。隧道引擎仍为占位。',
+      'homeSessionFail': '会话 API 失败',
       'configsTitle': '配置文件',
-      'configsEmpty': '暂无配置。可导入 .andvpn、二维码或 URI。',
+      'configsEmpty': '暂无配置。可粘贴 .andvpn JSON（v1 或 v2 清单）。',
       'configsPingAll': '全部测速',
+      'configsPingStub': '测速为占位，待平台探测接入。',
+      'configsSort': '排序',
+      'configsSortName': '名称',
+      'configsSortNameAsc': '名称 A–Z',
+      'configsSortNameDesc': '名称 Z–A',
+      'configsSortProtocol': '协议',
+      'configsSortRecent': '最近（占位）',
+      'configsImport': '导入',
+      'configsImportHint': '粘贴 .andvpn JSON（v1 配置或 v2 清单）',
+      'configsImportAction': '导入',
+      'configsImportOk': '已导入配置',
+      'configsImportFail': '导入失败',
+      'configsImportFailed': '导入失败',
+      'configsRemove': '删除',
+      'actionCancel': '取消',
+      'actionImport': '导入',
+      'cancel': '取消',
+      'shareTitle': '分享',
+      'shareCopyUri': '复制 URI',
+      'shareCopyJson': '复制 JSON',
+      'shareCopied': '已复制',
+      'shareQrLater': '二维码',
+      'shareQrHint': '暂缓 — 避免引入二维码依赖。',
+      'shareQrDeferred': '二维码暂缓 — 保持应用体积小。',
+      'shareQrCrowded': 'URI 过长，二维码难以扫描。',
       'settingsTitle': '设置',
       'settingsApi': 'API 主机',
       'settingsLanguage': '语言',
@@ -66,6 +128,12 @@ class AppLocalizations {
       'settingsSubscription': '订阅',
       'settingsAdvanced': '高级',
       'settingsPrivacy': '隐私',
+      'languageSystem': '跟随系统',
+      'languageHint': '仅覆盖 AndVPN 界面语言。',
+      'appearanceSystem': '系统',
+      'appearanceLight': '浅色',
+      'appearanceDark': '深色',
+      'appearanceHint': '外观与语言分开设置（与桌面一致）。',
       'stubVpn': 'VPN 引擎为占位 — 平台通道即将接入。',
     },
     'fr': {
@@ -77,9 +145,37 @@ class AppLocalizations {
       'homeHint': 'Importez un profil, puis connectez. Les moteurs tournent sur l’appareil.',
       'homeConnect': 'Connecter',
       'homeDisconnect': 'Déconnecter',
+      'homeNoProfile': 'Aucun profil — importez-en un dans Configs.',
+      'homeSessionOk': 'Session démarrée (API). Tunnel encore en stub.',
+      'homeSessionFail': 'Échec API session',
       'configsTitle': 'Profils',
-      'configsEmpty': 'Aucun profil. Importez .andvpn, QR ou URI.',
+      'configsEmpty': 'Aucun profil. Collez du JSON .andvpn (v1 ou manifeste v2).',
       'configsPingAll': 'Ping tout',
+      'configsPingStub': 'Le ping est un placeholder jusqu’à la sonde native.',
+      'configsSort': 'Trier',
+      'configsSortName': 'Nom',
+      'configsSortNameAsc': 'Nom A–Z',
+      'configsSortNameDesc': 'Nom Z–A',
+      'configsSortProtocol': 'Protocole',
+      'configsSortRecent': 'Récent (stub)',
+      'configsImport': 'Importer',
+      'configsImportHint': 'Collez le JSON .andvpn (config v1 ou manifeste v2)',
+      'configsImportAction': 'Importer',
+      'configsImportOk': 'Profil importé',
+      'configsImportFail': 'Échec import',
+      'configsImportFailed': 'Échec import',
+      'configsRemove': 'Supprimer',
+      'actionCancel': 'Annuler',
+      'actionImport': 'Importer',
+      'cancel': 'Annuler',
+      'shareTitle': 'Partager',
+      'shareCopyUri': 'Copier l’URI',
+      'shareCopyJson': 'Copier JSON',
+      'shareCopied': 'Copié',
+      'shareQrLater': 'QR code',
+      'shareQrHint': 'Différé — éviter une dépendance QR pour l’instant.',
+      'shareQrDeferred': 'QR différé — garde l’app légère.',
+      'shareQrCrowded': 'URI trop long ; le QR serait illisible.',
       'settingsTitle': 'Réglages',
       'settingsApi': 'Hôte API',
       'settingsLanguage': 'Langue',
@@ -90,6 +186,12 @@ class AppLocalizations {
       'settingsSubscription': 'Abonnement',
       'settingsAdvanced': 'Avancé',
       'settingsPrivacy': 'Confidentialité',
+      'languageSystem': 'Système',
+      'languageHint': 'Remplace la langue OS pour l’UI AndVPN uniquement.',
+      'appearanceSystem': 'Système',
+      'appearanceLight': 'Clair',
+      'appearanceDark': 'Sombre',
+      'appearanceHint': 'Thème séparé de la langue (comme sur le bureau).',
       'stubVpn': 'Moteurs VPN en stub — canaux natifs à venir.',
     },
   };
@@ -107,9 +209,38 @@ class AppLocalizations {
   String get homeHint => _t('homeHint');
   String get homeConnect => _t('homeConnect');
   String get homeDisconnect => _t('homeDisconnect');
+  String get homeNoProfile => _t('homeNoProfile');
+  String get homeSessionOk => _t('homeSessionOk');
+  String get homeSessionFail => _t('homeSessionFail');
   String get configsTitle => _t('configsTitle');
   String get configsEmpty => _t('configsEmpty');
   String get configsPingAll => _t('configsPingAll');
+  String get configsPingStub => _t('configsPingStub');
+  String get configsSort => _t('configsSort');
+  String get configsSortName => _t('configsSortName');
+  String get configsSortNameAsc => _t('configsSortNameAsc');
+  String get configsSortNameDesc => _t('configsSortNameDesc');
+  String get configsSortProtocol => _t('configsSortProtocol');
+  String get configsSortRecent => _t('configsSortRecent');
+  String get configsImport => _t('configsImport');
+  String get configsImportHint => _t('configsImportHint');
+  String get configsImportAction => _t('configsImportAction');
+  String get configsImportOk => _t('configsImportOk');
+  String get configsImportFail => _t('configsImportFail');
+  String get configsImportFailed => _t('configsImportFailed');
+  String configsImported(String name) => '${_t('configsImportOk')}: $name';
+  String get configsRemove => _t('configsRemove');
+  String get actionCancel => _t('actionCancel');
+  String get actionImport => _t('actionImport');
+  String get cancel => _t('cancel');
+  String get shareTitle => _t('shareTitle');
+  String get shareCopyUri => _t('shareCopyUri');
+  String get shareCopyJson => _t('shareCopyJson');
+  String get shareCopied => _t('shareCopied');
+  String get shareQrLater => _t('shareQrLater');
+  String get shareQrHint => _t('shareQrHint');
+  String get shareQrDeferred => _t('shareQrDeferred');
+  String get shareQrCrowded => _t('shareQrCrowded');
   String get settingsTitle => _t('settingsTitle');
   String get settingsApi => _t('settingsApi');
   String get settingsLanguage => _t('settingsLanguage');
@@ -120,6 +251,12 @@ class AppLocalizations {
   String get settingsSubscription => _t('settingsSubscription');
   String get settingsAdvanced => _t('settingsAdvanced');
   String get settingsPrivacy => _t('settingsPrivacy');
+  String get languageSystem => _t('languageSystem');
+  String get languageHint => _t('languageHint');
+  String get appearanceSystem => _t('appearanceSystem');
+  String get appearanceLight => _t('appearanceLight');
+  String get appearanceDark => _t('appearanceDark');
+  String get appearanceHint => _t('appearanceHint');
   String get stubVpn => _t('stubVpn');
 }
 

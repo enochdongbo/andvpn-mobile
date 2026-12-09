@@ -21,7 +21,12 @@ class ApiConfig {
     defaultValue: 'andvpn-mobile',
   );
 
-  /// Session heartbeat / connect endpoint path (mirrors desktop `.andvpn` meta).
+  static const String userAgent = String.fromEnvironment(
+    'ANDVPN_USER_AGENT',
+    defaultValue: 'AndVPN-Mobile/0.1.0',
+  );
+
+  /// Session base path (desktop profiles use `/api/vpn/session`).
   static String get sessionEndpoint => '$apiBaseUrl/api/vpn/session';
 
   static Uri uri(String path) {

@@ -73,15 +73,25 @@ flutter run --dart-define=ANDVPN_API_BASE_URL=https://vpn.andgroupco.com \
   --dart-define=ANDVPN_CLIENT_TYPE=andvpn-mobile
 ```
 
-## Scaffold status (milestone 1)
+## Size
+
+See [`docs/SIZE.md`](docs/SIZE.md). Pubspec stays lean (Flutter + `intl` only).
+
+## Status (milestone 2)
 
 - [x] Flutter app skeleton + AndVPN branding
+- [x] Android + iOS platform trees (`flutter create`)
 - [x] Nav: Home / Configs / Settings
+- [x] Configs: compact rows, ping placeholder, sort stub, paste import
+- [x] Share sheet stub (URI / JSON; QR deferred)
+- [x] Settings: Language + Appearance as separate stub pages
+- [x] `AndVpnApiClient`: session start/heartbeat/end + v2 manifest hydrate (`dart:io`)
 - [x] Feature map: [`docs/FEATURE_MAP.md`](docs/FEATURE_MAP.md)
 - [x] VPN stubs: `VpnEngine` / Xray / OpenVPN + MethodChannel TODOs
 - [x] i18n: en / zh / fr + OS locale detect
-- [x] API config pointing at existing web host
 - [ ] Native VpnService / NEPacketTunnel implementations
+- [ ] Session heartbeat loop while connected
+- [ ] Profile persistence to disk
 - [ ] Bundled engine drop + ABI packaging
 - [ ] Apple **Network Extension** entitlement (document only — **not claimed done**)
 

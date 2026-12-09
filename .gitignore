@@ -51,3 +51,5 @@ engines/
 .DS_Store
 coverage/
 .cursor/
+_scaffold_backup/
+*.iml
