@@ -31,13 +31,15 @@ Source: **andvpn-desktop**. Mobile is a **native Flutter client** of the same pr
 ## Platform entitlements (honest)
 
 - **Android:** VPN permission + TUN + **packet loop** + optional engine (`ANDVPN_TUN_FD`). Default route **only** when Settings → Tunnel → Enforce default route **and** engine mode. Without a real engine that processes the TUN, enforceRoutes can black-hole traffic.
-- **iOS / Apple:** Flutter UI parity with Android 0.2.3; embedded Packet Tunnel target and manager lifecycle are wired. Provider fails before applying routes; Apple entitlement/profiles, a packet engine, and a signed IPA remain — see [`APPLE_NETWORK_EXTENSION.md`](APPLE_NETWORK_EXTENSION.md) · [`IOS_XCODE_SETUP.md`](IOS_XCODE_SETUP.md).
+- **iOS / Apple:** Flutter UI parity with Android 0.2.4; embedded Packet Tunnel target and manager lifecycle are wired. Provider fails before applying routes; Apple entitlement/profiles, a packet engine, and a signed IPA remain — see [`APPLE_NETWORK_EXTENSION.md`](APPLE_NETWORK_EXTENSION.md) · [`IOS_XCODE_SETUP.md`](IOS_XCODE_SETUP.md).
 
 ## Remaining gaps vs desktop
 
 See [`DESKTOP_PARITY.md`](DESKTOP_PARITY.md) for the full screen checklist.
 
-- Geo asset import UI (rules lite shipped; geosite/geoip lists optional in model)
+- Geo asset file/HTTPS import and upstream downloads stage `geoip.dat` and
+  `geosite.dat` in app-private storage; mobile tunnel engines do not consume
+  the staged files yet.
 - Privileged helper / install-permission sheets (desktop-only)
 - Production engines bundled in CI (still drop-in)
 - iOS NE production path (Apple account blockers)

@@ -133,15 +133,21 @@ class AppLocalizations {
           'Skip fallback when a domain rule already matched.',
       'settingsGeoAssets': 'Geo assets',
       'settingsGeoAssetsHint':
-          'Keep bundled geosite/geoip intact. Import hooks wait for a helper.',
-      'settingsGeoSource': 'Source',
+          'Import or download geosite.dat and geoip.dat to private storage. '
+          'Mobile tunnel engines do not consume these staged files yet.',
+      'settingsGeoSource': 'Geosite GitHub repository',
+      'settingsGeoSourceHint': 'owner/repository; used for geosite.dat',
       'settingsGeoUrl': 'Import URL',
-      'settingsGeoRequestRecorded':
-          'Request recorded. Mobile does not download or apply geo assets yet.',
+      'settingsGeoUrlHint':
+          'HTTPS URL ending in geoip.dat, geosite.dat, or dlc.dat',
+      'settingsGeoAssetMissing': 'Not staged',
+      'settingsGeoAssetStored': 'Staged locally: {name} ({size})',
+      'settingsGeoAssetProgress': 'Downloading {name}: {received} / {total}',
+      'settingsGeoAssetsDownloaded': 'Staged {assets}.',
+      'settingsGeoAssetError': 'Geo asset operation failed: {error}',
       'settingsGeoImportUrl': 'Import from URL',
       'settingsGeoImportFile': 'Import from file',
       'settingsGeoDownload': 'Download assets',
-      'settingsGeoStubNote': 'Desktop helper applies files — stub on mobile.',
       'settingsAboutBody':
           'AndVPN is developed by EKD Digital, a faith-driven software company creating ethical, innovative technology that serves businesses, communities, and people worldwide.',
       'settingsCompanyWebsite': 'Visit website',
@@ -410,14 +416,20 @@ class AppLocalizations {
       'settingsDnsDisableFallbackIfMatch': '匹配时禁用回退',
       'settingsDnsDisableFallbackIfMatchHint': '域名规则已匹配时跳过回退。',
       'settingsGeoAssets': 'Geo 资源',
-      'settingsGeoAssetsHint': '保留捆绑 geosite/geoip。导入钩子等待 helper。',
-      'settingsGeoSource': '来源',
+      'settingsGeoAssetsHint':
+          '将 geosite.dat 和 geoip.dat 导入或下载到应用私有存储。移动端隧道引擎目前不会读取这些暂存文件。',
+      'settingsGeoSource': 'Geosite GitHub 仓库',
+      'settingsGeoSourceHint': 'owner/repository；用于 geosite.dat',
       'settingsGeoUrl': '导入 URL',
-      'settingsGeoRequestRecorded': '请求已记录。移动端尚不支持下载或应用 Geo 资源。',
+      'settingsGeoUrlHint': 'HTTPS 链接须以 geoip.dat、geosite.dat 或 dlc.dat 结尾',
+      'settingsGeoAssetMissing': '尚未暂存',
+      'settingsGeoAssetStored': '已暂存 {name}（{size}）',
+      'settingsGeoAssetProgress': '正在下载 {name}：{received} / {total}',
+      'settingsGeoAssetsDownloaded': '已暂存 {assets}。',
+      'settingsGeoAssetError': 'Geo 资源操作失败：{error}',
       'settingsGeoImportUrl': '从 URL 导入',
       'settingsGeoImportFile': '从文件导入',
       'settingsGeoDownload': '下载资源',
-      'settingsGeoStubNote': '桌面 helper 应用文件 — 移动端为占位。',
       'settingsAboutBody':
           'AndVPN 由 EKD Digital 开发。我们是一家以信仰为驱动的软件公司，打造服务企业、社区与全球用户的伦理创新技术。',
       'settingsCompanyWebsite': '访问网站',
@@ -688,16 +700,21 @@ class AppLocalizations {
           'Ignorer le repli si une règle de domaine a déjà matché.',
       'settingsGeoAssets': 'Ressources geo',
       'settingsGeoAssetsHint':
-          'Garder geosite/geoip intégrés. Import attend un helper.',
-      'settingsGeoSource': 'Source',
+          'Importer ou télécharger geosite.dat et geoip.dat dans le stockage privé. '
+          'Les moteurs mobiles ne consomment pas encore ces fichiers.',
+      'settingsGeoSource': 'Dépôt GitHub geosite',
+      'settingsGeoSourceHint': 'owner/repository ; utilisé pour geosite.dat',
       'settingsGeoUrl': 'URL d’import',
-      'settingsGeoRequestRecorded':
-          'Demande enregistrée. Le mobile ne télécharge ni n’applique encore les ressources geo.',
+      'settingsGeoUrlHint':
+          'URL HTTPS se terminant par geoip.dat, geosite.dat ou dlc.dat',
+      'settingsGeoAssetMissing': 'Non téléchargé',
+      'settingsGeoAssetStored': 'Stocké localement : {name} ({size})',
+      'settingsGeoAssetProgress': 'Téléchargement de {name} : {received} / {total}',
+      'settingsGeoAssetsDownloaded': '{assets} stockés localement.',
+      'settingsGeoAssetError': 'Échec de l’opération Geo : {error}',
       'settingsGeoImportUrl': 'Importer depuis une URL',
       'settingsGeoImportFile': 'Importer depuis un fichier',
       'settingsGeoDownload': 'Télécharger',
-      'settingsGeoStubNote':
-          'Helper bureau applique les fichiers — stub mobile.',
       'settingsAboutBody':
           'AndVPN est développé par EKD Digital, une société logicielle fondée sur la foi qui crée une technologie éthique au service des entreprises, des communautés et des personnes.',
       'settingsCompanyWebsite': 'Visiter le site',
@@ -980,12 +997,26 @@ class AppLocalizations {
   String get settingsGeoAssets => _t('settingsGeoAssets');
   String get settingsGeoAssetsHint => _t('settingsGeoAssetsHint');
   String get settingsGeoSource => _t('settingsGeoSource');
+  String get settingsGeoSourceHint => _t('settingsGeoSourceHint');
   String get settingsGeoUrl => _t('settingsGeoUrl');
-  String get settingsGeoRequestRecorded => _t('settingsGeoRequestRecorded');
+  String get settingsGeoUrlHint => _t('settingsGeoUrlHint');
+  String get settingsGeoAssetMissing => _t('settingsGeoAssetMissing');
+  String settingsGeoAssetStored(String name, String size) =>
+      _t('settingsGeoAssetStored')
+          .replaceAll('{name}', name)
+          .replaceAll('{size}', size);
+  String settingsGeoAssetProgress(String name, String received, String total) =>
+      _t('settingsGeoAssetProgress')
+          .replaceAll('{name}', name)
+          .replaceAll('{received}', received)
+          .replaceAll('{total}', total);
+  String settingsGeoAssetsDownloaded(String assets) =>
+      _t('settingsGeoAssetsDownloaded').replaceAll('{assets}', assets);
+  String settingsGeoAssetError(String error) =>
+      _t('settingsGeoAssetError').replaceAll('{error}', error);
   String get settingsGeoImportUrl => _t('settingsGeoImportUrl');
   String get settingsGeoImportFile => _t('settingsGeoImportFile');
   String get settingsGeoDownload => _t('settingsGeoDownload');
-  String get settingsGeoStubNote => _t('settingsGeoStubNote');
   String get settingsAboutBody => _t('settingsAboutBody');
   String get settingsCompanyWebsite => _t('settingsCompanyWebsite');
   String get settingsPrivileges => _t('settingsPrivileges');

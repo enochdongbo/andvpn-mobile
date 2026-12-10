@@ -1,14 +1,14 @@
 /// Installed app version — bake at build time; keep in sync with pubspec.
 ///
 /// ```
-/// flutter build apk --dart-define=ANDVPN_APP_VERSION=0.2.3
+/// flutter build apk --dart-define=ANDVPN_APP_VERSION=0.2.4
 /// ```
 class AppVersion {
   const AppVersion._();
 
   static const String current = String.fromEnvironment(
     'ANDVPN_APP_VERSION',
-    defaultValue: '0.2.3',
+    defaultValue: '0.2.4',
   );
 
   /// GitHub Releases latest API (lean; no Play scrape).

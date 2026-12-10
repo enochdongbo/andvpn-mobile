@@ -22,7 +22,7 @@ $flutter = "D:\Tools\flutter_3.50.1\flutter\bin\flutter.bat"
 & $flutter build apk --release --split-per-abi `
   --target-platform android-arm,android-arm64 `
   --dart-define=ANDVPN_API_BASE_URL=https://vpn.andgroupco.com `
-  --dart-define=ANDVPN_APP_VERSION=0.2.3
+  --dart-define=ANDVPN_APP_VERSION=0.2.4
 ```
 
 | Artifact | Path | Use |
@@ -47,16 +47,16 @@ Notes:
 ### Publish to GitHub Releases
 
 ```powershell
-gh release create v0.2.3 `
-  "build/app/outputs/flutter-apk/app-arm64-v8a-release.apk#AndVPN-0.2.3-android-arm64-v8a.apk" `
-  "build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk#AndVPN-0.2.3-android-armeabi-v7a.apk" `
+gh release create v0.2.4 `
+  "build/app/outputs/flutter-apk/app-arm64-v8a-release.apk#AndVPN-0.2.4-android-arm64-v8a.apk" `
+  "build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk#AndVPN-0.2.4-android-armeabi-v7a.apk" `
   --repo enochdongbo/andvpn-mobile `
-  --title "AndVPN Mobile v0.2.3 (Android internal release)" `
-  --notes-file docs/RELEASE_NOTES_0.2.3.md
+  --title "AndVPN Mobile v0.2.4 (Android internal release)" `
+  --notes-file docs/RELEASE_NOTES_0.2.4.md
 ```
 
 
-The web download page serves Android from GitHub Release assets. The 0.2.3
+The web download page serves Android from GitHub Release assets. The 0.2.4
 release is marked stable on GitHub so the existing stable update feed can find
 it, but its debug-key APKs remain for internal sideload testing only.
 
@@ -69,7 +69,7 @@ it, but its debug-key APKs remain for internal sideload testing only.
 - Android may first require enabling **Allow from this source** for AndVPN.
   Android always requires user confirmation to install; the app cannot silently
   replace itself. After confirmation, Android installs and restarts the app.
-- The v0.2.3 stable release is returned by `/releases/latest`. Existing
+- The v0.2.4 stable release is returned by `/releases/latest`. Existing
   v0.2.1/v0.2.2 installs still need this one-time manual bootstrap because they
   lack the in-app updater; their update action opens the APK download externally.
   Install over the existing app to preserve local profiles and settings.
@@ -88,7 +88,7 @@ until one of those artifacts is actually uploaded.
 # On macOS, after Apple signing and provisioning are configured:
 flutter build ipa --release \
   --dart-define=ANDVPN_API_BASE_URL=https://vpn.andgroupco.com \
-  --dart-define=ANDVPN_APP_VERSION=0.2.3
+  --dart-define=ANDVPN_APP_VERSION=0.2.4
 ```
 
 | Artifact | Typical path | Use |

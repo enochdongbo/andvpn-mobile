@@ -5,9 +5,11 @@ import UniformTypeIdentifiers
 /// Document / image pick + share for Profiles (mirrors Android FilePickChannel).
 enum FilePickChannel {
   static let name = "com.andgroupco.andvpn/files"
+  fileprivate static let maxGeoAssetBytes = 50 * 1024 * 1024
 
   private static weak var presenter: UIViewController?
   private static var pending: FlutterResult?
+  private static var pendingGeoAssetPick = false
 
   static func register(messenger: FlutterBinaryMessenger, presenter: UIViewController?) {
     Self.presenter = presenter
@@ -15,9 +17,11 @@ enum FilePickChannel {
     channel.setMethodCallHandler { call, result in
       switch call.method {
       case "pickConfigFile":
-        presentDocumentPicker(result: result, imagesOnly: false)
+        presentDocumentPicker(result: result, imagesOnly: false, geoAssetsOnly: false)
       case "pickQrImage":
-        presentDocumentPicker(result: result, imagesOnly: true)
+        presentDocumentPicker(result: result, imagesOnly: true, geoAssetsOnly: false)
+      case "pickGeoAssetFile":
+        presentDocumentPicker(result: result, imagesOnly: false, geoAssetsOnly: true)
       case "shareTextFile":
         guard
           let args = call.arguments as? [String: Any],
@@ -39,7 +43,11 @@ enum FilePickChannel {
     }
   }
 
-  private static func presentDocumentPicker(result: @escaping FlutterResult, imagesOnly: Bool) {
+  private static func presentDocumentPicker(
+    result: @escaping FlutterResult,
+    imagesOnly: Bool,
+    geoAssetsOnly: Bool
+  ) {
     guard pending == nil else {
       result(FlutterError(code: "busy", message: "Picker already open", details: nil))
       return
@@ -49,9 +57,12 @@ enum FilePickChannel {
       return
     }
     pending = result
+    pendingGeoAssetPick = geoAssetsOnly
     let types: [UTType]
     if imagesOnly {
       types = [.image, .png, .jpeg, .webP]
+    } else if geoAssetsOnly {
+      types = [.data, .item]
     } else {
       types = [.json, .plainText, .data, .item]
     }
@@ -90,6 +101,7 @@ enum FilePickChannel {
   fileprivate static func finish(_ value: Any?) {
     pending?(value)
     pending = nil
+    pendingGeoAssetPick = false
   }
 
   fileprivate static func fail(_ message: String) {
@@ -97,7 +109,10 @@ enum FilePickChannel {
       FlutterError(code: "read_failed", message: message, details: nil)
     )
     pending = nil
+    pendingGeoAssetPick = false
   }
+
+  fileprivate static var isPickingGeoAsset: Bool { pendingGeoAssetPick }
 
   private static func topController() -> UIViewController? {
     if let presenter { return presenter }
@@ -128,6 +143,33 @@ private final class FilePickDelegate: NSObject, UIDocumentPickerDelegate {
     }
     // Image path vs text content — detect by extension / UTI.
     let ext = url.pathExtension.lowercased()
+    if FilePickChannel.isPickingGeoAsset {
+      guard ext == "dat" else {
+        FilePickChannel.fail("Choose a .dat Geo asset file")
+        return
+      }
+      do {
+        let values = try url.resourceValues(forKeys: [.fileSizeKey])
+        guard let size = values.fileSize, size > 0 else {
+          FilePickChannel.fail("Geo asset is empty or its size is unavailable")
+          return
+        }
+        guard size <= FilePickChannel.maxGeoAssetBytes else {
+          FilePickChannel.fail("Geo asset exceeds the 50 MiB size limit")
+          return
+        }
+        let destination = FileManager.default.temporaryDirectory
+          .appendingPathComponent("geo-\(UUID().uuidString).dat")
+        try FileManager.default.copyItem(at: url, to: destination)
+        FilePickChannel.finish([
+          "path": destination.path,
+          "name": url.lastPathComponent,
+        ])
+      } catch {
+        FilePickChannel.fail(error.localizedDescription)
+      }
+      return
+    }
     let isImage = ["png", "jpg", "jpeg", "webp", "gif", "bmp", "heic"].contains(ext)
     if isImage {
       // Copy into tmp so mobile_scanner can open without security scope.

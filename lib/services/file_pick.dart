@@ -3,7 +3,8 @@ import 'package:flutter/services.dart';
 /// Platform file / image pickers (no file_picker package).
 class FilePick {
   FilePick({MethodChannel? channel})
-      : _channel = channel ?? const MethodChannel('com.andgroupco.andvpn/files');
+      : _channel =
+            channel ?? const MethodChannel('com.andgroupco.andvpn/files');
 
   final MethodChannel _channel;
 
@@ -23,6 +24,32 @@ class FilePick {
       return null;
     } on PlatformException {
       return null;
+    }
+  }
+
+  /// Pick a binary Geo asset and copy it to a temporary path the app can read.
+  /// Returns null only when the user cancels.
+  Future<PickedGeoAssetFile?> pickGeoAssetFile() async {
+    try {
+      final raw = await _channel.invokeMethod<dynamic>('pickGeoAssetFile');
+      if (raw == null) return null;
+      if (raw is! Map) {
+        throw StateError('Geo asset picker returned an invalid response.');
+      }
+      final path = raw['path'] as String?;
+      final name = raw['name'] as String?;
+      if (path == null || path.isEmpty || name == null || name.isEmpty) {
+        throw StateError(
+            'Geo asset picker did not return a file path and name.');
+      }
+      return PickedGeoAssetFile(
+        path: path,
+        name: name,
+      );
+    } on MissingPluginException {
+      throw UnsupportedError('Geo asset file picking is unavailable.');
+    } on PlatformException catch (error) {
+      throw StateError(error.message ?? error.code);
     }
   }
 
@@ -62,5 +89,11 @@ class FilePick {
 class PickedTextFile {
   const PickedTextFile({required this.text, this.name});
   final String text;
+  final String? name;
+}
+
+class PickedGeoAssetFile {
+  const PickedGeoAssetFile({required this.path, this.name});
+  final String path;
   final String? name;
 }

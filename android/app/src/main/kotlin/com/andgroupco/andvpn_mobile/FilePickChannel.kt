@@ -20,6 +20,8 @@ object FilePickChannel {
     const val CHANNEL = "com.andgroupco.andvpn/files"
     private const val REQ_CONFIG = 0xA7F1
     private const val REQ_IMAGE = 0xA7F2
+    private const val REQ_GEO_ASSET = 0xA7F3
+    private const val MAX_GEO_ASSET_BYTES = 50L * 1024 * 1024
 
     private var pending: MethodChannel.Result? = null
     private var pendingKind: String? = null
@@ -66,6 +68,23 @@ object FilePickChannel {
                         }
                         activity.startActivityForResult(intent, REQ_IMAGE)
                     }
+                    "pickGeoAssetFile" -> {
+                        if (pending != null) {
+                            result.error("busy", "Picker already open", null)
+                            return@setMethodCallHandler
+                        }
+                        pending = result
+                        pendingKind = "geoAsset"
+                        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                            addCategory(Intent.CATEGORY_OPENABLE)
+                            type = "*/*"
+                            putExtra(
+                                Intent.EXTRA_MIME_TYPES,
+                                arrayOf("application/octet-stream", "*/*"),
+                            )
+                        }
+                        activity.startActivityForResult(intent, REQ_GEO_ASSET)
+                    }
                     "shareTextFile" -> {
                         val args = call.arguments as? Map<*, *>
                         val filename = (args?.get("filename") as? String)?.ifBlank { null }
@@ -108,7 +127,10 @@ object FilePickChannel {
         resultCode: Int,
         data: Intent?,
     ): Boolean {
-        if (requestCode != REQ_CONFIG && requestCode != REQ_IMAGE) return false
+        if (requestCode != REQ_CONFIG &&
+            requestCode != REQ_IMAGE &&
+            requestCode != REQ_GEO_ASSET
+        ) return false
         val reply = pending
         val kind = pendingKind
         pending = null
@@ -124,6 +146,20 @@ object FilePickChannel {
                 "image" -> {
                     val path = copyToCache(activity, uri, "qr-image")
                     reply.success(path)
+                }
+                "geoAsset" -> {
+                    val name = displayName(activity, uri)
+                        ?: throw IllegalArgumentException("Geo asset filename is missing")
+                    if (!name.endsWith(".dat", ignoreCase = true)) {
+                        throw IllegalArgumentException("Choose a .dat Geo asset file")
+                    }
+                    val path = copyToCache(
+                        activity,
+                        uri,
+                        "geo-asset",
+                        MAX_GEO_ASSET_BYTES,
+                    )
+                    reply.success(mapOf("path" to path, "name" to name))
                 }
                 else -> {
                     val text = readUriText(activity, uri)
@@ -141,13 +177,38 @@ object FilePickChannel {
         return true
     }
 
-    private fun copyToCache(activity: Activity, uri: Uri, prefix: String): String {
+    private fun copyToCache(
+        activity: Activity,
+        uri: Uri,
+        prefix: String,
+        maxBytes: Long? = null,
+    ): String {
         val name = displayName(activity, uri) ?: "$prefix.bin"
+        val safeName = name.replace(Regex("[^a-zA-Z0-9._-]"), "_")
         val dir = File(activity.cacheDir, "picks").apply { mkdirs() }
-        val out = File(dir, "${System.currentTimeMillis()}-$name")
-        activity.contentResolver.openInputStream(uri)?.use { input ->
-            out.outputStream().use { output -> input.copyTo(output) }
-        } ?: throw IllegalStateException("Could not open image")
+        val out = File(dir, "${System.currentTimeMillis()}-$safeName")
+        try {
+            activity.contentResolver.openInputStream(uri)?.use { input ->
+                out.outputStream().buffered().use { output ->
+                    val buffer = ByteArray(8192)
+                    var total = 0L
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        total += count
+                        if (maxBytes != null && total > maxBytes) {
+                            throw IllegalArgumentException(
+                                "Geo asset exceeds the 50 MiB size limit",
+                            )
+                        }
+                        output.write(buffer, 0, count)
+                    }
+                }
+            } ?: throw IllegalStateException("Could not open selected file")
+        } catch (error: Exception) {
+            out.delete()
+            throw error
+        }
         return out.absolutePath
     }
 

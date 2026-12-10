@@ -146,7 +146,7 @@ Layout rule: mobile mirrors desktop information architecture and Connect/Profile
 | H6 | Domain strategy / manage rules | Routing | Done | |
 | H7 | Rule CRUD domains/IPs/action | Routing dialog | Done | |
 | H8 | Rule geosite/geoip/port/protocol/network fields | Routing rule editor | Partial | Full editor and model; native bridge/engine application is not wired for all protocols |
-| H9 | Geo assets import/download | Geo assets section | Partial | Source and request controls persist intent only; file/network I/O and engine apply remain unsupported |
+| H9 | Geo assets import/download | Geo assets section | Partial | Local `.dat` and HTTPS imports plus latest upstream downloads stage validated `geoip.dat`/`geosite.dat` in app-private storage; mobile engines do not consume them yet |
 | H10 | Sub auto-update / announcements / HWID / UA | Subscription page | Done | |
 | H11 | Speed method / timeout / concurrent / endpoint | Speed page | Done | |
 | H12 | Proxy share + port / on-demand | Advanced | Done | Scaffold like desktop |
@@ -165,7 +165,7 @@ Layout rule: mobile mirrors desktop information architecture and Connect/Profile
 | I4 | Android TUN + packet loop | Native | Done | |
 | I5 | iOS Packet Tunnel live | NE scaffold | Blocked | Entitlement + Xcode NE |
 | I6 | Privileged desktop helper | — | Blocked | Desktop-only |
-| I7 | Geo asset file apply via helper | Stub UI | Blocked | |
+| I7 | Geo asset file apply via helper | Staged files only | Blocked | Android/iOS tunnel engines do not read staged Geo files yet |
 
 ---
 

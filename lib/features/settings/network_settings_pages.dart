@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../services/file_pick.dart';
+import '../../services/geo_asset_manager.dart';
 import '../../services/network_settings.dart';
+import '../../services/traffic_format.dart';
 
 Future<void> openTunnelSettings(
   BuildContext context,
@@ -416,11 +419,25 @@ class _RoutingPageState extends State<_RoutingPage> {
   late final TextEditingController _geoSource =
       TextEditingController(text: _geoAssets.source);
   late final TextEditingController _geoUrl = TextEditingController();
+  final FilePick _filePicker = FilePick();
+  final GeoAssetManager _geoAssetManager = GeoAssetManager();
+  List<GeoAssetRecord> _installedGeoAssets = const [];
+  bool _geoBusy = false;
+  String? _geoError;
+  String? _geoProgressMessage;
+  double? _geoProgressValue;
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshGeoAssets();
+  }
 
   @override
   void dispose() {
     _geoSource.dispose();
     _geoUrl.dispose();
+    _geoAssetManager.dispose();
     super.dispose();
   }
 
@@ -437,12 +454,117 @@ class _RoutingPageState extends State<_RoutingPage> {
     await widget.store.patch((s) => s.copyWith(geoAssets: next));
   }
 
-  Future<void> _recordGeoRequest() async {
-    final next = _geoAssets.copyWith(
-      statusNote: AppLocalizations.of(context).settingsGeoRequestRecorded,
-    );
+  Future<void> _refreshGeoAssets() async {
+    try {
+      final assets = await _geoAssetManager.listAssets();
+      if (!mounted) return;
+      setState(() {
+        _installedGeoAssets = assets;
+        _geoError = null;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _geoError = AppLocalizations.of(context)
+            .settingsGeoAssetError(error.toString());
+      });
+    }
+  }
+
+  Future<void> _saveGeoStatus(String status) async {
+    if (!mounted) return;
+    final next = _geoAssets.copyWith(statusNote: status);
     setState(() => _geoAssets = next);
     await widget.store.patch((s) => s.copyWith(geoAssets: next));
+  }
+
+  Future<void> _runGeoAction(Future<String?> Function() action) async {
+    if (_geoBusy) return;
+    setState(() {
+      _geoBusy = true;
+      _geoProgressMessage = null;
+      _geoProgressValue = null;
+      _geoError = null;
+    });
+    try {
+      final status = await action();
+      if (!mounted) return;
+      if (status != null) await _saveGeoStatus(status);
+    } catch (error) {
+      if (!mounted) return;
+      final message =
+          AppLocalizations.of(context).settingsGeoAssetError(error.toString());
+      await _saveGeoStatus(message);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(message)),
+        );
+      }
+    } finally {
+      await _refreshGeoAssets();
+      if (mounted) {
+        setState(() {
+          _geoBusy = false;
+          _geoProgressMessage = null;
+          _geoProgressValue = null;
+        });
+      }
+    }
+  }
+
+  void _onGeoProgress(String name, int received, int? total) {
+    if (!mounted) return;
+    final t = AppLocalizations.of(context);
+    setState(() {
+      _geoProgressMessage = t.settingsGeoAssetProgress(
+        name,
+        formatDataBytes(received),
+        total == null ? '—' : formatDataBytes(total),
+      );
+      _geoProgressValue = total == null || total <= 0
+          ? null
+          : (received / total).clamp(0, 1).toDouble();
+    });
+  }
+
+  Future<String?> _importGeoFile() async {
+    final t = AppLocalizations.of(context);
+    final picked = await _filePicker.pickGeoAssetFile();
+    if (picked == null) return null;
+    final asset = await _geoAssetManager.importFile(
+      picked.path,
+      fileName: picked.name,
+    );
+    return t.settingsGeoAssetStored(
+      asset.name,
+      formatDataBytes(asset.sizeBytes ?? 0),
+    );
+  }
+
+  Future<String?> _importGeoUrl() async {
+    final t = AppLocalizations.of(context);
+    final asset = await _geoAssetManager.importFromUrl(
+      _geoUrl.text,
+      onProgress: _onGeoProgress,
+    );
+    _geoUrl.clear();
+    return t.settingsGeoAssetStored(
+      asset.name,
+      formatDataBytes(asset.sizeBytes ?? 0),
+    );
+  }
+
+  Future<String?> _downloadGeoAssets() async {
+    final t = AppLocalizations.of(context);
+    final sourceRepository = _geoSource.text.trim();
+    await _saveGeoSource(sourceRepository);
+    final assets = await _geoAssetManager.downloadLatest(
+      sourceRepository: sourceRepository,
+      onProgress: _onGeoProgress,
+    );
+    return t.settingsGeoAssetsDownloaded(
+      assets.map((asset) => asset.name).join(', '),
+    );
   }
 
   Future<void> _editRule({RoutingRule? existing}) async {
@@ -732,12 +854,31 @@ class _RoutingPageState extends State<_RoutingPage> {
             title: Text(t.settingsGeoAssets),
             subtitle: Text(t.settingsGeoAssetsHint),
           ),
+          for (final asset in _installedGeoAssets)
+            ListTile(
+              dense: true,
+              leading: Icon(
+                asset.isInstalled
+                    ? Icons.check_circle_outline
+                    : Icons.insert_drive_file_outlined,
+              ),
+              title: Text(asset.name),
+              subtitle: Text(
+                asset.isInstalled
+                    ? t.settingsGeoAssetStored(
+                        asset.name,
+                        formatDataBytes(asset.sizeBytes ?? 0),
+                      )
+                    : t.settingsGeoAssetMissing,
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: TextField(
               controller: _geoSource,
               decoration: InputDecoration(
                 labelText: t.settingsGeoSource,
+                helperText: t.settingsGeoSourceHint,
                 border: const OutlineInputBorder(),
               ),
               onSubmitted: _saveGeoSource,
@@ -751,7 +892,7 @@ class _RoutingPageState extends State<_RoutingPage> {
               keyboardType: TextInputType.url,
               decoration: InputDecoration(
                 labelText: t.settingsGeoUrl,
-                hintText: 'https://…',
+                hintText: t.settingsGeoUrlHint,
                 border: const OutlineInputBorder(),
               ),
             ),
@@ -759,21 +900,45 @@ class _RoutingPageState extends State<_RoutingPage> {
           ListTile(
             leading: const Icon(Icons.folder_open_outlined),
             title: Text(t.settingsGeoImportFile),
-            subtitle: Text(t.settingsGeoRequestRecorded),
-            onTap: _recordGeoRequest,
+            onTap: _geoBusy ? null : () => _runGeoAction(_importGeoFile),
           ),
           ListTile(
             leading: const Icon(Icons.link_outlined),
             title: Text(t.settingsGeoImportUrl),
-            subtitle: Text(t.settingsGeoRequestRecorded),
-            onTap: _recordGeoRequest,
+            onTap: _geoBusy ? null : () => _runGeoAction(_importGeoUrl),
           ),
           ListTile(
             leading: const Icon(Icons.download_outlined),
             title: Text(t.settingsGeoDownload),
-            subtitle: Text(t.settingsGeoRequestRecorded),
-            onTap: _recordGeoRequest,
+            onTap: _geoBusy ? null : () => _runGeoAction(_downloadGeoAssets),
           ),
+          if (_geoBusy)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  LinearProgressIndicator(value: _geoProgressValue),
+                  if (_geoProgressMessage != null) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      _geoProgressMessage!,
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          if (_geoError != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Text(
+                _geoError!,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.error,
+                ),
+              ),
+            ),
           if (_geoAssets.statusNote.isNotEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

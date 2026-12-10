@@ -22,6 +22,17 @@ Success map includes `mode`: `stub` (no binary) or `engine` (process ready).
 
 Flutter Home → `VpnService.connect` / `disconnect` → engine → this channel.
 
+## File picker channel
+
+Channel name: `com.andgroupco.andvpn/files`
+
+`pickGeoAssetFile` opens the native document picker for a `.dat` file, copies it
+to temporary app-readable storage, and returns its path and original filename.
+The Dart Geo asset manager accepts `geoip.dat`, `geosite.dat`, and V2Fly's
+`dlc.dat` name, then stages validated files under app-private
+`geo-assets/` (50 MiB maximum per file). Staged files are not currently passed
+to either mobile tunnel engine.
+
 ## Stub vs real (honest)
 
 | Piece | Android (current) | iOS |

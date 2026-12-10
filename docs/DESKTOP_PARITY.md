@@ -1,6 +1,6 @@
 # Desktop → Mobile parity checklist
 
-Walkthrough of **andvpn-desktop** screens/actions vs **andvpn-mobile** 0.2.3+.
+Walkthrough of **andvpn-desktop** screens/actions vs **andvpn-mobile** 0.2.4+.
 
 Legend: ✅ shipped · ◐ partial · ❌ desktop-only / blocked
 
@@ -75,7 +75,7 @@ Legend: ✅ shipped · ◐ partial · ❌ desktop-only / blocked
 | Appearance | Appearance page | ✅ |
 | About + check updates | About section | ✅ |
 | Privacy link | Opens privacy URL | ✅ |
-| Geo asset import | Desktop-only for now | ❌ |
+| Geo assets | Import/download staged in app-private storage | ◐ (mobile engines do not consume staged files yet) |
 | Privileged helper status | Desktop-only | ❌ |
 
 ## Platform honesty
