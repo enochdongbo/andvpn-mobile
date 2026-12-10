@@ -43,8 +43,8 @@ class HomePage extends StatefulWidget {
   final NetworkSettingsStore networkSettings;
   final VoidCallback? onOpenProfiles;
   final VoidCallback? onOpenServers;
-  final VoidCallback? onAddProfile;
-  final VoidCallback? onScanQr;
+  final ValueChanged<BuildContext>? onAddProfile;
+  final ValueChanged<BuildContext>? onScanQr;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -260,12 +260,16 @@ class _HomePageState extends State<HomePage> {
                             ),
                             IconButton(
                               tooltip: t.importScanTitle,
-                              onPressed: widget.onScanQr,
+                              onPressed: widget.onScanQr == null
+                                  ? null
+                                  : () => widget.onScanQr!(context),
                               icon: const Icon(Icons.qr_code_scanner),
                             ),
                             IconButton(
                               tooltip: t.importTitle,
-                              onPressed: widget.onAddProfile,
+                              onPressed: widget.onAddProfile == null
+                                  ? null
+                                  : () => widget.onAddProfile!(context),
                               icon: const Icon(Icons.add),
                             ),
                           ],
@@ -366,7 +370,7 @@ class _HomePageState extends State<HomePage> {
                                     ? '—'
                                     : _protocolOf(active),
                                 onTap: active == null
-                                    ? () => widget.onAddProfile?.call()
+                                    ? () => widget.onAddProfile?.call(context)
                                     : () => _pickProtocol(context, active),
                               ),
                             ),
@@ -451,7 +455,9 @@ class _HomePageState extends State<HomePage> {
                         SubscriptionCard(
                           profileName: active?.displayLabel,
                           expiresAt: active?.expiresAt,
-                          onImport: widget.onAddProfile,
+                          onImport: widget.onAddProfile == null
+                              ? null
+                              : () => widget.onAddProfile!(context),
                         ),
                         const SizedBox(height: 8),
                         Row(

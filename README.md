@@ -39,12 +39,12 @@ $env:PUB_CACHE = "D:\Tools\pub-cache"
 D:\Tools\flutter_3.50.1\flutter\bin\flutter pub get
 D:\Tools\flutter_3.50.1\flutter\bin\flutter run -d android
 # release APK:
-D:\Tools\flutter_3.50.1\flutter\bin\flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64 --dart-define=ANDVPN_APP_VERSION=0.2.4
+D:\Tools\flutter_3.50.1\flutter\bin\flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64 --dart-define=ANDVPN_APP_VERSION=0.2.5
 ```
 
-Full distribution notes: [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md) · release notes: [`docs/RELEASE_NOTES_0.2.4.md`](docs/RELEASE_NOTES_0.2.4.md)
+Full distribution notes: [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md) · release notes: [`docs/RELEASE_NOTES_0.2.5.md`](docs/RELEASE_NOTES_0.2.5.md)
 
-## Status (0.2.4)
+## Status (0.2.5)
 
 - [x] Brand tokens + mark aligned with desktop
 - [x] Connect / Profiles / Settings + en/zh/fr

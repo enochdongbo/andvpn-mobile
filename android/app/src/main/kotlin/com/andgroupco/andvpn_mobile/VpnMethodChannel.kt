@@ -4,8 +4,12 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.net.VpnService
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import java.util.concurrent.Executors
 
 /**
  * MethodChannel for Android VPN permission + tunnel lifecycle.
@@ -21,8 +25,13 @@ import io.flutter.plugin.common.MethodChannel
 object VpnMethodChannel {
     const val CHANNEL = "com.andgroupco.andvpn/vpn"
     const val PREPARE_VPN_REQUEST = 0xA7D1
+    private const val TAG = "VpnMethodChannel"
 
     private var pendingPrepare: MethodChannel.Result? = null
+    private val tunnelStartExecutor = Executors.newSingleThreadExecutor { task ->
+        Thread(task, "AndVPN-TunnelStart").apply { isDaemon = true }
+    }
+    private val mainThreadHandler = Handler(Looper.getMainLooper())
 
     fun register(activity: Activity, flutterEngine: FlutterEngine) {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
@@ -134,32 +143,52 @@ object VpnMethodChannel {
             return
         }
 
-        val ok = AndVpnTunnelService.start(
-            activity,
-            protocol = protocol,
-            endpoint = endpoint,
-            port = port,
-            config = config,
-            extras = extras,
-        )
-        if (!ok) {
-            result.error(
-                "tun_failed",
-                AndVpnTunnelService.currentMessage,
-                mapOf(
-                    "state" to AndVpnTunnelService.currentState,
-                    "message" to AndVpnTunnelService.currentMessage,
-                ),
-            )
-            return
+        val appContext = activity.applicationContext
+        tunnelStartExecutor.execute {
+            val ok = try {
+                AndVpnTunnelService.start(
+                    appContext,
+                    protocol = protocol,
+                    endpoint = endpoint,
+                    port = port,
+                    config = config,
+                    extras = extras,
+                )
+            } catch (e: Exception) {
+                Log.e(TAG, "Tunnel startup worker failed for $protocol", e)
+                mainThreadHandler.post {
+                    result.error(
+                        "tun_failed",
+                        "Tunnel startup failed (${e.javaClass.simpleName}): ${e.message ?: "no details"}",
+                        mapOf(
+                            "state" to AndVpnTunnelService.currentState,
+                            "message" to AndVpnTunnelService.currentMessage,
+                        ),
+                    )
+                }
+                return@execute
+            }
+            mainThreadHandler.post {
+                if (!ok) {
+                    result.error(
+                        "tun_failed",
+                        AndVpnTunnelService.currentMessage,
+                        mapOf(
+                            "state" to AndVpnTunnelService.currentState,
+                            "message" to AndVpnTunnelService.currentMessage,
+                        ),
+                    )
+                    return@post
+                }
+                result.success(
+                    mapOf(
+                        "state" to AndVpnTunnelService.currentState,
+                        "message" to AndVpnTunnelService.currentMessage,
+                        "mode" to AndVpnTunnelService.currentMode,
+                        "protocol" to protocol,
+                    ),
+                )
+            }
         }
-        result.success(
-            mapOf(
-                "state" to AndVpnTunnelService.currentState,
-                "message" to AndVpnTunnelService.currentMessage,
-                "mode" to AndVpnTunnelService.currentMode,
-                "protocol" to protocol,
-            ),
-        )
     }
 }

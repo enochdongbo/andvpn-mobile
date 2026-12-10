@@ -126,17 +126,17 @@ class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
     );
   }
 
-  Future<void> _openAddProfile() async {
-    final ctx = _messengerKey.currentContext;
-    if (ctx == null) return;
-    final cfg = await showAddProfileSheet(ctx, store: _store, api: _api);
+  Future<void> _openAddProfile(BuildContext context) async {
+    final cfg = await showAddProfileSheet(
+      context,
+      store: _store,
+      api: _api,
+    );
     if (cfg != null) _onImported(cfg);
   }
 
-  Future<void> _openScanQr() async {
-    final ctx = _messengerKey.currentContext;
-    if (ctx == null) return;
-    final raw = await Navigator.of(ctx).push<String>(
+  Future<void> _openScanQr(BuildContext context) async {
+    final raw = await Navigator.of(context).push<String>(
       MaterialPageRoute(builder: (_) => const QrScanPage()),
     );
     if (raw == null || raw.trim().isEmpty) return;

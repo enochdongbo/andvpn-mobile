@@ -23,7 +23,7 @@ class ApiConfig {
 
   static const String userAgent = String.fromEnvironment(
     'ANDVPN_USER_AGENT',
-    defaultValue: 'AndVPN-Mobile/0.2.4',
+    defaultValue: 'AndVPN-Mobile/0.2.5',
   );
 
   /// Session base path (desktop profiles use `/api/vpn/session`).

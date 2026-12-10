@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
@@ -11,18 +13,79 @@ class QrScanPage extends StatefulWidget {
   State<QrScanPage> createState() => _QrScanPageState();
 }
 
-class _QrScanPageState extends State<QrScanPage> {
+class _QrScanPageState extends State<QrScanPage> with WidgetsBindingObserver {
   final MobileScannerController _controller = MobileScannerController(
+    autoStart: false,
     detectionSpeed: DetectionSpeed.normal,
     facing: CameraFacing.back,
     formats: const [BarcodeFormat.qrCode],
   );
   bool _handled = false;
+  Future<void>? _startInFlight;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(_startScanner());
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_startScanner());
+    } else {
+      unawaited(_stopScanner());
+    }
+  }
+
+  Future<void> _startScanner() async {
+    if (!mounted) return;
+    final inFlight = _startInFlight;
+    if (inFlight != null) {
+      await inFlight;
+      return;
+    }
+
+    final start = _startAndReconcileLifecycle();
+    _startInFlight = start;
+    try {
+      await start;
+    } finally {
+      _startInFlight = null;
+    }
+  }
+
+  Future<void> _startAndReconcileLifecycle() async {
+    await _controller.start();
+    if (!mounted ||
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+      await _controller.stop();
+    }
+  }
+
+  Future<void> _stopScanner() async {
+    await _startInFlight;
+    await _controller.stop();
+  }
+
+  Future<void> _retryScanner() async {
+    await _stopScanner();
+    await _startScanner();
+  }
 
   @override
   void dispose() {
-    _controller.dispose();
+    WidgetsBinding.instance.removeObserver(this);
+    unawaited(_disposeScanner());
     super.dispose();
+  }
+
+  Future<void> _disposeScanner() async {
+    await _startInFlight;
+    await _controller.dispose();
   }
 
   void _onDetect(BarcodeCapture capture) {
@@ -89,10 +152,7 @@ class _QrScanPageState extends State<QrScanPage> {
                     ),
                     const SizedBox(height: 16),
                     FilledButton.icon(
-                      onPressed: () async {
-                        await _controller.stop();
-                        await _controller.start();
-                      },
+                      onPressed: _retryScanner,
                       icon: const Icon(Icons.refresh),
                       label: Text(t.qrRetry),
                     ),

@@ -48,5 +48,16 @@ flutter {
 }
 
 dependencies {
+    constraints {
+        implementation("androidx.camera:camera-camera2:1.5.0") {
+            because("Use the maintained Android camera stack without raising the iOS minimum.")
+        }
+        implementation("androidx.camera:camera-lifecycle:1.5.0") {
+            because("Use the maintained Android camera stack without raising the iOS minimum.")
+        }
+        implementation("com.google.mlkit:barcode-scanning:17.3.0") {
+            because("Keep Android QR scanning on the current scanner dependency version.")
+        }
+    }
     testImplementation("junit:junit:4.13.2")
 }

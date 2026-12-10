@@ -15,7 +15,7 @@ Native `IncomingShare` reads the URI / text and Flutter `IncomingImportService` 
 
 ### Test after install
 
-1. Install the matching `AndVPN-0.2.4-android-armeabi-v7a.apk` or `AndVPN-0.2.4-android-arm64-v8a.apk` over the existing app to preserve profiles/settings. Uninstall only if you intentionally want to erase local app data.
+1. Install the matching `AndVPN-0.2.5-android-armeabi-v7a.apk` or `AndVPN-0.2.5-android-arm64-v8a.apk` over the existing app to preserve profiles/settings. Uninstall only if you intentionally want to erase local app data.
 2. Confirm launcher shows the **AndVPN shield**, not the Flutter logo.
 3. Download or copy a `.andvpn` JSON profile to Downloads.
 4. In Files / Downloads → tap the file → **Open with** → **AndVPN** (AndVPN shield icon).

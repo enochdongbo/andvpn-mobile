@@ -118,7 +118,17 @@ class AndVpnTunnelService : VpnService() {
                 readyLatch.compareAndSet(latch, null)
                 return false
             }
-            val ready = latch.await(START_WAIT_MS, TimeUnit.MILLISECONDS)
+            val ready = try {
+                latch.await(START_WAIT_MS, TimeUnit.MILLISECONDS)
+            } catch (e: InterruptedException) {
+                Thread.currentThread().interrupt()
+                currentState = "failed"
+                currentMessage = "VPN service startup was interrupted"
+                Log.e(TAG, currentMessage, e)
+                readyLatch.compareAndSet(latch, null)
+                context.stopService(Intent(context, AndVpnTunnelService::class.java))
+                return false
+            }
             readyLatch.compareAndSet(latch, null)
             if (!ready) {
                 currentState = "failed"
