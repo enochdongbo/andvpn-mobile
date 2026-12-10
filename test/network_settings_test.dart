@@ -19,6 +19,12 @@ void main() {
       name: 'Block ads',
       action: 'block',
       domains: ['ads.example'],
+    ).copyWith(
+      geosite: ['category-ads-all'],
+      geoip: ['private'],
+      port: '443, 1000-2000',
+      protocol: 'tls',
+      network: 'tcp',
     );
     final original = NetworkSettings.defaults().copyWith(
       routing: RoutingPrefs(
@@ -32,10 +38,45 @@ void main() {
     expect(again.routing.manageRules, isTrue);
     expect(again.routing.rules, hasLength(1));
     expect(again.routing.rules.first.domains, ['ads.example']);
+    expect(again.routing.rules.first.geosite, ['category-ads-all']);
+    expect(again.routing.rules.first.geoip, ['private']);
+    expect(again.routing.rules.first.port, '443, 1000-2000');
+    expect(again.routing.rules.first.protocol, 'tls');
+    expect(again.routing.rules.first.network, 'tcp');
     final extras = again.toTunnelExtras();
     expect(extras['manageRules'], isTrue);
     expect(extras['routingRules'], isA<List>());
     expect((extras['routingRules'] as List), hasLength(1));
+  });
+
+  test('DNS server list and geo preferences round-trip', () {
+    final server = DnsServerEntry.create(
+      label: 'Private resolver',
+      address: 'https://dns.example/query',
+      transport: 'doh',
+    ).copyWith(enabled: false);
+    final original = NetworkSettings.defaults().copyWith(
+      dns: NetworkSettings.defaults().dns.copyWith(servers: [server]),
+      geoAssets: GeoAssetsPrefs.defaults().copyWith(
+        source: 'example/geo-assets',
+        statusNote: 'Request recorded',
+      ),
+    );
+
+    final again = NetworkSettings.fromJson(original.toJson());
+    expect(again.dns.servers, hasLength(1));
+    expect(again.dns.servers.single.toJson(), server.toJson());
+    expect(again.geoAssets.source, 'example/geo-assets');
+    expect(again.geoAssets.statusNote, 'Request recorded');
+  });
+
+  test('legacy DNS preferences without server list receive defaults', () {
+    final settings = NetworkSettings.fromJson({
+      'dns': {'remoteDns': '9.9.9.9'},
+    });
+
+    expect(settings.dns.remoteDns, '9.9.9.9');
+    expect(settings.dns.servers, isNotEmpty);
   });
 
   test('store persists under override dir', () async {

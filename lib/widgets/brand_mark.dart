@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Shared AndVPN mark — desktop icon asset under `assets/branding/`.
+/// Shared AndVPN mark — transparent brand logo used by mobile platforms.
 class BrandMark extends StatelessWidget {
   const BrandMark({
     super.key,
@@ -16,7 +16,7 @@ class BrandMark extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
       child: Image.asset(
-        'assets/branding/andvpn-mark.png',
+        'assets/branding/andvpn.png',
         width: size,
         height: size,
         filterQuality: FilterQuality.medium,

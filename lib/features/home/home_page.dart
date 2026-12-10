@@ -580,8 +580,9 @@ class _HomePageState extends State<HomePage> {
         await widget.vpn.disconnect(protocol: protocol);
       } catch (_) {/* best-effort */}
       if (!mounted) return;
+      final errorMessage = e is StateError ? e.message : e.toString();
       ScaffoldMessenger.of(this.context).showSnackBar(
-        SnackBar(content: Text('${t.homeSessionFail}: $e')),
+        SnackBar(content: Text('${t.homeSessionFail}: $errorMessage')),
       );
     } finally {
       if (mounted) setState(() => _busy = false);

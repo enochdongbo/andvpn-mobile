@@ -89,6 +89,31 @@ Future<void> showProfileShareSheet(
                     }
                   },
                 ),
+                for (final protocol in config.protocols.where(
+                  (entry) => entry.config.trim().isNotEmpty,
+                ))
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.copy_all_outlined),
+                    title: Text(
+                      t.shareCopyProtocolConfig(
+                        protocol.displayName.trim().isNotEmpty
+                            ? protocol.displayName
+                            : protocol.protocol,
+                      ),
+                    ),
+                    onTap: () async {
+                      await Clipboard.setData(
+                        ClipboardData(text: protocol.config),
+                      );
+                      if (ctx.mounted) {
+                        Navigator.pop(ctx);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(t.shareCopied)),
+                        );
+                      }
+                    },
+                  ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.ios_share),

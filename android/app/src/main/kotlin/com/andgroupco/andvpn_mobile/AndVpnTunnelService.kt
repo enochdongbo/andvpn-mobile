@@ -9,6 +9,7 @@ import android.content.Intent
 import android.net.VpnService
 import android.os.Build
 import android.os.ParcelFileDescriptor
+import android.util.Log
 import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -39,6 +40,7 @@ class AndVpnTunnelService : VpnService() {
         private const val TUN_ROUTE_PREFIX = 24
         private const val ENGINE_READY_MS = 6_000L
         private const val START_WAIT_MS = 10_000L
+        private const val TAG = "AndVpnTunnelService"
 
         @Volatile
         var currentState: String = "disconnected"
@@ -86,6 +88,9 @@ class AndVpnTunnelService : VpnService() {
         ): Boolean {
             val latch = CountDownLatch(1)
             readyLatch.set(latch)
+            currentState = "connecting"
+            currentMode = "stub"
+            currentMessage = "Starting VPN tunnel ($protocol)"
             val intent = Intent(context, AndVpnTunnelService::class.java).apply {
                 action = ACTION_START
                 putExtra("protocol", protocol)
@@ -99,14 +104,30 @@ class AndVpnTunnelService : VpnService() {
                 putExtra("dnsServer", extras["dnsServer"] as? String ?: TUN_DNS_DEFAULT)
                 putExtra("fakeDns", extras["fakeDns"] as? Boolean ?: false)
             }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                context.startForegroundService(intent)
-            } else {
-                context.startService(intent)
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    context.startForegroundService(intent)
+                } else {
+                    context.startService(intent)
+                }
+            } catch (e: Exception) {
+                currentState = "failed"
+                currentMessage =
+                    "Could not start VPN service (${e.javaClass.simpleName}): ${e.message ?: "no details"}"
+                Log.e(TAG, "Could not start VPN service for $protocol", e)
+                readyLatch.compareAndSet(latch, null)
+                return false
             }
-            val ok = latch.await(START_WAIT_MS, TimeUnit.MILLISECONDS)
+            val ready = latch.await(START_WAIT_MS, TimeUnit.MILLISECONDS)
             readyLatch.compareAndSet(latch, null)
-            return ok && currentState == "connected"
+            if (!ready) {
+                currentState = "failed"
+                currentMessage = "Timed out waiting for VPN service startup"
+                Log.e(TAG, "$currentMessage for $protocol")
+                context.stopService(Intent(context, AndVpnTunnelService::class.java))
+                return false
+            }
+            return currentState == "connected"
         }
 
         fun stop(context: Context) {
@@ -143,20 +164,35 @@ class AndVpnTunnelService : VpnService() {
                 val includeLocal = intent?.getBooleanExtra("includeLocalNetworks", false) ?: false
                 val dnsServer = intent?.getStringExtra("dnsServer")?.takeIf { it.isNotBlank() }
                     ?: TUN_DNS_DEFAULT
-                ensureChannel()
-                startForeground(NOTIFICATION_ID, buildNotification(protocol))
-                if (!bringUp(
-                        protocol = protocol,
-                        endpoint = endpoint,
-                        port = port,
-                        config = config,
-                        enforceRoutes = enforceRoutes,
-                        includeAllNetworks = includeAll,
-                        includeLocalNetworks = includeLocal,
-                        dnsServer = dnsServer,
-                    )
-                ) {
+                currentState = "connecting"
+                currentMode = "stub"
+                currentMessage = "Preparing VPN tunnel ($protocol)"
+                try {
+                    ensureChannel()
+                    startForeground(NOTIFICATION_ID, buildNotification(protocol))
+                    if (bringUp(
+                            protocol = protocol,
+                            endpoint = endpoint,
+                            port = port,
+                            config = config,
+                            enforceRoutes = enforceRoutes,
+                            includeAllNetworks = includeAll,
+                            includeLocalNetworks = includeLocal,
+                            dnsServer = dnsServer,
+                        )
+                    ) {
+                        return START_STICKY
+                    }
                     stopForegroundCompat()
+                    stopSelf()
+                    return START_NOT_STICKY
+                } catch (e: Exception) {
+                    currentState = "failed"
+                    currentMode = "stub"
+                    currentMessage =
+                        "Tunnel startup failed (${e.javaClass.simpleName}): ${e.message ?: "no details"}"
+                    Log.e(TAG, "Tunnel startup failed for $protocol", e)
+                    signalReady()
                     stopSelf()
                     return START_NOT_STICKY
                 }

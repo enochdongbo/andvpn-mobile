@@ -3,7 +3,7 @@
 Source walkthrough: `andvpn-desktop` (Vue + Tauri) vs `andvpn-mobile` (Flutter).  
 Statuses: **Done** · **Partial** · **Missing** · **Blocked** (platform / desktop-only; UI stub noted when present).
 
-Counts (after layout-match pass): **Done 90** · **Partial 12** · **Missing 0** · **Blocked 6**
+Counts (after mobile settings/share pass): **Done 91** · **Partial 11** · **Missing 0** · **Blocked 6**
 
 Layout rule: mobile mirrors desktop information architecture and Connect/Profiles/Servers/Settings chrome (brand-row actions, connect orb, chips under orb, settings hub groups) — not a different product IA.
 
@@ -104,7 +104,7 @@ Layout rule: mobile mirrors desktop information architecture and Connect/Profile
 | E2 | Copy AndVPN JSON | Share sheet | Done | |
 | E3 | Export .andvpn file | System share | Done | |
 | E4 | Show QR | Share sheet QR | Done | |
-| E5 | Copy protocol-specific config | — | Partial | AndVPN JSON / URI cover primary paths |
+| E5 | Copy protocol-specific config | Share sheet | Done | Separate copy action for each non-empty protocol config |
 
 ## F. Servers
 
@@ -142,11 +142,11 @@ Layout rule: mobile mirrors desktop information architecture and Connect/Profile
 | H2 | FakeDNS / apply V2Ray / OpenVPN DNS | DNS toggles | Done | |
 | H3 | Query strategy / remote / domestic | DNS fields | Done | |
 | H4 | DNS log / disable cache / fallback opts | DNS options | Done | Persisted; engine apply best-effort |
-| H5 | Add DNS server list CRUD | — | Partial | Remote/domestic fields cover primary |
+| H5 | Add DNS server list CRUD | DNS page | Partial | List CRUD persists locally; custom server list is not yet consumed by mobile engines |
 | H6 | Domain strategy / manage rules | Routing | Done | |
 | H7 | Rule CRUD domains/IPs/action | Routing dialog | Done | |
-| H8 | Rule geosite/geoip/port/network fields | Rule model + note | Partial | Model supports; editor UI domains/IPs first |
-| H9 | Geo assets import/download | Geo stub section | Partial | UI stub; apply Blocked without helper |
+| H8 | Rule geosite/geoip/port/protocol/network fields | Routing rule editor | Partial | Full editor and model; native bridge/engine application is not wired for all protocols |
+| H9 | Geo assets import/download | Geo assets section | Partial | Source and request controls persist intent only; file/network I/O and engine apply remain unsupported |
 | H10 | Sub auto-update / announcements / HWID / UA | Subscription page | Done | |
 | H11 | Speed method / timeout / concurrent / endpoint | Speed page | Done | |
 | H12 | Proxy share + port / on-demand | Advanced | Done | Scaffold like desktop |

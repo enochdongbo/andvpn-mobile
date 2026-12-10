@@ -91,8 +91,12 @@ class _AddProfileSheetState extends State<_AddProfileSheet> {
     });
     try {
       final controller = MobileScannerController();
-      final capture = await controller.analyzeImage(path);
-      await controller.dispose();
+      BarcodeCapture? capture;
+      try {
+        capture = await controller.analyzeImage(path);
+      } finally {
+        await controller.dispose();
+      }
       String? raw;
       if (capture != null) {
         for (final b in capture.barcodes) {
@@ -112,11 +116,11 @@ class _AddProfileSheetState extends State<_AddProfileSheet> {
         return;
       }
       await _import(raw, fileName: 'qr-image');
-    } catch (_) {
+    } catch (error) {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = AppLocalizations.of(context).qrBadImage;
+        _error = '${AppLocalizations.of(context).qrBadImage}: $error';
       });
     }
   }
@@ -124,8 +128,8 @@ class _AddProfileSheetState extends State<_AddProfileSheet> {
   Future<void> _fromClipboardIntoPaste() async {
     final data = await Clipboard.getData(Clipboard.kTextPlain);
     final text = data?.text?.trim() ?? '';
+    if (!mounted) return;
     if (text.isEmpty) {
-      if (!mounted) return;
       setState(() => _error = AppLocalizations.of(context).configsImportClipboardEmpty);
       return;
     }
@@ -140,82 +144,96 @@ class _AddProfileSheetState extends State<_AddProfileSheet> {
     final t = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final bottom = MediaQuery.viewInsetsOf(context).bottom;
+    final maxHeight = (MediaQuery.sizeOf(context).height - bottom - 24)
+        .clamp(0.0, MediaQuery.sizeOf(context).height)
+        .toDouble();
 
     return Padding(
       padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + bottom),
-      child: SingleChildScrollView(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: maxHeight),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              t.importTitle,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              t.importHint,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-            if (_error != null) ...[
-              const SizedBox(height: 10),
-              Text(
-                _error!,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.error,
-                ),
-              ),
-            ],
-            const SizedBox(height: 14),
-            _ImportOption(
-              icon: Icons.insert_drive_file_outlined,
-              title: t.importFileTitle,
-              subtitle: t.importFileSub,
-              onTap: _busy ? null : _pickFile,
-            ),
-            _ImportOption(
-              icon: Icons.qr_code_scanner,
-              title: t.importScanTitle,
-              subtitle: t.importScanSub,
-              onTap: _busy ? null : _scanQr,
-            ),
-            _ImportOption(
-              icon: Icons.image_outlined,
-              title: t.importImageTitle,
-              subtitle: t.importImageSub,
-              onTap: _busy ? null : _pickQrImage,
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(child: Divider(color: theme.dividerColor)),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: Text(
-                    t.importOr,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+            Flexible(
+              fit: FlexFit.loose,
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      t.importTitle,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 4),
+                    Text(
+                      t.importHint,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    if (_error != null) ...[
+                      const SizedBox(height: 10),
+                      Text(
+                        _error!,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.error,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 14),
+                    _ImportOption(
+                      icon: Icons.insert_drive_file_outlined,
+                      title: t.importFileTitle,
+                      subtitle: t.importFileSub,
+                      onTap: _busy ? null : _pickFile,
+                    ),
+                    _ImportOption(
+                      icon: Icons.qr_code_scanner,
+                      title: t.importScanTitle,
+                      subtitle: t.importScanSub,
+                      onTap: _busy ? null : _scanQr,
+                    ),
+                    _ImportOption(
+                      icon: Icons.image_outlined,
+                      title: t.importImageTitle,
+                      subtitle: t.importImageSub,
+                      onTap: _busy ? null : _pickQrImage,
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(child: Divider(color: theme.dividerColor)),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          child: Text(
+                            t.importOr,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                        Expanded(child: Divider(color: theme.dividerColor)),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(t.importPasteLabel, style: theme.textTheme.labelLarge),
+                    const SizedBox(height: 6),
+                    TextField(
+                      controller: _paste,
+                      maxLines: 4,
+                      enabled: !_busy,
+                      onChanged: (_) => setState(() {}),
+                      decoration: InputDecoration(
+                        hintText: t.importPastePlaceholder,
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                  ],
                 ),
-                Expanded(child: Divider(color: theme.dividerColor)),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(t.importPasteLabel, style: theme.textTheme.labelLarge),
-            const SizedBox(height: 6),
-            TextField(
-              controller: _paste,
-              maxLines: 4,
-              enabled: !_busy,
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                hintText: t.importPastePlaceholder,
-                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 8),

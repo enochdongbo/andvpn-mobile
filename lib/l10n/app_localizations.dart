@@ -100,6 +100,12 @@ class AppLocalizations {
       'settingsNavAdvancedHint': 'Proxy sharing and on-demand preferences.',
       'settingsNavAboutHint': 'Version, privileges, privacy, and backends.',
       'settingsDnsOptions': 'DNS options',
+      'settingsDnsServers': 'DNS servers',
+      'settingsAddDnsServer': 'Add DNS server',
+      'settingsDnsAddress': 'Address',
+      'settingsDnsTransport': 'Transport',
+      'settingsDnsServersHint':
+          'Saved on this device. Engine support for custom DNS servers is not wired yet.',
       'settingsDnsOptionsHint': 'Engine logging and fallback behaviour.',
       'settingsDnsLog': 'DNS log',
       'settingsDnsLogHint': 'Tag DNS queries in core logs when supported.',
@@ -113,6 +119,10 @@ class AppLocalizations {
       'settingsGeoAssets': 'Geo assets',
       'settingsGeoAssetsHint':
           'Keep bundled geosite/geoip intact. Import hooks wait for a helper.',
+      'settingsGeoSource': 'Source',
+      'settingsGeoUrl': 'Import URL',
+      'settingsGeoRequestRecorded':
+          'Request recorded. Mobile does not download or apply geo assets yet.',
       'settingsGeoImportUrl': 'Import from URL',
       'settingsGeoImportFile': 'Import from file',
       'settingsGeoDownload': 'Download assets',
@@ -162,6 +172,7 @@ class AppLocalizations {
       'shareTitle': 'Share',
       'shareCopyUri': 'Copy AndVPN URI',
       'shareCopyJson': 'Copy AndVPN JSON',
+      'shareCopyProtocolConfig': 'Copy {protocol} config',
       'shareCopied': 'Copied',
       'shareQr': 'QR code',
       'shareQrLater': 'QR code',
@@ -186,6 +197,9 @@ class AppLocalizations {
       'importPastePlaceholder': 'andvpn://… or { … } or [Interface] / [Peer] …',
       'importApply': 'Import pasted config',
       'qrHint': 'Point your camera at the QR code from the AndVPN dashboard.',
+      'qrCameraUnavailable': 'Camera unavailable. Check camera permission or try again.',
+      'qrRetry': 'Retry camera',
+      'qrChooseImage': 'Use a QR image instead',
       'qrClose': 'Close',
       'qrNotFound': 'No QR code found in that image.',
       'qrBadImage': 'Could not read that image file.',
@@ -231,8 +245,13 @@ class AppLocalizations {
       'settingsRuleAction': 'Action',
       'settingsRuleDomains': 'Domains',
       'settingsRuleIps': 'IPs / CIDRs',
+      'settingsRuleGeosite': 'Geosite',
+      'settingsRuleGeoip': 'GeoIP',
+      'settingsRulePort': 'Port',
+      'settingsRuleProtocol': 'Protocol',
+      'settingsRuleNetwork': 'Network',
       'settingsRoutingNote':
-          'Lite rule CRUD (domains/IPs + proxy/direct/block). Geo asset import stays on desktop for now. Rules pass to the engine via startTunnel extras.',
+          'Routing criteria are saved on this device. Native tunnel support is incomplete; geo asset actions only record intent.',
       'settingsSubAutoUpdate': 'Auto-update subscription',
       'settingsSubAnnouncements': 'Show announcements',
       'settingsSubHwid': 'Send hardware ID',
@@ -342,6 +361,11 @@ class AppLocalizations {
       'settingsNavAdvancedHint': '代理共享与按需偏好。',
       'settingsNavAboutHint': '版本、权限、隐私与协议后端。',
       'settingsDnsOptions': 'DNS 选项',
+      'settingsDnsServers': 'DNS 服务器',
+      'settingsAddDnsServer': '添加 DNS 服务器',
+      'settingsDnsAddress': '地址',
+      'settingsDnsTransport': '传输方式',
+      'settingsDnsServersHint': '保存在此设备上。自定义 DNS 服务器尚未接入引擎。',
       'settingsDnsOptionsHint': '引擎日志与回退行为。',
       'settingsDnsLog': 'DNS 日志',
       'settingsDnsLogHint': '支持时在核心日志中标记 DNS 查询。',
@@ -353,6 +377,9 @@ class AppLocalizations {
       'settingsDnsDisableFallbackIfMatchHint': '域名规则已匹配时跳过回退。',
       'settingsGeoAssets': 'Geo 资源',
       'settingsGeoAssetsHint': '保留捆绑 geosite/geoip。导入钩子等待 helper。',
+      'settingsGeoSource': '来源',
+      'settingsGeoUrl': '导入 URL',
+      'settingsGeoRequestRecorded': '请求已记录。移动端尚不支持下载或应用 Geo 资源。',
       'settingsGeoImportUrl': '从 URL 导入',
       'settingsGeoImportFile': '从文件导入',
       'settingsGeoDownload': '下载资源',
@@ -399,6 +426,7 @@ class AppLocalizations {
       'shareTitle': '分享',
       'shareCopyUri': '复制 AndVPN URI',
       'shareCopyJson': '复制 AndVPN JSON',
+      'shareCopyProtocolConfig': '复制 {protocol} 配置',
       'shareCopied': '已复制',
       'shareQr': '二维码',
       'shareQrLater': '二维码',
@@ -421,6 +449,9 @@ class AppLocalizations {
       'importPastePlaceholder': 'andvpn://… 或 { … } 或 [Interface] / [Peer] …',
       'importApply': '导入粘贴的配置',
       'qrHint': '将相机对准 AndVPN 控制台的二维码。',
+      'qrCameraUnavailable': '相机不可用。请检查相机权限或重试。',
+      'qrRetry': '重试相机',
+      'qrChooseImage': '改用二维码图片',
       'qrClose': '关闭',
       'qrNotFound': '图片中未找到二维码。',
       'qrBadImage': '无法读取该图片。',
@@ -465,8 +496,13 @@ class AppLocalizations {
       'settingsRuleAction': '动作',
       'settingsRuleDomains': '域名',
       'settingsRuleIps': 'IP / CIDR',
+      'settingsRuleGeosite': 'Geosite',
+      'settingsRuleGeoip': 'GeoIP',
+      'settingsRulePort': '端口',
+      'settingsRuleProtocol': '协议',
+      'settingsRuleNetwork': '网络',
       'settingsRoutingNote':
-          '轻量规则编辑（域名/IP + proxy/direct/block）。Geo 资源导入仍在桌面端。规则经 startTunnel extras 传给引擎。',
+          '路由条件保存在本机。原生隧道支持尚不完整；Geo 资源操作仅记录意图。',
       'settingsSubAutoUpdate': '自动更新订阅',
       'settingsSubAnnouncements': '显示公告',
       'settingsSubHwid': '发送硬件 ID',
@@ -581,6 +617,12 @@ class AppLocalizations {
       'settingsNavAdvancedHint': 'Partage proxy et à la demande.',
       'settingsNavAboutHint': 'Version, privilèges, confidentialité et backends.',
       'settingsDnsOptions': 'Options DNS',
+      'settingsDnsServers': 'Serveurs DNS',
+      'settingsAddDnsServer': 'Ajouter un serveur DNS',
+      'settingsDnsAddress': 'Adresse',
+      'settingsDnsTransport': 'Transport',
+      'settingsDnsServersHint':
+          'Enregistrés sur cet appareil. Les serveurs DNS personnalisés ne sont pas encore reliés aux moteurs.',
       'settingsDnsOptionsHint': 'Journaux moteur et repli.',
       'settingsDnsLog': 'Journal DNS',
       'settingsDnsLogHint': 'Marquer les requêtes DNS dans les logs si supporté.',
@@ -594,6 +636,10 @@ class AppLocalizations {
       'settingsGeoAssets': 'Ressources geo',
       'settingsGeoAssetsHint':
           'Garder geosite/geoip intégrés. Import attend un helper.',
+      'settingsGeoSource': 'Source',
+      'settingsGeoUrl': 'URL d’import',
+      'settingsGeoRequestRecorded':
+          'Demande enregistrée. Le mobile ne télécharge ni n’applique encore les ressources geo.',
       'settingsGeoImportUrl': 'Importer depuis une URL',
       'settingsGeoImportFile': 'Importer depuis un fichier',
       'settingsGeoDownload': 'Télécharger',
@@ -643,6 +689,7 @@ class AppLocalizations {
       'shareTitle': 'Partager',
       'shareCopyUri': 'Copier l’URI AndVPN',
       'shareCopyJson': 'Copier le JSON AndVPN',
+      'shareCopyProtocolConfig': 'Copier la config {protocol}',
       'shareCopied': 'Copié',
       'shareQr': 'QR code',
       'shareQrLater': 'QR code',
@@ -667,6 +714,9 @@ class AppLocalizations {
       'importPastePlaceholder': 'andvpn://… ou { … } ou [Interface] / [Peer] …',
       'importApply': 'Importer la config collée',
       'qrHint': 'Pointez votre caméra vers le code QR du tableau de bord AndVPN.',
+      'qrCameraUnavailable': 'Caméra indisponible. Vérifiez son autorisation ou réessayez.',
+      'qrRetry': 'Réessayer la caméra',
+      'qrChooseImage': 'Utiliser une image QR',
       'qrClose': 'Fermer',
       'qrNotFound': 'Aucun code QR trouvé dans cette image.',
       'qrBadImage': 'Impossible de lire ce fichier image.',
@@ -714,8 +764,13 @@ class AppLocalizations {
       'settingsRuleAction': 'Action',
       'settingsRuleDomains': 'Domaines',
       'settingsRuleIps': 'IP / CIDR',
+      'settingsRuleGeosite': 'Geosite',
+      'settingsRuleGeoip': 'GeoIP',
+      'settingsRulePort': 'Port',
+      'settingsRuleProtocol': 'Protocole',
+      'settingsRuleNetwork': 'Réseau',
       'settingsRoutingNote':
-          'CRUD léger (domaines/IP + proxy/direct/block). Import geo encore sur le bureau. Les règles passent au moteur via startTunnel.',
+          'Les critères sont enregistrés sur cet appareil. Le support natif du tunnel est incomplet ; les actions geo enregistrent seulement une intention.',
       'settingsSubAutoUpdate': 'MàJ auto de l’abonnement',
       'settingsSubAnnouncements': 'Afficher les annonces',
       'settingsSubHwid': 'Envoyer l’ID matériel',
@@ -833,6 +888,11 @@ class AppLocalizations {
   String get settingsNavAdvancedHint => _t('settingsNavAdvancedHint');
   String get settingsNavAboutHint => _t('settingsNavAboutHint');
   String get settingsDnsOptions => _t('settingsDnsOptions');
+  String get settingsDnsServers => _t('settingsDnsServers');
+  String get settingsAddDnsServer => _t('settingsAddDnsServer');
+  String get settingsDnsAddress => _t('settingsDnsAddress');
+  String get settingsDnsTransport => _t('settingsDnsTransport');
+  String get settingsDnsServersHint => _t('settingsDnsServersHint');
   String get settingsDnsOptionsHint => _t('settingsDnsOptionsHint');
   String get settingsDnsLog => _t('settingsDnsLog');
   String get settingsDnsLogHint => _t('settingsDnsLogHint');
@@ -847,6 +907,9 @@ class AppLocalizations {
       _t('settingsDnsDisableFallbackIfMatchHint');
   String get settingsGeoAssets => _t('settingsGeoAssets');
   String get settingsGeoAssetsHint => _t('settingsGeoAssetsHint');
+  String get settingsGeoSource => _t('settingsGeoSource');
+  String get settingsGeoUrl => _t('settingsGeoUrl');
+  String get settingsGeoRequestRecorded => _t('settingsGeoRequestRecorded');
   String get settingsGeoImportUrl => _t('settingsGeoImportUrl');
   String get settingsGeoImportFile => _t('settingsGeoImportFile');
   String get settingsGeoDownload => _t('settingsGeoDownload');
@@ -892,6 +955,8 @@ class AppLocalizations {
   String get shareTitle => _t('shareTitle');
   String get shareCopyUri => _t('shareCopyUri');
   String get shareCopyJson => _t('shareCopyJson');
+  String shareCopyProtocolConfig(String protocol) =>
+      _t('shareCopyProtocolConfig').replaceAll('{protocol}', protocol);
   String get shareCopied => _t('shareCopied');
   String get shareQr => _t('shareQr');
   String get shareQrLater => _t('shareQrLater');
@@ -914,6 +979,9 @@ class AppLocalizations {
   String get importPastePlaceholder => _t('importPastePlaceholder');
   String get importApply => _t('importApply');
   String get qrHint => _t('qrHint');
+  String get qrCameraUnavailable => _t('qrCameraUnavailable');
+  String get qrRetry => _t('qrRetry');
+  String get qrChooseImage => _t('qrChooseImage');
   String get qrClose => _t('qrClose');
   String get qrNotFound => _t('qrNotFound');
   String get qrBadImage => _t('qrBadImage');
@@ -958,6 +1026,11 @@ class AppLocalizations {
   String get settingsRuleAction => _t('settingsRuleAction');
   String get settingsRuleDomains => _t('settingsRuleDomains');
   String get settingsRuleIps => _t('settingsRuleIps');
+  String get settingsRuleGeosite => _t('settingsRuleGeosite');
+  String get settingsRuleGeoip => _t('settingsRuleGeoip');
+  String get settingsRulePort => _t('settingsRulePort');
+  String get settingsRuleProtocol => _t('settingsRuleProtocol');
+  String get settingsRuleNetwork => _t('settingsRuleNetwork');
   String get settingsRoutingNote => _t('settingsRoutingNote');
   String get settingsSubAutoUpdate => _t('settingsSubAutoUpdate');
   String get settingsSubAnnouncements => _t('settingsSubAnnouncements');

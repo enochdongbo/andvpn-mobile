@@ -17,7 +17,7 @@ Prep for store consoles. **Publishing** Play / App Store is still a human step.
 |---|---|
 | Android launcher | `android/app/src/main/res/mipmap-*/ic_launcher.png` |
 | iOS App Icon | `ios/Runner/Assets.xcassets/AppIcon.appiconset/` |
-| Brand mark (in-app) | `assets/branding/andvpn-mark.png` |
+| Brand mark (in-app) | `assets/branding/andvpn.png` |
 
 Replace with final marketing art before store submit; keep filenames.
 

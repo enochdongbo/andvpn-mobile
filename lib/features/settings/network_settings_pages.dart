@@ -160,6 +160,113 @@ class _DnsPageState extends State<_DnsPage> {
     await widget.store.patch((s) => s.copyWith(dns: next));
   }
 
+  Future<void> _editServer({DnsServerEntry? existing}) async {
+    final t = AppLocalizations.of(context);
+    final labelCtrl = TextEditingController(text: existing?.label ?? '');
+    final addressCtrl = TextEditingController(
+      text: existing?.address ?? '1.1.1.1',
+    );
+    var transport = existing?.transport ?? 'udp';
+
+    final saved = await showDialog<DnsServerEntry>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setLocal) => AlertDialog(
+          title: Text(t.settingsDnsServers),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: labelCtrl,
+                  decoration: InputDecoration(
+                    labelText: t.settingsRuleName,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: addressCtrl,
+                  keyboardType: TextInputType.url,
+                  decoration: InputDecoration(
+                    labelText: t.settingsDnsAddress,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  initialValue: transport,
+                  decoration: InputDecoration(
+                    labelText: t.settingsDnsTransport,
+                    border: const OutlineInputBorder(),
+                  ),
+                  items: const [
+                    DropdownMenuItem(value: 'udp', child: Text('DoU')),
+                    DropdownMenuItem(value: 'tcp', child: Text('TCP')),
+                    DropdownMenuItem(value: 'doh', child: Text('DoH')),
+                    DropdownMenuItem(value: 'dot', child: Text('DoT')),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) setLocal(() => transport = value);
+                  },
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(t.cancel),
+            ),
+            FilledButton(
+              onPressed: () {
+                final address = addressCtrl.text.trim();
+                if (address.isEmpty) return;
+                final label = labelCtrl.text.trim();
+                Navigator.pop(
+                  ctx,
+                  existing == null
+                      ? DnsServerEntry.create(
+                          label: label.isEmpty ? t.settingsDnsServers : label,
+                          address: address,
+                          transport: transport,
+                        )
+                      : existing.copyWith(
+                          label: label.isEmpty ? t.settingsDnsServers : label,
+                          address: address,
+                          transport: transport,
+                        ),
+                );
+              },
+              child: Text(t.actionSave),
+            ),
+          ],
+        ),
+      ),
+    );
+    labelCtrl.dispose();
+    addressCtrl.dispose();
+    if (saved == null) return;
+
+    final servers = List<DnsServerEntry>.from(_prefs.servers);
+    final index = servers.indexWhere((server) => server.id == saved.id);
+    if (index >= 0) {
+      servers[index] = saved;
+    } else {
+      servers.add(saved);
+    }
+    await _set(_prefs.copyWith(servers: servers));
+  }
+
+  Future<void> _removeServer(String id) async {
+    if (_prefs.servers.length <= 1) return;
+    await _set(
+      _prefs.copyWith(
+        servers: _prefs.servers.where((server) => server.id != id).toList(),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
@@ -253,6 +360,42 @@ class _DnsPageState extends State<_DnsPage> {
             value: _prefs.disableFallbackIfMatch,
             onChanged: (v) => _set(_prefs.copyWith(disableFallbackIfMatch: v)),
           ),
+          const Divider(height: 24),
+          ListTile(
+            title: Text(t.settingsDnsServers),
+            subtitle: Text(t.settingsDnsServersHint),
+            trailing: IconButton(
+              tooltip: t.settingsAddDnsServer,
+              onPressed: () => _editServer(),
+              icon: const Icon(Icons.add),
+            ),
+          ),
+          for (final server in _prefs.servers)
+            ListTile(
+              leading: Checkbox(
+                value: server.enabled,
+                onChanged: (enabled) {
+                  final servers = _prefs.servers
+                      .map(
+                        (item) => item.id == server.id
+                            ? item.copyWith(enabled: enabled ?? false)
+                            : item,
+                      )
+                      .toList();
+                  _set(_prefs.copyWith(servers: servers));
+                },
+              ),
+              title: Text(server.label),
+              subtitle: Text('${server.address} · ${server.transport}'),
+              onTap: () => _editServer(existing: server),
+              trailing: IconButton(
+                tooltip: t.configsRemove,
+                onPressed: _prefs.servers.length <= 1
+                    ? null
+                    : () => _removeServer(server.id),
+                icon: const Icon(Icons.delete_outline),
+              ),
+            ),
         ],
       ),
     );
@@ -269,10 +412,37 @@ class _RoutingPage extends StatefulWidget {
 
 class _RoutingPageState extends State<_RoutingPage> {
   late RoutingPrefs _prefs = widget.store.current.routing;
+  late GeoAssetsPrefs _geoAssets = widget.store.current.geoAssets;
+  late final TextEditingController _geoSource =
+      TextEditingController(text: _geoAssets.source);
+  late final TextEditingController _geoUrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _geoSource.dispose();
+    _geoUrl.dispose();
+    super.dispose();
+  }
 
   Future<void> _set(RoutingPrefs next) async {
     setState(() => _prefs = next);
     await widget.store.patch((s) => s.copyWith(routing: next));
+  }
+
+  Future<void> _saveGeoSource(String source) async {
+    final trimmed = source.trim();
+    if (trimmed.isEmpty) return;
+    final next = _geoAssets.copyWith(source: trimmed);
+    setState(() => _geoAssets = next);
+    await widget.store.patch((s) => s.copyWith(geoAssets: next));
+  }
+
+  Future<void> _recordGeoRequest() async {
+    final next = _geoAssets.copyWith(
+      statusNote: AppLocalizations.of(context).settingsGeoRequestRecorded,
+    );
+    setState(() => _geoAssets = next);
+    await widget.store.patch((s) => s.copyWith(geoAssets: next));
   }
 
   Future<void> _editRule({RoutingRule? existing}) async {
@@ -284,6 +454,15 @@ class _RoutingPageState extends State<_RoutingPage> {
     final ipsCtrl = TextEditingController(
       text: (existing?.ips ?? const []).join(', '),
     );
+    final geositeCtrl = TextEditingController(
+      text: (existing?.geosite ?? const []).join(', '),
+    );
+    final geoipCtrl = TextEditingController(
+      text: (existing?.geoip ?? const []).join(', '),
+    );
+    final portCtrl = TextEditingController(text: existing?.port ?? '');
+    final protocolCtrl = TextEditingController(text: existing?.protocol ?? '');
+    final networkCtrl = TextEditingController(text: existing?.network ?? '');
     var action = existing?.action ?? 'proxy';
 
     final saved = await showDialog<RoutingRule>(
@@ -340,6 +519,51 @@ class _RoutingPageState extends State<_RoutingPage> {
                         border: const OutlineInputBorder(),
                       ),
                     ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: geositeCtrl,
+                      decoration: InputDecoration(
+                        labelText: t.settingsRuleGeosite,
+                        hintText: 'cn, category-ads-all',
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: geoipCtrl,
+                      decoration: InputDecoration(
+                        labelText: t.settingsRuleGeoip,
+                        hintText: 'cn, private',
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: portCtrl,
+                      decoration: InputDecoration(
+                        labelText: t.settingsRulePort,
+                        hintText: '443, 1000-2000',
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: protocolCtrl,
+                      decoration: InputDecoration(
+                        labelText: t.settingsRuleProtocol,
+                        hintText: 'http, tls, bittorrent',
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: networkCtrl,
+                      decoration: InputDecoration(
+                        labelText: t.settingsRuleNetwork,
+                        hintText: 'tcp, udp',
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -364,6 +588,11 @@ class _RoutingPageState extends State<_RoutingPage> {
                       action: action,
                       domains: split(domainsCtrl.text),
                       ips: split(ipsCtrl.text),
+                      geosite: split(geositeCtrl.text),
+                      geoip: split(geoipCtrl.text),
+                      port: portCtrl.text.trim(),
+                      protocol: protocolCtrl.text.trim(),
+                      network: networkCtrl.text.trim(),
                     );
                     Navigator.pop(ctx, next);
                   },
@@ -378,6 +607,11 @@ class _RoutingPageState extends State<_RoutingPage> {
     nameCtrl.dispose();
     domainsCtrl.dispose();
     ipsCtrl.dispose();
+    geositeCtrl.dispose();
+    geoipCtrl.dispose();
+    portCtrl.dispose();
+    protocolCtrl.dispose();
+    networkCtrl.dispose();
     if (saved == null) return;
 
     final rules = List<RoutingRule>.from(_prefs.rules);
@@ -498,24 +732,58 @@ class _RoutingPageState extends State<_RoutingPage> {
             title: Text(t.settingsGeoAssets),
             subtitle: Text(t.settingsGeoAssetsHint),
           ),
-          ListTile(
-            leading: const Icon(Icons.link_outlined),
-            title: Text(t.settingsGeoImportUrl),
-            subtitle: Text(t.settingsGeoStubNote),
-            enabled: false,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: TextField(
+              controller: _geoSource,
+              decoration: InputDecoration(
+                labelText: t.settingsGeoSource,
+                border: const OutlineInputBorder(),
+              ),
+              onSubmitted: _saveGeoSource,
+              onEditingComplete: () => _saveGeoSource(_geoSource.text),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: TextField(
+              controller: _geoUrl,
+              keyboardType: TextInputType.url,
+              decoration: InputDecoration(
+                labelText: t.settingsGeoUrl,
+                hintText: 'https://…',
+                border: const OutlineInputBorder(),
+              ),
+            ),
           ),
           ListTile(
             leading: const Icon(Icons.folder_open_outlined),
             title: Text(t.settingsGeoImportFile),
-            subtitle: Text(t.settingsGeoStubNote),
-            enabled: false,
+            subtitle: Text(t.settingsGeoRequestRecorded),
+            onTap: _recordGeoRequest,
+          ),
+          ListTile(
+            leading: const Icon(Icons.link_outlined),
+            title: Text(t.settingsGeoImportUrl),
+            subtitle: Text(t.settingsGeoRequestRecorded),
+            onTap: _recordGeoRequest,
           ),
           ListTile(
             leading: const Icon(Icons.download_outlined),
             title: Text(t.settingsGeoDownload),
-            subtitle: Text(t.settingsGeoStubNote),
-            enabled: false,
+            subtitle: Text(t.settingsGeoRequestRecorded),
+            onTap: _recordGeoRequest,
           ),
+          if (_geoAssets.statusNote.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Text(
+                _geoAssets.statusNote,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.all(16),
             child: Text(

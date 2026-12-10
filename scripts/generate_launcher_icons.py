@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Android + iOS launcher icons from the AndVPN brand mark.
-
-Source preference: desktop icon.png (512) > assets/branding/andvpn-mark.png
-No Flutter default assets remain after this runs.
-"""
+"""Generate Android + iOS launcher icons from the canonical transparent logo."""
 
 from __future__ import annotations
 
@@ -12,39 +8,19 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-DESKTOP_ICON = Path(
-    r"d:\coding_env\web\andvpn\andvpn-desktop\src-tauri\icons\icon.png"
-)
-MOBILE_MARK = ROOT / "assets" / "branding" / "andvpn-mark.png"
-BRAND_BLUE = (37, 99, 235, 255)  # #2563eb
-
-
-def punch_near_white(im: Image.Image, threshold: int = 245) -> Image.Image:
-    """Turn near-white opaque pixels into transparent (adaptive foreground)."""
-    px = im.copy()
-    data = px.getdata()
-    out = []
-    for r, g, b, a in data:
-        if a > 0 and r >= threshold and g >= threshold and b >= threshold:
-            out.append((r, g, b, 0))
-        else:
-            out.append((r, g, b, a))
-    px.putdata(out)
-    return px
+LOGO = ROOT / "assets" / "branding" / "andvpn.png"
+APP_ICON_BACKGROUND = (15, 23, 42, 255)
 
 
 def load_source() -> Image.Image:
-    if DESKTOP_ICON.is_file():
-        src = Image.open(DESKTOP_ICON).convert("RGBA")
-        # Keep a high-res copy in the mobile branding folder for offline regen.
-        out = ROOT / "assets" / "branding" / "andvpn-icon-512.png"
-        src.save(out, "PNG")
-        print(f"source: {DESKTOP_ICON} -> cached {out}")
-        return src
-    if MOBILE_MARK.is_file():
-        print(f"source: {MOBILE_MARK}")
-        return Image.open(MOBILE_MARK).convert("RGBA")
-    raise SystemExit("No AndVPN brand source found")
+    if not LOGO.is_file():
+        raise SystemExit(f"Canonical AndVPN logo is missing: {LOGO}")
+    source = Image.open(LOGO).convert("RGBA")
+    bounds = source.getchannel("A").getbbox()
+    if bounds is None:
+        raise SystemExit(f"Canonical AndVPN logo is fully transparent: {LOGO}")
+    print(f"source: {LOGO}")
+    return source.crop(bounds)
 
 
 def fit_on_canvas(
@@ -75,7 +51,7 @@ def save_png(im: Image.Image, path: Path, *, flatten_rgb: bool = False) -> None:
     print(f"wrote {path.relative_to(ROOT)} ({path.stat().st_size} B)")
 
 
-def generate_android(mark: Image.Image, shield: Image.Image) -> None:
+def generate_android(mark: Image.Image) -> None:
     res = ROOT / "android" / "app" / "src" / "main" / "res"
     densities = {
         "mipmap-mdpi": 48,
@@ -85,8 +61,7 @@ def generate_android(mark: Image.Image, shield: Image.Image) -> None:
         "mipmap-xxxhdpi": 192,
     }
     for folder, size in densities.items():
-        # Legacy launcher: white square with centered shield (no Flutter logo).
-        icon = fit_on_canvas(mark, size, bg=(255, 255, 255, 255), pad_ratio=0.1)
+        icon = fit_on_canvas(mark, size, bg=APP_ICON_BACKGROUND, pad_ratio=0.1)
         save_png(icon, res / folder / "ic_launcher.png", flatten_rgb=True)
 
     # Adaptive icon layers (xxxhdpi 432 = 108dp * 4).
@@ -102,7 +77,7 @@ def generate_android(mark: Image.Image, shield: Image.Image) -> None:
         "mipmap-xxhdpi": 324,
         "mipmap-xxxhdpi": 432,
     }.items():
-        layer = fit_on_canvas(shield, size, bg=None, pad_ratio=0.22)
+        layer = fit_on_canvas(mark, size, bg=None, pad_ratio=0.18)
         save_png(layer, res / folder / "ic_launcher_foreground.png")
 
     for folder, size in {
@@ -112,7 +87,7 @@ def generate_android(mark: Image.Image, shield: Image.Image) -> None:
         "mipmap-xxhdpi": 324,
         "mipmap-xxxhdpi": 432,
     }.items():
-        solid = Image.new("RGB", (size, size), BRAND_BLUE[:3])
+        solid = Image.new("RGB", (size, size), APP_ICON_BACKGROUND[:3])
         save_png(
             solid.convert("RGBA"),
             res / folder / "ic_launcher_background.png",
@@ -131,7 +106,7 @@ def generate_android(mark: Image.Image, shield: Image.Image) -> None:
     print(f"wrote {(anydpi / 'ic_launcher.xml').relative_to(ROOT)}")
 
     # Splash drawable bitmap.
-    splash = fit_on_canvas(mark, 288, bg=(255, 255, 255, 255), pad_ratio=0.18)
+    splash = fit_on_canvas(mark, 288, bg=APP_ICON_BACKGROUND, pad_ratio=0.18)
     save_png(splash, res / "drawable" / "splash_mark.png", flatten_rgb=True)
     save_png(splash, res / "drawable-v21" / "splash_mark.png", flatten_rgb=True)
 
@@ -157,8 +132,8 @@ def generate_ios(mark: Image.Image) -> None:
         ("Icon-App-1024x1024@1x.png", 1024),
     ]
     for name, size in specs:
-        # iOS marketing icons must be opaque RGB (no alpha).
-        icon = fit_on_canvas(mark, size, bg=(255, 255, 255, 255), pad_ratio=0.1)
+        # iOS icons must be opaque RGB (no alpha).
+        icon = fit_on_canvas(mark, size, bg=APP_ICON_BACKGROUND, pad_ratio=0.1)
         save_png(icon, iconset / name, flatten_rgb=True)
 
     launch = ROOT / "ios" / "Runner" / "Assets.xcassets" / "LaunchImage.imageset"
@@ -167,21 +142,14 @@ def generate_ios(mark: Image.Image) -> None:
         ("LaunchImage@2x.png", 336),
         ("LaunchImage@3x.png", 504),
     ]:
-        img = fit_on_canvas(mark, size, bg=(255, 255, 255, 255), pad_ratio=0.2)
+        img = fit_on_canvas(mark, size, bg=APP_ICON_BACKGROUND, pad_ratio=0.2)
         save_png(img, launch / name, flatten_rgb=True)
 
 
 def main() -> None:
     mark = load_source()
-    # Upscale soft source to 1024 working canvas for cleaner downs.
-    working = fit_on_canvas(mark, 1024, bg=None, pad_ratio=0.0)
-    # Adaptive foreground needs transparent surround (not a white square).
-    shield = punch_near_white(working)
-    generate_android(working, shield)
-    generate_ios(working)
-    # Refresh in-app 128 mark from the same source.
-    mark128 = fit_on_canvas(working, 128, bg=(255, 255, 255, 255), pad_ratio=0.08)
-    save_png(mark128, MOBILE_MARK, flatten_rgb=False)
+    generate_android(mark)
+    generate_ios(mark)
     print("done — Flutter default icons replaced")
 
 

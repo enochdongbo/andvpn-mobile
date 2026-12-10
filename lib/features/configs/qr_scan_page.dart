@@ -60,6 +60,51 @@ class _QrScanPageState extends State<QrScanPage> {
           MobileScanner(
             controller: _controller,
             onDetect: _onDetect,
+            errorBuilder: (context, error, child) => Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.no_photography_outlined,
+                      color: Colors.white,
+                      size: 40,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      t.qrCameraUnavailable,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SelectableText(
+                      '${error.errorCode.name}: '
+                      '${error.errorDetails?.message ?? error.errorCode.message}',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: Colors.white70,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton.icon(
+                      onPressed: () async {
+                        await _controller.stop();
+                        await _controller.start();
+                      },
+                      icon: const Icon(Icons.refresh),
+                      label: Text(t.qrRetry),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: Text(t.qrChooseImage),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
           Align(
             alignment: Alignment.bottomCenter,

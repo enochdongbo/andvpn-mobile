@@ -88,6 +88,7 @@ class NetworkSettings {
     required this.routing,
     required this.speedTest,
     required this.subscription,
+    required this.geoAssets,
     required this.advanced,
   });
 
@@ -96,6 +97,7 @@ class NetworkSettings {
   final RoutingPrefs routing;
   final SpeedTestPrefs speedTest;
   final SubscriptionPrefs subscription;
+  final GeoAssetsPrefs geoAssets;
   final AdvancedPrefs advanced;
 
   factory NetworkSettings.defaults() => NetworkSettings(
@@ -104,6 +106,7 @@ class NetworkSettings {
         routing: RoutingPrefs.defaults(),
         speedTest: SpeedTestPrefs.defaults(),
         subscription: SubscriptionPrefs.defaults(),
+        geoAssets: GeoAssetsPrefs.defaults(),
         advanced: AdvancedPrefs.defaults(),
       );
 
@@ -122,6 +125,10 @@ class NetworkSettings {
         _map(json['subscription']),
         base.subscription,
       ),
+      geoAssets: GeoAssetsPrefs.fromJson(
+        _map(json['geoAssets']),
+        base.geoAssets,
+      ),
       advanced: AdvancedPrefs.fromJson(_map(json['advanced']), base.advanced),
     );
   }
@@ -133,10 +140,12 @@ class NetworkSettings {
         'routing': routing.toJson(),
         'speedTest': speedTest.toJson(),
         'subscription': subscription.toJson(),
+        'geoAssets': geoAssets.toJson(),
         'advanced': advanced.toJson(),
       };
 
-  /// Extras passed into Android `startTunnel` for route/DNS / routing policy.
+  /// Preference extras offered to Android `startTunnel`; the native bridge
+  /// forwards only its currently supported subset.
   Map<String, dynamic> toTunnelExtras() => {
         'enforceRoutes': tunnel.enforceRoutes,
         'killSwitch': tunnel.killSwitch,
@@ -164,6 +173,7 @@ class NetworkSettings {
     RoutingPrefs? routing,
     SpeedTestPrefs? speedTest,
     SubscriptionPrefs? subscription,
+    GeoAssetsPrefs? geoAssets,
     AdvancedPrefs? advanced,
   }) {
     return NetworkSettings(
@@ -172,6 +182,7 @@ class NetworkSettings {
       routing: routing ?? this.routing,
       speedTest: speedTest ?? this.speedTest,
       subscription: subscription ?? this.subscription,
+      geoAssets: geoAssets ?? this.geoAssets,
       advanced: advanced ?? this.advanced,
     );
   }
@@ -238,6 +249,7 @@ class DnsPrefs {
     required this.queryStrategy,
     required this.remoteDns,
     required this.domesticDns,
+    required this.servers,
     required this.applyToV2Ray,
     required this.applyToOpenVpn,
     this.dnsLog = false,
@@ -250,6 +262,7 @@ class DnsPrefs {
   final String queryStrategy;
   final String remoteDns;
   final String domesticDns;
+  final List<DnsServerEntry> servers;
   final bool applyToV2Ray;
   final bool applyToOpenVpn;
   final bool dnsLog;
@@ -262,16 +275,55 @@ class DnsPrefs {
         queryStrategy: 'UseIP',
         remoteDns: '1.1.1.1',
         domesticDns: '223.5.5.5',
+        servers: const [
+          DnsServerEntry(
+            id: 'dns-cf-udp',
+            label: 'Cloudflare UDP',
+            address: '1.1.1.1',
+            transport: 'udp',
+            enabled: true,
+          ),
+          DnsServerEntry(
+            id: 'dns-cf-doh',
+            label: 'Cloudflare DoH',
+            address: 'https://1.1.1.1/dns-query',
+            transport: 'doh',
+            enabled: false,
+          ),
+          DnsServerEntry(
+            id: 'dns-google-udp',
+            label: 'Google UDP',
+            address: '8.8.8.8',
+            transport: 'udp',
+            enabled: true,
+          ),
+          DnsServerEntry(
+            id: 'dns-quad9-udp',
+            label: 'Quad9 UDP',
+            address: '9.9.9.9',
+            transport: 'udp',
+            enabled: false,
+          ),
+        ],
         applyToV2Ray: true,
         applyToOpenVpn: false,
       );
 
   factory DnsPrefs.fromJson(Map<String, dynamic> json, DnsPrefs fallback) {
+    final rawServers = json['servers'];
+    final servers = rawServers is List
+        ? rawServers
+            .whereType<Map>()
+            .map((item) =>
+                DnsServerEntry.fromJson(Map<String, dynamic>.from(item)))
+            .toList()
+        : fallback.servers;
     return DnsPrefs(
       fakeDns: json['fakeDns'] as bool? ?? fallback.fakeDns,
       queryStrategy: json['queryStrategy'] as String? ?? fallback.queryStrategy,
       remoteDns: json['remoteDns'] as String? ?? fallback.remoteDns,
       domesticDns: json['domesticDns'] as String? ?? fallback.domesticDns,
+      servers: servers.isEmpty ? fallback.servers : servers,
       applyToV2Ray: json['applyToV2Ray'] as bool? ?? fallback.applyToV2Ray,
       applyToOpenVpn: json['applyToOpenVpn'] as bool? ?? fallback.applyToOpenVpn,
       dnsLog: json['dnsLog'] as bool? ?? fallback.dnsLog,
@@ -288,6 +340,7 @@ class DnsPrefs {
         'queryStrategy': queryStrategy,
         'remoteDns': remoteDns,
         'domesticDns': domesticDns,
+        'servers': servers.map((server) => server.toJson()).toList(),
         'applyToV2Ray': applyToV2Ray,
         'applyToOpenVpn': applyToOpenVpn,
         'dnsLog': dnsLog,
@@ -301,6 +354,7 @@ class DnsPrefs {
     String? queryStrategy,
     String? remoteDns,
     String? domesticDns,
+    List<DnsServerEntry>? servers,
     bool? applyToV2Ray,
     bool? applyToOpenVpn,
     bool? dnsLog,
@@ -313,6 +367,7 @@ class DnsPrefs {
         queryStrategy: queryStrategy ?? this.queryStrategy,
         remoteDns: remoteDns ?? this.remoteDns,
         domesticDns: domesticDns ?? this.domesticDns,
+        servers: servers ?? this.servers,
         applyToV2Ray: applyToV2Ray ?? this.applyToV2Ray,
         applyToOpenVpn: applyToOpenVpn ?? this.applyToOpenVpn,
         dnsLog: dnsLog ?? this.dnsLog,
@@ -320,6 +375,71 @@ class DnsPrefs {
         disableFallback: disableFallback ?? this.disableFallback,
         disableFallbackIfMatch:
             disableFallbackIfMatch ?? this.disableFallbackIfMatch,
+      );
+}
+
+class DnsServerEntry {
+  const DnsServerEntry({
+    required this.id,
+    required this.label,
+    required this.address,
+    required this.transport,
+    required this.enabled,
+  });
+
+  final String id;
+  final String label;
+  final String address;
+  final String transport;
+  final bool enabled;
+
+  factory DnsServerEntry.create({
+    String label = 'Custom DNS',
+    String address = '1.1.1.1',
+    String transport = 'udp',
+  }) {
+    final id = DateTime.now().microsecondsSinceEpoch.toRadixString(36);
+    return DnsServerEntry(
+      id: 'dns-$id',
+      label: label,
+      address: address,
+      transport: transport,
+      enabled: true,
+    );
+  }
+
+  factory DnsServerEntry.fromJson(Map<String, dynamic> json) => DnsServerEntry(
+        id: (json['id'] as String?)?.trim().isNotEmpty == true
+            ? json['id'] as String
+            : 'dns-${json.hashCode}',
+        label: (json['label'] as String?)?.trim().isNotEmpty == true
+            ? (json['label'] as String).trim()
+            : 'Custom DNS',
+        address: (json['address'] as String?) ?? '',
+        transport: (json['transport'] as String?) ?? 'udp',
+        enabled: json['enabled'] as bool? ?? true,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'label': label,
+        'address': address,
+        'transport': transport,
+        'enabled': enabled,
+      };
+
+  DnsServerEntry copyWith({
+    String? label,
+    String? address,
+    String? transport,
+    bool? enabled,
+  }) =>
+      DnsServerEntry(
+        id: id,
+        label: label ?? this.label,
+        address: address ?? this.address,
+        transport: transport ?? this.transport,
+        enabled: enabled ?? this.enabled,
       );
 }
 
@@ -335,6 +455,7 @@ class RoutingRule {
     this.geosite = const [],
     this.geoip = const [],
     this.port = '',
+    this.protocol = '',
     this.network = '',
   });
 
@@ -348,6 +469,7 @@ class RoutingRule {
   final List<String> geosite;
   final List<String> geoip;
   final String port;
+  final String protocol;
   final String network;
 
   factory RoutingRule.create({
@@ -392,6 +514,7 @@ class RoutingRule {
       geosite: asList(json['geosite']),
       geoip: asList(json['geoip']),
       port: (json['port'] as String?) ?? '',
+      protocol: (json['protocol'] as String?) ?? '',
       network: (json['network'] as String?) ?? '',
     );
   }
@@ -406,6 +529,7 @@ class RoutingRule {
         if (geosite.isNotEmpty) 'geosite': geosite,
         if (geoip.isNotEmpty) 'geoip': geoip,
         if (port.isNotEmpty) 'port': port,
+        if (protocol.isNotEmpty) 'protocol': protocol,
         if (network.isNotEmpty) 'network': network,
       };
 
@@ -416,6 +540,7 @@ class RoutingRule {
       if (geosite.isNotEmpty) 'geosite:${geosite.join(',')}',
       if (geoip.isNotEmpty) 'geoip:${geoip.join(',')}',
       if (port.isNotEmpty) 'port:$port',
+      if (protocol.isNotEmpty) 'protocol:$protocol',
       if (network.isNotEmpty) 'net:$network',
     ];
     return parts.isEmpty ? '(match any)' : parts.join(' · ');
@@ -431,6 +556,7 @@ class RoutingRule {
     List<String>? geosite,
     List<String>? geoip,
     String? port,
+    String? protocol,
     String? network,
   }) =>
       RoutingRule(
@@ -443,6 +569,7 @@ class RoutingRule {
         geosite: geosite ?? this.geosite,
         geoip: geoip ?? this.geoip,
         port: port ?? this.port,
+        protocol: protocol ?? this.protocol,
         network: network ?? this.network,
       );
 }
@@ -607,6 +734,44 @@ class SubscriptionPrefs {
         showAnnouncements: showAnnouncements ?? this.showAnnouncements,
         sendHwid: sendHwid ?? this.sendHwid,
         userAgent: userAgent ?? this.userAgent,
+      );
+}
+
+class GeoAssetsPrefs {
+  const GeoAssetsPrefs({
+    required this.source,
+    required this.statusNote,
+  });
+
+  final String source;
+  final String statusNote;
+
+  factory GeoAssetsPrefs.defaults() => const GeoAssetsPrefs(
+        source: 'v2fly/domain-list-community',
+        statusNote: '',
+      );
+
+  factory GeoAssetsPrefs.fromJson(
+    Map<String, dynamic> json,
+    GeoAssetsPrefs fallback,
+  ) =>
+      GeoAssetsPrefs(
+        source: json['source'] as String? ?? fallback.source,
+        statusNote: json['statusNote'] as String? ?? fallback.statusNote,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'source': source,
+        'statusNote': statusNote,
+      };
+
+  GeoAssetsPrefs copyWith({
+    String? source,
+    String? statusNote,
+  }) =>
+      GeoAssetsPrefs(
+        source: source ?? this.source,
+        statusNote: statusNote ?? this.statusNote,
       );
 }
 
