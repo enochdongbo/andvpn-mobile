@@ -48,17 +48,17 @@ Notes:
 
 ```powershell
 gh release create v0.2.3 `
-  "build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk#AndVPN-0.2.3-android-armeabi-v7a.apk" `
   "build/app/outputs/flutter-apk/app-arm64-v8a-release.apk#AndVPN-0.2.3-android-arm64-v8a.apk" `
+  "build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk#AndVPN-0.2.3-android-armeabi-v7a.apk" `
   --repo enochdongbo/andvpn-mobile `
-  --title "AndVPN Mobile v0.2.3 (Android preview)" `
-  --notes-file docs/RELEASE_NOTES_0.2.3.md `
-  --prerelease
+  --title "AndVPN Mobile v0.2.3 (Android internal release)" `
+  --notes-file docs/RELEASE_NOTES_0.2.3.md
 ```
 
 
 The web download page serves Android from GitHub Release assets. The 0.2.3
-Android preview APKs are a prerelease and are not production downloads.
+release is marked stable on GitHub so the existing stable update feed can find
+it, but its debug-key APKs remain for internal sideload testing only.
 
 ### Android in-app updates
 
@@ -69,13 +69,12 @@ Android preview APKs are a prerelease and are not production downloads.
 - Android may first require enabling **Allow from this source** for AndVPN.
   Android always requires user confirmation to install; the app cannot silently
   replace itself. After confirmation, Android installs and restarts the app.
-- Existing installs predating 0.2.3 need this one-time manual update because
-  they do not contain the in-app updater. Install over the existing app to keep
-  local profiles and settings; do not uninstall first. Afterward, stable GitHub
-  releases can be downloaded and handed to the installer from AndVPN.
-- The 0.2.3 prerelease is not returned by the stable `/releases/latest` feed.
-  Use the release download for this one-time bootstrap; this preserves the
-  existing stable-only update policy.
+- The v0.2.3 stable release is returned by `/releases/latest`. Existing
+  v0.2.1/v0.2.2 installs still need this one-time manual bootstrap because they
+  lack the in-app updater; their update action opens the APK download externally.
+  Install over the existing app to preserve local profiles and settings.
+- After the bootstrap, stable GitHub releases are downloaded and handed to
+  Android's installer from AndVPN.
 - iOS continues to open the configured App Store/release destination; iOS
   cannot install APKs or self-update from a downloaded package.
 

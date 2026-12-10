@@ -1,4 +1,4 @@
-# AndVPN Mobile 0.2.3 (Android preview)
+# AndVPN Mobile 0.2.3 (Android internal release)
 
 ## Changes
 
@@ -14,14 +14,13 @@
 
 ## Distribution limits
 
-- This is an Android prerelease for internal testing. APKs are debug-key signed
-  and are not suitable for Google Play.
+- This is a stable GitHub release for internal sideload testing. APKs are
+  debug-key signed and are not suitable for Google Play.
 - Install this release manually once from an existing version; older versions
   do not include the in-app updater. Install over the existing app to preserve
   local profiles and settings. Future stable releases can use the new in-app
   download and installer flow.
-- The updater intentionally follows GitHub's stable `/releases/latest` feed,
-  which does not return this prerelease.
+- The updater follows GitHub's stable `/releases/latest` feed.
 - No iOS IPA is included. Apple Network Extension approval, provisioning, an
   iOS-compatible packet engine, and a successful signed Mac build are not
   available yet.
