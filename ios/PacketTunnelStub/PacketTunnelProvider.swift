@@ -4,23 +4,19 @@ import os.log
 
 /// Packet Tunnel provider scaffold — **not** production / App Store ready.
 ///
-/// Hard blockers (cannot finish in this repo alone):
-/// 1. Paid Apple Developer Program + **Network Extension** entitlement approval
-/// 2. Xcode NE target + provisioning for Runner + extension App IDs
-/// 3. ABI-thinned engine binary inside the extension process
+/// Remaining blockers:
+/// 1. **Network Extension** entitlement approval + matching provisioning profiles
+/// 2. ABI-thinned engine binary inside the extension process
 ///
-/// This stub prepares `NEPacketTunnelNetworkSettings` so the structure matches
-/// Android's intentional TUN path, then fails closed until engines + entitlement
-/// are wired. Do **not** report connected from Flutter until that lands.
+/// This stub fails before applying network settings until an engine and the
+/// required Apple entitlement are in place. Do **not** report connected from
+/// Flutter until the packet path is active.
 ///
-/// Drop this file into an Xcode Packet Tunnel extension target
+/// This file is wired into the Packet Tunnel target
 /// (see `docs/IOS_XCODE_SETUP.md`).
 class PacketTunnelProvider: NEPacketTunnelProvider {
   private let log = OSLog(subsystem: "com.andgroupco.andvpn", category: "PacketTunnel")
 
-  /// Reserved for App Group config / engine paths once the target is wired.
-  /// Example group: `group.com.andgroupco.andvpn` (see entitlements.example).
-  private static let appGroupId = "group.com.andgroupco.andvpn"
   private static let providerBundleId = "com.andgroupco.andvpnMobile.packet-tunnel"
 
   override func startTunnel(
@@ -28,56 +24,25 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
     completionHandler: @escaping (Error?) -> Void
   ) {
     os_log(
-      "startTunnel options=%{public}@ group=%{public}@ provider=%{public}@",
+      "startTunnel options=%{public}@ provider=%{public}@",
       log: log,
       type: .info,
       String(describing: options),
-      Self.appGroupId,
       Self.providerBundleId
     )
 
-    let prefs = Self.readSharedPrefs()
-    let settings = Self.buildNetworkSettings(
-      dnsServer: prefs.dnsServer,
-      enforceDefaultRoute: prefs.enforceDefaultRoute
+    let blocked = NSError(
+      domain: "com.andgroupco.andvpn",
+      code: 1,
+      userInfo: [
+        NSLocalizedDescriptionKey:
+          "Packet Tunnel scaffold only — no packet engine is wired. See docs/APPLE_NETWORK_EXTENSION.md.",
+        "blocker": "ne_engine_not_wired",
+        "providerBundleId": Self.providerBundleId,
+      ]
     )
-
-    setTunnelNetworkSettings(settings) { [weak self] error in
-      guard let self else {
-        completionHandler(error)
-        return
-      }
-      if let error {
-        os_log(
-          "setTunnelNetworkSettings failed: %{public}@",
-          log: self.log,
-          type: .error,
-          error.localizedDescription
-        )
-        completionHandler(error)
-        return
-      }
-
-      // Settings applied for structure parity — still no engine / packet path.
-      // Intentionally fail closed so the OS does not leave a half-up VPN.
-      let blocked = NSError(
-        domain: "com.andgroupco.andvpn",
-        code: 1,
-        userInfo: [
-          NSLocalizedDescriptionKey:
-            "Packet Tunnel scaffold only — engine not wired; Network Extension entitlement not claimed. See docs/APPLE_NETWORK_EXTENSION.md.",
-          "blocker": "ne_scaffold_fail_closed",
-          "appGroup": Self.appGroupId,
-          "providerBundleId": Self.providerBundleId,
-        ]
-      )
-      os_log(
-        "Refusing connected state without engine + entitlement",
-        log: self.log,
-        type: .info
-      )
-      completionHandler(blocked)
-    }
+    os_log("Refusing to apply routes without an engine", log: log, type: .info)
+    completionHandler(blocked)
   }
 
   override func stopTunnel(
@@ -100,10 +65,10 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
     }
     let op = (request["op"] as? String) ?? "status"
     let reply: [String: Any] = [
-      "ok": true,
+      "ok": false,
       "mode": "stub",
       "op": op,
-      "blocker": "ne_scaffold_fail_closed",
+      "blocker": "ne_engine_not_wired",
       "rxBytes": 0,
       "txBytes": 0,
       "available": false,
@@ -115,27 +80,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
 
   // MARK: - Shared prefs / settings builders
 
-  private struct SharedTunnelPrefs {
-    var dnsServer: String = "1.1.1.1"
-    var enforceDefaultRoute: Bool = false
-  }
-
-  /// Best-effort App Group UserDefaults read (nil when group not provisioned).
-  private static func readSharedPrefs() -> SharedTunnelPrefs {
-    var prefs = SharedTunnelPrefs()
-    guard let defaults = UserDefaults(suiteName: appGroupId) else {
-      return prefs
-    }
-    if let dns = defaults.string(forKey: "dnsServer"), !dns.isEmpty {
-      prefs.dnsServer = dns
-    }
-    prefs.enforceDefaultRoute = defaults.bool(forKey: "enforceRoutes")
-    return prefs
-  }
-
-  /// Intentional non-default IPv4 route + DNS — mirrors Android until an engine owns packets.
-  /// Default route is only sketched when `enforceDefaultRoute` is true **and** still must
-  /// not be claimed connected without an engine (caller fails closed after apply).
+  /// Network settings template for use only after a packet engine owns traffic.
   static func buildNetworkSettings(
     dnsServer: String = "1.1.1.1",
     enforceDefaultRoute: Bool = false

@@ -1,59 +1,64 @@
 # Distribution artifacts (Android + iOS)
 
-Lean release builds for sideload / store upload. **Do not commit** engine `.so` /
-extension binaries — drop them at build time (see [`ENGINE_DROP.md`](ENGINE_DROP.md)).
+Small ARMv7 and ARM64 APKs for internal sideload testing. Production store
+signing is not configured. **Do not commit** engine `.so` / extension binaries —
+drop them at build time (see [`ENGINE_DROP.md`](ENGINE_DROP.md)).
 
 Public download page: `https://vpn.andgroupco.com/download`  
 GitHub releases: `https://github.com/enochdongbo/andvpn-mobile/releases`
 
-## Android — APK / AAB
+## Android — internal APK
 
 Tooling (this machine):
 
 ```powershell
 cd d:\coding_env\web\andvpn\andvpn-mobile
+$env:JAVA_HOME = "D:\Tools\Java17\jdk-17.0.21.1+2"
+$env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
 $env:PUB_CACHE = "D:\Tools\pub-cache"
 $flutter = "D:\Tools\flutter_3.50.1\flutter\bin\flutter.bat"
 
 & $flutter pub get
-& $flutter build apk --release `
-  --dart-define=ANDVPN_API_BASE_URL=https://vpn.andgroupco.com
-& $flutter build appbundle --release `
-  --dart-define=ANDVPN_API_BASE_URL=https://vpn.andgroupco.com
+& $flutter build apk --release --split-per-abi `
+  --target-platform android-arm,android-arm64 `
+  --dart-define=ANDVPN_API_BASE_URL=https://vpn.andgroupco.com `
+  --dart-define=ANDVPN_APP_VERSION=0.2.2
 ```
 
 | Artifact | Path | Use |
 |---|---|---|
-| **APK** (sideload) | `build/app/outputs/flutter-apk/app-release.apk` | Direct install / GitHub Releases |
-| **AAB** (Play) | `build/app/outputs/bundle/release/app-release.aab` | Google Play upload |
+| **ARMv7 APK** | `build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk` | Internal install / prerelease asset |
+| **ARM64 APK** | `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk` | Internal install / prerelease asset |
 
 Suggested release asset names:
 
-- `AndVPN-<version>-android.apk`
-- `AndVPN-<version>-android.aab`
+- `AndVPN-<version>-android-armeabi-v7a.apk`
+- `AndVPN-<version>-android-arm64-v8a.apk`
 
 Notes:
 
-- Prefer **AAB + ABI splits** for store size; ship `armeabi-v7a` + `arm64-v8a`.
 - Sideload requires “Install unknown apps” for the browser/file manager.
-- Until a signed release keystore is configured, local builds use the debug or
-  Flutter default signing — fine for internal testers only.
+- Until a signed release keystore is configured, local APK builds use the debug
+  signing key — internal testing only; not suitable for Play Store distribution.
+- No AAB is published until a production release keystore is configured.
 - Optional: drop engines under `android/app/src/main/jniLibs/<abi>/` **before**
   building if you want engine mode in that APK (keeps git clean).
 
 ### Publish to GitHub Releases
 
 ```powershell
-gh release create v0.2.1 `
-  "build/app/outputs/flutter-apk/app-release.apk#AndVPN-0.2.1-android.apk" `
+gh release create v0.2.2 `
+  "build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk#AndVPN-0.2.2-android-armeabi-v7a.apk" `
+  "build/app/outputs/flutter-apk/app-arm64-v8a-release.apk#AndVPN-0.2.2-android-arm64-v8a.apk" `
   --repo enochdongbo/andvpn-mobile `
-  --title "AndVPN Mobile v0.2.1" `
-  --notes-file docs/RELEASE_NOTES_0.2.1.md
+  --title "AndVPN Mobile v0.2.2 (Android preview)" `
+  --notes-file docs/RELEASE_NOTES_0.2.2.md `
+  --prerelease
 ```
 
 
-The web download page serves Android from GitHub Release APK/AAB assets only
-(no site-hosted beta APK).
+The web download page serves Android from GitHub Release assets. The 0.2.2
+Android preview APKs are a prerelease and are not production downloads.
 
 ## iOS — IPA / TestFlight
 
@@ -62,10 +67,10 @@ this Windows agent machine. Do **not** claim an IPA or TestFlight build exists
 until one of those artifacts is actually uploaded.
 
 ```bash
-# On a Mac, after signing + (optionally) NE target are configured:
+# On macOS, after Apple signing and provisioning are configured:
 flutter build ipa --release \
   --dart-define=ANDVPN_API_BASE_URL=https://vpn.andgroupco.com \
-  --dart-define=ANDVPN_APP_VERSION=0.2.1
+  --dart-define=ANDVPN_APP_VERSION=0.2.2
 ```
 
 | Artifact | Typical path | Use |
@@ -77,8 +82,9 @@ Suggested asset name: `AndVPN-<version>-ios.ipa`
 
 Honest limits:
 
-- Packet Tunnel / Network Extension is **stub only** until entitlement +
-  extension are wired ([`APPLE_NETWORK_EXTENSION.md`](APPLE_NETWORK_EXTENSION.md)).
+- Packet Tunnel manager and extension target are wired, but the provider remains
+  fail-closed until entitlement approval and a compatible packet engine are in
+  place ([`APPLE_NETWORK_EXTENSION.md`](APPLE_NETWORK_EXTENSION.md)).
 - Without NE, App Store VPN claims are not valid; TestFlight can still distribute
   UI + session-API builds for non-tunnel testing once you can sign an IPA.
 - Until an IPA is uploaded to Releases or TestFlight, the download page shows
@@ -90,9 +96,11 @@ Honest limits:
 Full checklist: [`IOS_XCODE_SETUP.md`](IOS_XCODE_SETUP.md). Summary:
 
 1. Enroll / renew **Apple Developer Program** ($99/yr) for the AndVPN team.
-2. App IDs + App Group + Packet Tunnel capability + profiles (Runner + extension).
-3. Mac: open `ios/Runner.xcworkspace` → add Packet Tunnel target → drop scaffold.
-4. Apply `*.entitlements.example`; flip `VpnMethodChannel` off `ne_not_wired`.
+2. Enable Packet Tunnel capability and create profiles for Runner + extension.
+3. The Packet Tunnel target and manager lifecycle are already wired; set the
+   Apple team in Xcode and confirm the actual entitlement files are selected.
+4. Add an iOS-compatible packet engine to the extension before claiming VPN
+   connectivity.
 5. Archive → TestFlight. Optional GitHub Release IPA **only after** it exists.
 
 ## Sideload checklist (Android)

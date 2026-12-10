@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 ///
 /// Channel: `com.andgroupco.andvpn/vpn`
 /// Android: VpnService.prepare + TUN (+ engine process when binary dropped)
-/// iOS: returns not-wired until Packet Tunnel + entitlement land
+/// iOS: Packet Tunnel manager is wired; entitlement + packet engine remain required
 class VpnPlatform {
   VpnPlatform({MethodChannel? channel})
       : _channel = channel ?? const MethodChannel('com.andgroupco.andvpn/vpn');
@@ -60,7 +60,11 @@ class VpnPlatform {
     } on MissingPluginException {
       return {'state': 'disconnected'};
     } on PlatformException catch (e) {
-      return {'state': 'disconnected', 'message': e.message ?? e.code};
+      return {
+        'state': 'failed',
+        'message': e.message ?? e.code,
+        'code': e.code,
+      };
     }
   }
 
@@ -71,7 +75,11 @@ class VpnPlatform {
     } on MissingPluginException {
       return {'state': 'disconnected', 'message': 'plugin missing'};
     } on PlatformException catch (e) {
-      return {'state': 'disconnected', 'message': e.message ?? e.code};
+      return {
+        'state': 'failed',
+        'message': e.message ?? e.code,
+        'code': e.code,
+      };
     }
   }
 
@@ -89,7 +97,8 @@ class VpnPlatform {
   /// Open https URL in the system browser (update / privacy) — no url_launcher dep.
   Future<bool> openExternal(String url) async {
     try {
-      final ok = await _channel.invokeMethod<bool>('openExternal', {'url': url});
+      final ok =
+          await _channel.invokeMethod<bool>('openExternal', {'url': url});
       return ok ?? false;
     } on MissingPluginException {
       return false;

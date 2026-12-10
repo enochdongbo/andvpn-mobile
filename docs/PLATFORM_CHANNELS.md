@@ -4,10 +4,10 @@ Channel name: `com.andgroupco.andvpn/vpn`
 
 | Method | Android | iOS |
 |---|---|---|
-| `requestVpnPermission` | `VpnService.prepare` → system VPN consent | Stub returns `false` until NE manager is wired |
-| `startTunnel` | Starts `AndVpnTunnelService`, waits for TUN (+ engine if dropped) | Error `ne_not_wired` |
-| `stopTunnel` | Stops tunnel service / engine / closes TUN | No-op disconnected |
-| `tunnelStatus` | `{ state, message, mode }` from service | Stub disconnected |
+| `requestVpnPermission` | `VpnService.prepare` → system VPN consent | Saves/reloads `NETunnelProviderManager`; entitlement required |
+| `startTunnel` | Starts `AndVpnTunnelService`, waits for TUN (+ engine if dropped) | Starts Packet Tunnel and waits for OS state; provider fails closed without an engine |
+| `stopTunnel` | Stops tunnel service / engine / closes TUN | Stops the Packet Tunnel manager connection |
+| `tunnelStatus` | `{ state, message, mode }` from service | Reads Packet Tunnel connection state |
 | `getDataDir` | `context.filesDir` | Application Support `/AndVPN` |
 | `getTrafficStats` | `{ rxBytes, txBytes, rxRateBps, txRateBps, available }` — zeros + `available:false` until packet loop | Same stub zeros |
 | `openExternal` | `ACTION_VIEW` https URL (updates / privacy) | `UIApplication.open` |
@@ -24,14 +24,14 @@ Flutter Home → `VpnService.connect` / `disconnect` → engine → this channel
 
 ## Stub vs real (honest)
 
-| Piece | Android (0.2.0) | iOS |
+| Piece | Android (current) | iOS |
 |---|---|---|
-| VPN permission dialog | **Real** (`VpnService.prepare`) | Stub (`false` → Flutter shows NE-pending) |
-| TUN / interface up | **Real** (`Builder.establish`) | Not wired (`ne_not_wired`) |
-| Engine process | **When binary dropped** (`ANDVPN_TUN_FD`) | Stub (must run inside NE) |
-| Default route `0.0.0.0/0` | **Gated** (Enforce routes + engine mode) | Scaffold uses intentional `10.7.0.0/24` only |
+| VPN permission dialog | **Real** (`VpnService.prepare`) | System NE consent on first start; entitlement required |
+| TUN / interface up | **Real** (`Builder.establish`) | Provider target wired; fails before applying settings without an engine |
+| Engine process | **When binary dropped** (`ANDVPN_TUN_FD`) | Missing; must run inside NE |
+| Default route `0.0.0.0/0` | **Gated** (Enforce routes + engine mode) | No routes applied until an engine owns packets |
 | Packet loop / traffic | **`TunPacketLoop` counters** when available | Stub zeros (`available: false`) |
-| Session API + heartbeat | Dart (real HTTP) | Dart (real HTTP) — Connect blocked until NE |
+| Session API + heartbeat | Dart (real HTTP) | Dart (real HTTP) — Connect succeeds only when the OS reports connected |
 
 Engines selected in Dart (`VpnService.engineFor`) hand config to native; drop path
 is [`ENGINE_DROP.md`](ENGINE_DROP.md).

@@ -39,12 +39,14 @@ Camera is requested for in-app QR scan (`CAMERA` / `NSCameraUsageDescription`). 
 
 | Key | Suggested string |
 |---|---|
-| *(none for camera)* | Camera QR scan not shipped — paste import only |
+| `NSCameraUsageDescription` | “AndVPN uses the camera only to scan a dashboard QR code. Nothing is uploaded.” |
+| `NSPhotoLibraryUsageDescription` | “AndVPN reads a QR image you choose so you can import a profile without the camera.” |
 | Local network (if added later) | “AndVPN discovers local share endpoints when Proxy share is enabled.” |
 
 VPN / Network Extension consent uses the system VPN UI — no custom
-`NS*` string for that. After NE is wired, App Review notes should mention
-Packet Tunnel + App Group `group.com.andgroupco.andvpn`.
+`NS*` string for that. App Review notes should describe the Packet Tunnel
+provider and the approved Network Extension capability. The app does not
+currently require an App Group.
 
 ## Privacy policy
 

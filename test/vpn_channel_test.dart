@@ -74,7 +74,28 @@ void main() {
 
     final stopped = await vpn.disconnect(protocol: 'V2RAY');
     expect(stopped.state, VpnConnState.disconnected);
-    expect(calls.map((c) => c.method), containsAll(['startTunnel', 'stopTunnel']));
+    expect(
+        calls.map((c) => c.method), containsAll(['startTunnel', 'stopTunnel']));
+  });
+
+  test('VpnService disconnect preserves native failures for each protocol',
+      () async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'stopTunnel') {
+        return {'state': 'failed', 'message': 'vpn_manager_load_failed'};
+      }
+      return null;
+    });
+
+    final vpn = VpnService(platform: VpnPlatform(channel: channel));
+    for (final protocol in ['V2RAY', 'OPENVPN']) {
+      final status = await vpn.disconnect(protocol: protocol);
+
+      expect(status.state, VpnConnState.failed);
+      expect(status.protocol, protocol);
+      expect(status.message, 'vpn_manager_load_failed');
+    }
   });
 
   test('XrayEngine maps failed native state', () async {
@@ -93,6 +114,25 @@ void main() {
     );
     expect(status.state, VpnConnState.failed);
     expect(status.message, 'permission_required');
+  });
+
+  test('tunnel status and stop expose native manager errors', () async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      throw PlatformException(
+        code: 'vpn_manager_load_failed',
+        message: 'Network Extension is unavailable',
+      );
+    });
+
+    final platform = VpnPlatform(channel: channel);
+    final status = await platform.tunnelStatus();
+    final stopped = await platform.stopTunnel();
+
+    expect(status, containsPair('state', 'failed'));
+    expect(status['message'], 'Network Extension is unavailable');
+    expect(stopped, containsPair('state', 'failed'));
+    expect(stopped['message'], 'Network Extension is unavailable');
   });
 
   test('vpnStatusFromNative covers states', () {

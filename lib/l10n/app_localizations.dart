@@ -28,7 +28,8 @@ class AppLocalizations {
       'navServers': 'Servers',
       'navSettings': 'Settings',
       'homeTitle': 'Connect',
-      'homeHint': 'Import a profile, then connect. Tunnel engines run on-device.',
+      'homeHint':
+          'Import a profile, then connect. Tunnel engines run on-device.',
       'homeConnect': 'Connect',
       'homeDisconnect': 'Disconnect',
       'homeConnecting': 'Connecting…',
@@ -41,7 +42,7 @@ class AppLocalizations {
       'homeVpnPermissionDenied':
           'VPN permission denied — allow the system VPN dialog.',
       'homeIosNePending':
-          'iOS Packet Tunnel is not wired yet — Apple Developer entitlement + Xcode NE target required. Profiles and Settings still work.',
+          'iOS Packet Tunnel setup is incomplete — Apple entitlement approval and a packet engine are still required. Profiles and Settings still work.',
       'homeHeartbeatOn': 'Heartbeat active',
       'homeTraffic': 'Data usage',
       'homeTrafficStub': 'Counters appear when the tunnel reports traffic.',
@@ -103,10 +104,12 @@ class AppLocalizations {
           'Open a category. Each page keeps one job — connection, DNS, routing, or app info.',
       'settingsNetworkGroup': 'Network',
       'settingsAppGroup': 'App',
-      'settingsNavTunnelHint': 'Kill switch and what traffic enters the tunnel.',
+      'settingsNavTunnelHint':
+          'Kill switch and what traffic enters the tunnel.',
       'settingsNavDnsHint': 'Resolvers, FakeDNS, and DNS options.',
       'settingsNavRoutingHint': 'Domain strategy, rules, and geo assets.',
-      'settingsNavSubscriptionHint': 'Auto-update, announcements, and User-Agent.',
+      'settingsNavSubscriptionHint':
+          'Auto-update, announcements, and User-Agent.',
       'settingsNavSpeedTestHint': 'Latency probe method and endpoints.',
       'settingsNavAdvancedHint': 'Proxy sharing and on-demand preferences.',
       'settingsNavAboutHint': 'Version, privileges, privacy, and backends.',
@@ -123,7 +126,8 @@ class AppLocalizations {
       'settingsDnsDisableCache': 'Disable cache',
       'settingsDnsDisableCacheHint': 'Skip DNS response caching.',
       'settingsDnsDisableFallback': 'Disable fallback',
-      'settingsDnsDisableFallbackHint': 'Do not fall back to other DNS servers.',
+      'settingsDnsDisableFallbackHint':
+          'Do not fall back to other DNS servers.',
       'settingsDnsDisableFallbackIfMatch': 'Disable fallback if match',
       'settingsDnsDisableFallbackIfMatchHint':
           'Skip fallback when a domain rule already matched.',
@@ -155,7 +159,8 @@ class AppLocalizations {
       'configsEmpty':
           'No profiles yet. Paste .andvpn JSON, andvpn://, or a share URI (from a QR scan).',
       'configsPingAll': 'Ping all',
-      'configsPingStub': 'Ping is a placeholder until the platform probe lands.',
+      'configsPingStub':
+          'Ping is a placeholder until the platform probe lands.',
       'configsPingDone': 'TCP ping finished',
       'configsSort': 'Sort',
       'configsSortName': 'Name',
@@ -208,7 +213,8 @@ class AppLocalizations {
       'importPastePlaceholder': 'andvpn://… or { … } or [Interface] / [Peer] …',
       'importApply': 'Import pasted config',
       'qrHint': 'Point your camera at the QR code from the AndVPN dashboard.',
-      'qrCameraUnavailable': 'Camera unavailable. Check camera permission or try again.',
+      'qrCameraUnavailable':
+          'Camera unavailable. Check camera permission or try again.',
       'qrRetry': 'Retry camera',
       'qrChooseImage': 'Use a QR image instead',
       'qrClose': 'Close',
@@ -229,12 +235,14 @@ class AppLocalizations {
       'settingsCheckUpdates': 'Check for updates',
       'settingsAbout': 'About',
       'settingsKillSwitch': 'Kill switch',
-      'settingsKillSwitchHint': 'Block traffic if the tunnel drops unexpectedly.',
+      'settingsKillSwitchHint':
+          'Block traffic if the tunnel drops unexpectedly.',
       'settingsEnforceRoutes': 'Enforce default route',
       'settingsEnforceRoutesHint':
           'Add 0.0.0.0/0 only with an engine that owns the TUN. Can black-hole traffic otherwise.',
       'settingsIncludeAll': 'Include all networks',
-      'settingsIncludeAllHint': 'Prefer routing all destinations into the tunnel.',
+      'settingsIncludeAllHint':
+          'Prefer routing all destinations into the tunnel.',
       'settingsIncludeLocal': 'Include local networks',
       'settingsIncludeLocalHint': 'Also tunnel LAN / private ranges.',
       'settingsFakeDns': 'Fake DNS',
@@ -272,10 +280,12 @@ class AppLocalizations {
       'settingsSpeedTimeout': 'Timeout',
       'settingsSpeedConcurrent': 'Concurrent probes',
       'settingsProxyShare': 'Proxy share',
-      'settingsProxyShareHint': 'Expose a local SOCKS/HTTP port when the engine supports it.',
+      'settingsProxyShareHint':
+          'Expose a local SOCKS/HTTP port when the engine supports it.',
       'settingsProxySharePort': 'Share port',
       'settingsOnDemand': 'On-demand connect',
-      'settingsOnDemandHint': 'Allow the OS to start the tunnel when needed (platform-dependent).',
+      'settingsOnDemandHint':
+          'Allow the OS to start the tunnel when needed (platform-dependent).',
       'settingsProtocols': 'Protocols',
       'updateLater': 'Later',
       'updateMarqueeTap': 'Open update',
@@ -283,8 +293,7 @@ class AppLocalizations {
       'updateUpToDate': 'You are on the latest version.',
       'updateAvailable': 'Update available: v{version}.',
       'updateFailed': 'Update check failed.',
-      'updateMarqueeAvailable':
-          'AndVPN {version} is available — tap to update',
+      'updateMarqueeAvailable': 'AndVPN {version} is available — tap to update',
       'languageSystem': 'System default',
       'languageHint': 'Overrides the OS language for AndVPN UI only.',
       'appearanceSystem': 'System',
@@ -296,7 +305,7 @@ class AppLocalizations {
       'stubVpnAndroid':
           'TUN + packet loop ready. Default route only when Enforce routes + engine are on.',
       'stubVpnIos':
-          'Packet Tunnel scaffold only — no live tunnel until Apple Network Extension entitlement + Xcode target.',
+          'Packet Tunnel is wired but remains inactive until Apple approves the Network Extension entitlement and a packet engine is added.',
     },
     'zh': {
       'appName': 'AndVPN',
@@ -318,7 +327,7 @@ class AppLocalizations {
       'homeSessionFail': '连接失败',
       'homeVpnPermissionDenied': '未授予 VPN 权限 — 请在系统对话框中允许。',
       'homeIosNePending':
-          'iOS Packet Tunnel 尚未接入 — 需要 Apple Developer entitlement 与 Xcode NE 目标。配置与设置仍可用。',
+          'iOS Packet Tunnel 尚未完成 — 仍需 Apple 批准 Network Extension 权限并接入数据包引擎。配置与设置仍可用。',
       'homeHeartbeatOn': '心跳运行中',
       'homeTraffic': '流量使用',
       'homeTrafficStub': '隧道上报计数后显示流量。',
@@ -413,7 +422,8 @@ class AppLocalizations {
       'settingsHelperUnavailable': '不可用',
       'settingsHelperUnavailableMobile': '移动端不使用桌面 Helper — 系统 VPN 权限负责隧道控制。',
       'settingsPrivacyHint': 'AndVPN 如何处理你的数据。',
-      'settingsProtocolsHint': '存在 drop-in 引擎时使用 V2Ray、OpenVPN、WireGuard。其他协议在接入前为计划中。',
+      'settingsProtocolsHint':
+          '存在 drop-in 引擎时使用 V2Ray、OpenVPN、WireGuard。其他协议在接入前为计划中。',
       'configsTitle': '配置文件',
       'configsEmpty': '暂无配置。可粘贴 .andvpn JSON、andvpn:// 或分享链接（可先扫二维码再粘贴）。',
       'configsPingAll': '全部测速',
@@ -458,7 +468,8 @@ class AppLocalizations {
       'importTitle': '添加配置',
       'importHint': '选择一种导入方式。每次导入都会另存为独立配置，不会覆盖已有项。',
       'importFileTitle': '导入文件 / 打开 .andvpn',
-      'importFileSub': '.andvpn、WireGuard .conf 或 OpenVPN .ovpn — 也可在文件中用 AndVPN 打开',
+      'importFileSub':
+          '.andvpn、WireGuard .conf 或 OpenVPN .ovpn — 也可在文件中用 AndVPN 打开',
       'importScanTitle': '扫描二维码',
       'importScanSub': '使用相机',
       'importImageTitle': '上传二维码图片',
@@ -491,8 +502,7 @@ class AppLocalizations {
       'settingsKillSwitch': '断网保护',
       'settingsKillSwitchHint': '隧道异常断开时阻止流量泄漏。',
       'settingsEnforceRoutes': '强制默认路由',
-      'settingsEnforceRoutesHint':
-          '仅在引擎接管 TUN 时添加 0.0.0.0/0，否则可能黑洞。',
+      'settingsEnforceRoutesHint': '仅在引擎接管 TUN 时添加 0.0.0.0/0，否则可能黑洞。',
       'settingsIncludeAll': '包含所有网络',
       'settingsIncludeAllHint': '优先将目的地址导入隧道。',
       'settingsIncludeLocal': '包含局域网',
@@ -520,8 +530,7 @@ class AppLocalizations {
       'settingsRulePort': '端口',
       'settingsRuleProtocol': '协议',
       'settingsRuleNetwork': '网络',
-      'settingsRoutingNote':
-          '路由条件保存在本机。原生隧道支持尚不完整；Geo 资源操作仅记录意图。',
+      'settingsRoutingNote': '路由条件保存在本机。原生隧道支持尚不完整；Geo 资源操作仅记录意图。',
       'settingsSubAutoUpdate': '自动更新订阅',
       'settingsSubAnnouncements': '显示公告',
       'settingsSubHwid': '发送硬件 ID',
@@ -549,11 +558,10 @@ class AppLocalizations {
       'appearanceLight': '浅色',
       'appearanceDark': '深色',
       'appearanceHint': '外观与语言分开设置（与桌面一致）。',
-      'stubVpn':
-          'Android：TUN + 包循环；强制路由+引擎时默认路由。iOS：NE 占位 — 需 entitlement。',
+      'stubVpn': 'Android：TUN + 包循环；强制路由+引擎时默认路由。iOS：NE 占位 — 需 entitlement。',
       'stubVpnAndroid': 'TUN + 包循环已就绪。仅在强制路由+引擎开启时添加默认路由。',
       'stubVpnIos':
-          '仅 Packet Tunnel 脚手架 — 需 Apple Network Extension entitlement 与 Xcode 目标后才有真实隧道。',
+          'Packet Tunnel 已接入但尚未启用 — 仍需 Apple 批准 Network Extension 权限并接入数据包引擎。',
     },
     'fr': {
       'appName': 'AndVPN',
@@ -571,13 +579,14 @@ class AppLocalizations {
       'homeConnected': 'Connecté',
       'homeReady': 'Prêt à connecter',
       'homeNoProfile': 'Aucun profil — importez-en un dans Profils.',
-      'homeImportHint': 'Ajoutez un profil avec + ou le bouton QR pour vous connecter.',
+      'homeImportHint':
+          'Ajoutez un profil avec + ou le bouton QR pour vous connecter.',
       'homeSessionOk': 'Connecté',
       'homeSessionFail': 'Échec de connexion',
       'homeVpnPermissionDenied':
           'Permission VPN refusée — acceptez la boîte système.',
       'homeIosNePending':
-          'Packet Tunnel iOS pas encore branché — entitlement Apple Developer + cible Xcode NE requis. Profils et Réglages restent utilisables.',
+          'Packet Tunnel iOS incomplet — l’approbation Apple Network Extension et un moteur de paquets restent nécessaires. Profils et Réglages restent utilisables.',
       'homeHeartbeatOn': 'Heartbeat actif',
       'homeTraffic': 'Utilisation des données',
       'homeTrafficStub': 'Compteurs visibles quand le tunnel les rapporte.',
@@ -606,7 +615,8 @@ class AppLocalizations {
       'serversTitle': 'Emplacements',
       'serversSubtitle':
           'Les serveurs du profil sont sélectionnables. Le catalogue en direct est informatif ; un hôte principal de secours apparaît si nécessaire.',
-      'serversNeedProfile': 'Importez et sélectionnez un profil pour voir ses serveurs.',
+      'serversNeedProfile':
+          'Importez et sélectionnez un profil pour voir ses serveurs.',
       'serversEmpty': 'Aucun serveur — importez un profil.',
       'serversPrimaryPlaceholder': 'Serveur principal',
       'serversFallbackNotice':
@@ -645,7 +655,8 @@ class AppLocalizations {
       'settingsNavSubscriptionHint': 'MàJ auto, annonces et User-Agent.',
       'settingsNavSpeedTestHint': 'Méthode et points de latence.',
       'settingsNavAdvancedHint': 'Partage proxy et à la demande.',
-      'settingsNavAboutHint': 'Version, privilèges, confidentialité et backends.',
+      'settingsNavAboutHint':
+          'Version, privilèges, confidentialité et backends.',
       'settingsDnsOptions': 'Options DNS',
       'settingsDnsServers': 'Serveurs DNS',
       'settingsAddDnsServer': 'Ajouter un serveur DNS',
@@ -655,7 +666,8 @@ class AppLocalizations {
           'Enregistrés sur cet appareil. Les serveurs DNS personnalisés ne sont pas encore reliés aux moteurs.',
       'settingsDnsOptionsHint': 'Journaux moteur et repli.',
       'settingsDnsLog': 'Journal DNS',
-      'settingsDnsLogHint': 'Marquer les requêtes DNS dans les logs si supporté.',
+      'settingsDnsLogHint':
+          'Marquer les requêtes DNS dans les logs si supporté.',
       'settingsDnsDisableCache': 'Désactiver le cache',
       'settingsDnsDisableCacheHint': 'Ignorer le cache DNS.',
       'settingsDnsDisableFallback': 'Désactiver le repli',
@@ -673,7 +685,8 @@ class AppLocalizations {
       'settingsGeoImportUrl': 'Importer depuis une URL',
       'settingsGeoImportFile': 'Importer depuis un fichier',
       'settingsGeoDownload': 'Télécharger',
-      'settingsGeoStubNote': 'Helper bureau applique les fichiers — stub mobile.',
+      'settingsGeoStubNote':
+          'Helper bureau applique les fichiers — stub mobile.',
       'settingsAboutBody':
           'AndVPN est développé par EKD Digital, une société logicielle fondée sur la foi qui crée une technologie éthique au service des entreprises, des communautés et des personnes.',
       'settingsCompanyWebsite': 'Visiter le site',
@@ -743,8 +756,10 @@ class AppLocalizations {
       'importPasteLabel': 'Coller une configuration ou un lien andvpn://',
       'importPastePlaceholder': 'andvpn://… ou { … } ou [Interface] / [Peer] …',
       'importApply': 'Importer la config collée',
-      'qrHint': 'Pointez votre caméra vers le code QR du tableau de bord AndVPN.',
-      'qrCameraUnavailable': 'Caméra indisponible. Vérifiez son autorisation ou réessayez.',
+      'qrHint':
+          'Pointez votre caméra vers le code QR du tableau de bord AndVPN.',
+      'qrCameraUnavailable':
+          'Caméra indisponible. Vérifiez son autorisation ou réessayez.',
       'qrRetry': 'Réessayer la caméra',
       'qrChooseImage': 'Utiliser une image QR',
       'qrClose': 'Fermer',
@@ -836,7 +851,7 @@ class AppLocalizations {
       'stubVpnAndroid':
           'TUN + boucle paquets prêts. Route défaut seulement si Enforce + moteur sont actifs.',
       'stubVpnIos':
-          'Scaffold Packet Tunnel seulement — pas de tunnel réel sans entitlement Network Extension + cible Xcode.',
+          'Packet Tunnel est câblé mais reste inactif sans approbation Apple Network Extension et moteur de paquets.',
     },
   };
 

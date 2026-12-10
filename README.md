@@ -26,10 +26,10 @@ Per-ABI Xray / OpenVPN drop (jniLibs / filesDir — not committed)
 ## Keeping the app small
 
 - Lean deps — Flutter SDK + `intl` + small `qr` for share codes
-- Android App Bundle + ABI splits (`armeabi-v7a` / `arm64-v8a`)
+- Android APKs split per ABI (`armeabi-v7a` / `arm64-v8a`)
 - Engine binaries drop under `jniLibs/<abi>/` — see [`docs/ENGINE_DROP.md`](docs/ENGINE_DROP.md)
 - Profiles + network prefs as JSON files (no shared_preferences)
-- QR **import** via paste/clipboard (no camera plugin)
+- QR import via camera scan, image picker, paste, and clipboard
 
 ## Run / sideload
 
@@ -39,12 +39,12 @@ $env:PUB_CACHE = "D:\Tools\pub-cache"
 D:\Tools\flutter_3.50.1\flutter\bin\flutter pub get
 D:\Tools\flutter_3.50.1\flutter\bin\flutter run -d android
 # release APK:
-D:\Tools\flutter_3.50.1\flutter\bin\flutter build apk --release --dart-define=ANDVPN_APP_VERSION=0.2.1
+D:\Tools\flutter_3.50.1\flutter\bin\flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64 --dart-define=ANDVPN_APP_VERSION=0.2.2
 ```
 
-Full distribution notes: [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md) · release notes: [`docs/RELEASE_NOTES_0.2.1.md`](docs/RELEASE_NOTES_0.2.1.md)
+Full distribution notes: [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md) · release notes: [`docs/RELEASE_NOTES_0.2.2.md`](docs/RELEASE_NOTES_0.2.2.md)
 
-## Status (0.2.1)
+## Status (0.2.2)
 
 - [x] Brand tokens + mark aligned with desktop
 - [x] Connect / Profiles / Settings + en/zh/fr
@@ -53,10 +53,10 @@ Full distribution notes: [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md) · relea
 - [x] Settings subpages + **routing rules CRUD lite**
 - [x] Update marquee + manual check
 - [x] Android TUN + packet loop + gated default route + traffic strip
-- [x] iOS Packet Tunnel scaffold (fail-closed) + entitlements + Xcode/CI docs
+- [x] iOS Packet Tunnel target + manager lifecycle (provider remains fail-closed)
 - [x] Store listing readiness (display name, icons paths, permission copy)
 - [ ] Bundled production Xray / OpenVPN
-- [ ] Apple Network Extension entitlement + wired Xcode target + signed IPA / TestFlight
+- [ ] Apple entitlement approval + provisioning + compatible packet engine + signed IPA / TestFlight
 - [ ] Play Console publish
 
 ## Docs

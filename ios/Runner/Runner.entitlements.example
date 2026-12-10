@@ -1,18 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
-  EXAMPLE ONLY for the main Runner target once NE is approved.
-  Not applied in the project yet — entitlement is not claimed done.
+  Example template. The active Runner target uses Runner.entitlements.
+  Apple must still approve Network Extension for the App ID and profiles.
 -->
 <plist version="1.0">
 <dict>
 	<key>com.apple.developer.networking.networkextension</key>
 	<array>
 		<string>packet-tunnel-provider</string>
-	</array>
-	<key>com.apple.security.application-groups</key>
-	<array>
-		<string>group.com.andgroupco.andvpn</string>
 	</array>
 </dict>
 </plist>

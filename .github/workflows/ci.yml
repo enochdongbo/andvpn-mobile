@@ -1,4 +1,4 @@
-# Linux CI: analyze + test. iOS unsigned compile needs macos-latest — see docs/CI_IOS.md.
+# Flutter checks and unsigned iOS compile; signing remains a separate Apple step.
 name: ci
 
 on:
@@ -25,3 +25,17 @@ jobs:
         run: flutter test
       - name: No committed engine binaries
         run: bash scripts/check_no_engine_binaries.sh
+
+  ios-unsigned:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.1"
+          channel: stable
+          cache: true
+      - name: Pub get
+        run: flutter pub get
+      - name: Build iOS app and Packet Tunnel extension
+        run: flutter build ios --no-codesign --dart-define=ANDVPN_APP_VERSION=0.2.2

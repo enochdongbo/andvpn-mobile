@@ -3,65 +3,106 @@ import Foundation
 import NetworkExtension
 import UIKit
 
-/// MethodChannel skeleton for iOS VPN permission / tunnel lifecycle.
+/// MethodChannel bridge for iOS VPN manager and tunnel lifecycle.
 ///
 /// Does **not** claim Network Extension entitlement approval or App Store readiness.
 /// See `docs/APPLE_NETWORK_EXTENSION.md`, `docs/IOS_XCODE_SETUP.md`, and
 /// `ios/PacketTunnelStub/`.
 enum VpnMethodChannel {
   static let name = "com.andgroupco.andvpn/vpn"
-  /// Must match the Packet Tunnel extension App ID once wired in Xcode.
   static let providerBundleId = "com.andgroupco.andvpnMobile.packet-tunnel"
-  static let appGroupId = "group.com.andgroupco.andvpn"
 
   static func register(messenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(name: name, binaryMessenger: messenger)
     channel.setMethodCallHandler { call, result in
       switch call.method {
       case "requestVpnPermission":
-        // Real flow: loadOrCreateManager → saveToPreferences → loadFromPreferences
-        // → prompt user. Until the NE target + entitlements exist, report false so
-        // Flutter shows the honest iOS NE-pending message (not a user denial).
-        result(false)
-      case "startTunnel":
-        // Scaffold writes App Group prefs when available, then returns fail-closed.
-        if let args = call.arguments as? [String: Any] {
-          Self.writeSharedTunnelPrefs(from: args)
+        Self.loadOrCreateManager { manager, error in
+          guard manager != nil, error == nil else {
+            Self.respond(
+              result,
+              FlutterError(
+                code: "vpn_manager_setup_failed",
+                message: error?.localizedDescription ?? "Could not configure the VPN manager.",
+                details: nil
+              )
+            )
+            return
+          }
+          Self.respond(result, true)
         }
-        result(
-          FlutterError(
-            code: "ne_not_wired",
-            message:
-              "Packet Tunnel / Network Extension not wired. Entitlement not claimed. See docs/APPLE_NETWORK_EXTENSION.md.",
-            details: [
-              "mode": "stub",
-              "platform": "ios",
-              "blocker": "ne_not_wired",
-              "providerBundleId": Self.providerBundleId,
-              "appGroup": Self.appGroupId,
-              "next": "Wire AndVpnPacketTunnel target + NETunnelProviderManager (docs/IOS_XCODE_SETUP.md)",
-            ]
+      case "startTunnel":
+        guard let args = call.arguments as? [String: Any] else {
+          result(
+            FlutterError(code: "bad_args", message: "Tunnel configuration is required.", details: nil)
           )
-        )
+          return
+        }
+        Self.loadOrCreateManager(
+          providerConfiguration: Self.providerConfiguration(from: args)
+        ) { manager, error in
+          guard let manager, error == nil else {
+            Self.respond(
+              result,
+              FlutterError(
+                code: "vpn_manager_setup_failed",
+                message: error?.localizedDescription ?? "Could not configure the VPN manager.",
+                details: nil
+              )
+            )
+            return
+          }
+          DispatchQueue.main.async {
+            Self.startTunnel(manager, result: result)
+          }
+        }
       case "stopTunnel":
-        result([
-          "state": "disconnected",
-          "message": "No active NE session",
-          "mode": "stub",
-        ])
+        Self.loadManager { manager, error in
+          if let error {
+            Self.respond(
+              result,
+              FlutterError(
+                code: "vpn_manager_load_failed",
+                message: error.localizedDescription,
+                details: nil
+              )
+            )
+            return
+          }
+          guard let manager else {
+            Self.respond(result, ["state": "disconnected", "mode": "ne_packet_tunnel"])
+            return
+          }
+          manager.connection.stopVPNTunnel()
+          Self.respond(result, Self.statusPayload(for: manager.connection))
+        }
       case "tunnelStatus":
-        result([
-          "state": "disconnected",
-          "message": "NE Packet Tunnel stub — entitlement pending",
-          "mode": "stub",
-          "platform": "ios",
-          "blocker": "ne_not_wired",
-          "providerBundleId": Self.providerBundleId,
-        ])
+        Self.loadManager { manager, error in
+          if let error {
+            Self.respond(
+              result,
+              FlutterError(
+                code: "vpn_manager_load_failed",
+                message: error.localizedDescription,
+                details: nil
+              )
+            )
+            return
+          }
+          guard let manager else {
+            Self.respond(result, [
+              "state": "disconnected",
+              "mode": "ne_packet_tunnel",
+              "providerBundleId": Self.providerBundleId,
+            ])
+            return
+          }
+          Self.respond(result, Self.statusPayload(for: manager.connection))
+        }
       case "getDataDir":
         result(Self.applicationSupportPath())
       case "getTrafficStats":
-        // NE not wired — honest stub zeros (mirrors Android until counters exist).
+        // The provider has no packet engine, so no tunnel counters are available.
         result([
           "rxBytes": 0,
           "txBytes": 0,
@@ -89,32 +130,8 @@ enum VpnMethodChannel {
     }
   }
 
-  /// Persist tunnel prefs into the App Group so the extension can read them later.
-  /// No-op when the group is not provisioned yet (expected on this scaffold).
-  private static func writeSharedTunnelPrefs(from args: [String: Any]) {
-    guard let defaults = UserDefaults(suiteName: appGroupId) else { return }
-    if let dns = args["dnsServer"] as? String {
-      defaults.set(dns, forKey: "dnsServer")
-    }
-    if let enforce = args["enforceRoutes"] as? Bool {
-      defaults.set(enforce, forKey: "enforceRoutes")
-    }
-    if let protocolName = args["protocol"] as? String {
-      defaults.set(protocolName, forKey: "protocol")
-    }
-    if let endpoint = args["endpoint"] as? String {
-      defaults.set(endpoint, forKey: "endpoint")
-    }
-    if let port = args["port"] as? Int {
-      defaults.set(port, forKey: "port")
-    }
-    defaults.set(providerBundleId, forKey: "providerBundleId")
-    defaults.synchronize()
-  }
-
-  /// Template for the real NETunnelProviderManager path (Mac + entitlement).
-  /// Kept as a documented helper — **not** called from the stub handlers above.
   static func loadOrCreateManager(
+    providerConfiguration: [String: Any]? = nil,
     completion: @escaping (NETunnelProviderManager?, Error?) -> Void
   ) {
     NETunnelProviderManager.loadAllFromPreferences { managers, error in
@@ -122,15 +139,163 @@ enum VpnMethodChannel {
         completion(nil, error)
         return
       }
-      let manager = managers?.first ?? NETunnelProviderManager()
-      let proto = NETunnelProviderProtocol()
+      let manager = managers?.first(where: Self.isAndVpnManager) ?? NETunnelProviderManager()
+      let proto = manager.protocolConfiguration as? NETunnelProviderProtocol
+        ?? NETunnelProviderProtocol()
       proto.providerBundleIdentifier = providerBundleId
       proto.serverAddress = "AndVPN"
+      if let providerConfiguration {
+        proto.providerConfiguration = providerConfiguration
+      }
       manager.protocolConfiguration = proto
       manager.localizedDescription = "AndVPN"
       manager.isEnabled = true
-      completion(manager, nil)
+      manager.saveToPreferences { saveError in
+        if let saveError {
+          completion(nil, saveError)
+          return
+        }
+        manager.loadFromPreferences { loadError in
+          completion(loadError == nil ? manager : nil, loadError)
+        }
+      }
     }
+  }
+
+  private static func respond(_ result: FlutterResult, _ value: Any) {
+    DispatchQueue.main.async { result(value) }
+  }
+
+  private static func loadManager(
+    completion: @escaping (NETunnelProviderManager?, Error?) -> Void
+  ) {
+    NETunnelProviderManager.loadAllFromPreferences { managers, error in
+      if let error {
+        completion(nil, error)
+        return
+      }
+      completion(managers?.first(where: Self.isAndVpnManager), nil)
+    }
+  }
+
+  private static func isAndVpnManager(_ manager: NETunnelProviderManager) -> Bool {
+    (manager.protocolConfiguration as? NETunnelProviderProtocol)?
+      .providerBundleIdentifier == providerBundleId
+  }
+
+  private static func providerConfiguration(from args: [String: Any]) -> [String: Any] {
+    var configuration: [String: Any] = [:]
+    if let dnsServer = args["dnsServer"] as? String {
+      configuration["dnsServer"] = dnsServer
+    }
+    if let enforceRoutes = args["enforceRoutes"] as? Bool {
+      configuration["enforceRoutes"] = enforceRoutes
+    }
+    if let protocolName = args["protocol"] as? String {
+      configuration["protocol"] = protocolName
+    }
+    if let endpoint = args["endpoint"] as? String {
+      configuration["endpoint"] = endpoint
+    }
+    if let port = args["port"] as? Int {
+      configuration["port"] = port
+    }
+    return configuration
+  }
+
+  private static func startTunnel(
+    _ manager: NETunnelProviderManager,
+    result: @escaping FlutterResult
+  ) {
+    let connection = manager.connection
+    var observer: NSObjectProtocol?
+    var timeout: DispatchWorkItem?
+    var completed = false
+
+    let finish: (Any) -> Void = { value in
+      guard !completed else { return }
+      completed = true
+      if let observer {
+        NotificationCenter.default.removeObserver(observer)
+      }
+      timeout?.cancel()
+      DispatchQueue.main.async { result(value) }
+    }
+
+    if connection.status == .connected {
+      finish(statusPayload(for: connection))
+      return
+    }
+
+    observer = NotificationCenter.default.addObserver(
+      forName: .NEVPNStatusDidChange,
+      object: connection,
+      queue: .main
+    ) { _ in
+      switch connection.status {
+      case .connected:
+        finish(statusPayload(for: connection))
+      case .disconnected, .invalid:
+        var payload = statusPayload(for: connection)
+        payload["state"] = "failed"
+        if payload["message"] == nil {
+          payload["message"] = "Packet Tunnel stopped before connecting."
+        }
+        finish(payload)
+      default:
+        break
+      }
+    }
+
+    let timeoutWork = DispatchWorkItem {
+      connection.stopVPNTunnel()
+      finish([
+        "state": "failed",
+        "message": "Timed out waiting for the Packet Tunnel to connect.",
+        "mode": "ne_packet_tunnel",
+        "providerBundleId": providerBundleId,
+      ])
+    }
+    timeout = timeoutWork
+    DispatchQueue.main.asyncAfter(deadline: .now() + 30, execute: timeoutWork)
+
+    do {
+      try connection.startVPNTunnel(options: nil)
+    } catch {
+      finish(
+        FlutterError(
+          code: "vpn_start_failed",
+          message: error.localizedDescription,
+          details: nil
+        )
+      )
+    }
+  }
+
+  private static func statusPayload(for connection: NEVPNConnection) -> [String: Any] {
+    var payload: [String: Any] = [
+      "mode": "ne_packet_tunnel",
+      "platform": "ios",
+      "providerBundleId": providerBundleId,
+    ]
+    switch connection.status {
+    case .invalid:
+      payload["state"] = "failed"
+      payload["message"] = "Packet Tunnel configuration is unavailable."
+    case .disconnected:
+      payload["state"] = "disconnected"
+      payload["message"] = "Packet Tunnel is disconnected."
+    case .connecting, .reasserting:
+      payload["state"] = "connecting"
+    case .connected:
+      payload["state"] = "connected"
+    case .disconnecting:
+      payload["state"] = "disconnecting"
+    @unknown default:
+      payload["state"] = "failed"
+      payload["message"] = "Unknown Packet Tunnel state."
+    }
+    return payload
   }
 
   private static func applicationSupportPath() -> String {

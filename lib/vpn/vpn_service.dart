@@ -7,7 +7,7 @@ import 'xray_engine.dart';
 ///
 /// Platform channel: `com.andgroupco.andvpn/vpn`
 /// - Android: permission + TUN; engine process when binary dropped
-/// - iOS: NE stub — Packet Tunnel entitlement **not claimed done**
+/// - iOS: NE manager/extension wired; Packet Tunnel entitlement + engine still pending
 class VpnService {
   VpnService({
     VpnPlatform? platform,
@@ -36,10 +36,10 @@ class VpnService {
     }
   }
 
-  /// Requests OS VPN permission (Android VpnService.prepare / iOS NE stub).
+  /// Prepares OS VPN authorization (Android VpnService.prepare / iOS NE manager).
   Future<bool> requestVpnPermission() => _platform.requestVpnPermission();
 
-  /// Starts the native tunnel (Android TUN / iOS ne_not_wired).
+  /// Starts the native tunnel (Android TUN / iOS Packet Tunnel provider).
   Future<Map<String, dynamic>> startNativeTunnel({
     required String protocol,
     required String config,

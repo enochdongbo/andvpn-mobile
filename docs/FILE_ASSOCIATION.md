@@ -15,7 +15,7 @@ Native `IncomingShare` reads the URI / text and Flutter `IncomingImportService` 
 
 ### Test after install
 
-1. **Uninstall** any older AndVPN APK once (clears stale associations + Flutter icon), then install `AndVPN-0.2.1-android.apk`.
+1. **Uninstall** any older AndVPN APK once (clears stale associations + Flutter icon), then install the matching `AndVPN-0.2.2-android-armeabi-v7a.apk` or `AndVPN-0.2.2-android-arm64-v8a.apk`.
 2. Confirm launcher shows the **AndVPN shield**, not the Flutter logo.
 3. Download or copy a `.andvpn` JSON profile to Downloads.
 4. In Files / Downloads → tap the file → **Open with** → **AndVPN** (AndVPN shield icon).

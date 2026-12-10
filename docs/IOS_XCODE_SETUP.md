@@ -8,10 +8,10 @@ IPA download links on the public download page until a real IPA exists.
 
 | Artifact | Where | Notes |
 |---|---|---|
-| Flutter UI + MethodChannel stub | this repo | Builds on CI (`flutter test` / analyze) |
-| Packet Tunnel Swift scaffold | `ios/PacketTunnelStub/` | Not wired into `Runner.xcodeproj` yet |
-| Entitlements templates | `*.entitlements.example` | Copy in Xcode after App ID capability |
-| Extension Info.plist template | `Info.plist.example` | Merge into NE target |
+| Flutter UI + MethodChannel | this repo | Manager lifecycle is wired; no packet engine yet |
+| Packet Tunnel extension target | `ios/Runner.xcodeproj` | Embedded in Runner; provider fails closed |
+| Entitlements | Runner + extension `.entitlements` | Apple capability approval and profiles still required |
+| Extension Info.plist | `ios/PacketTunnelStub/Info.plist` | Packet Tunnel extension point configured |
 | This checklist | docs | Exact human steps |
 
 You **cannot** invent a signed IPA on Windows.
@@ -28,41 +28,33 @@ You **cannot** invent a signed IPA on Windows.
 5. Certificates, Identifiers & Profiles (developer.apple.com):
    - App ID Runner → **Network Extensions → Packet Tunnel**
    - New App ID `com.andgroupco.andvpnMobile.packet-tunnel` → same capability
-   - App Group `group.com.andgroupco.andvpn` on **both**
    - Development + Distribution profiles for both App IDs
-6. Xcode → File → New → Target → **Network Extension → Packet Tunnel Provider**
-   - Product Name: `AndVpnPacketTunnel`
-   - Bundle ID: `com.andgroupco.andvpnMobile.packet-tunnel`
-7. Replace generated provider with
-   [`ios/PacketTunnelStub/PacketTunnelProvider.swift`](../ios/PacketTunnelStub/PacketTunnelProvider.swift)
-8. Merge keys from
-   [`ios/PacketTunnelStub/Info.plist.example`](../ios/PacketTunnelStub/Info.plist.example)
-9. Apply entitlements:
-   - Runner: copy [`Runner.entitlements.example`](../ios/Runner/Runner.entitlements.example)
-     → `Runner/Runner.entitlements` and set CODE_SIGN_ENTITLEMENTS
-   - Extension: copy
-     [`AndVpnPacketTunnel.entitlements.example`](../ios/PacketTunnelStub/AndVpnPacketTunnel.entitlements.example)
-10. Flip MethodChannel: stop returning `ne_not_wired`; call
-    `VpnMethodChannel.loadOrCreateManager`, `saveToPreferences`, then
-    `manager.connection.startVPNTunnel(options:)`.
-11. Drop ABI-thinned engine into the **extension** target (see
+6. Confirm the existing `AndVpnPacketTunnel` target is embedded in Runner and
+    uses `PacketTunnelStub/Info.plist`.
+7. Keep the existing entitlement file paths in Build Settings; Apple must approve
+    the Packet Tunnel capability and provisioning profiles must include it. An
+    App Group is not currently used.
+8. The MethodChannel manager lifecycle is already wired. The extension currently
+    fails before changing routes because there is no packet engine.
+9. Drop an ABI-thinned iOS-compatible engine into the **extension** target (see
     [`ENGINE_DROP.md`](ENGINE_DROP.md)).
-12. Archive → Organizer → Distribute → App Store Connect / Ad Hoc.
-13. Optional: attach `AndVPN-<ver>-ios.ipa` to GitHub Releases **only after**
+10. Build on a Mac with the iOS Xcode platform installed; archive → Organizer →
+     Distribute → App Store Connect / Ad Hoc only after signing prerequisites pass.
+11. Optional: attach `AndVPN-<ver>-ios.ipa` to GitHub Releases **only after**
     it exists; keep the public download page as “NE pending” until then.
 
-## Build without NE (UI-only smoke on Mac)
+## Unsigned build smoke on Mac
 
 ```bash
 flutter build ios --no-codesign \
   --dart-define=ANDVPN_API_BASE_URL=https://vpn.andgroupco.com \
-  --dart-define=ANDVPN_APP_VERSION=0.2.1
+  --dart-define=ANDVPN_APP_VERSION=0.2.2
 ```
 
-`--no-codesign` proves the Runner compiles; it is **not** an installable IPA.
+`--no-codesign` checks Runner and extension compilation; it is **not** an
+installable IPA or proof that Apple has approved the requested entitlement.
 
 ## CI notes
 
-Ubuntu CI cannot produce iOS archives. Keep Linux CI on analyze/test/engine
-hygiene. Optional future: `macos-latest` job with `flutter build ios --no-codesign`
-(no secrets required). See [`CI_IOS.md`](CI_IOS.md).
+The workflow runs analyze/test/engine hygiene on Ubuntu and builds the unsigned
+iOS app plus Packet Tunnel extension on `macos-latest`; see [`CI_IOS.md`](CI_IOS.md).

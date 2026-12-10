@@ -1,16 +1,9 @@
 // Example release size controls — applied when `flutter create` generates android/.
-// Keep engines under jniLibs/<abi>/ only for ABIs you ship.
+// Keep engines under jniLibs/<abi>/ only for ABIs you ship. For APKs, select the
+// supported ABIs with Flutter's --split-per-abi and --target-platform options.
 
 android {
-    defaultConfig {
-        ndk {
-            // Release: prefer arm64 + armeabi-v7a. Add x86_64 for emulator debug only.
-            abiFilters += listOf("armeabi-v7a", "arm64-v8a")
-        }
-    }
-
     // Prefer App Bundle on Play — Play serves per-ABI splits.
-    // Avoid assembling a universal APK that embeds every engine arch.
     bundle {
         abi { enableSplit = true }
         density { enableSplit = true }

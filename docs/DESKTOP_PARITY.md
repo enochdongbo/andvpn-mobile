@@ -1,6 +1,6 @@
 # Desktop → Mobile parity checklist
 
-Walkthrough of **andvpn-desktop** screens/actions vs **andvpn-mobile** 0.2.1+.
+Walkthrough of **andvpn-desktop** screens/actions vs **andvpn-mobile** 0.2.2+.
 
 Legend: ✅ shipped · ◐ partial · ❌ desktop-only / blocked
 

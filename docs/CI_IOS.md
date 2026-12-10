@@ -1,12 +1,13 @@
-# iOS CI notes (no Apple account required)
+# iOS CI (no Apple account required)
 
-Linux GitHub Actions (current `ci.yml`) already covers:
+GitHub Actions covers:
 
 - `flutter analyze`
 - `flutter test`
 - no committed engine binaries
+- unsigned iOS app + embedded Packet Tunnel extension build on `macos-latest`
 
-## What CI cannot do without Mac + secrets
+## What CI cannot do without Apple credentials
 
 | Goal | Needs |
 |---|---|
@@ -14,20 +15,7 @@ Linux GitHub Actions (current `ci.yml`) already covers:
 | Signed IPA / TestFlight | Apple certs, profiles, App Store Connect API key |
 | Network Extension entitlement check | Paid Developer Program + App ID capability |
 
-## Optional future job (unsigned compile only)
-
-```yaml
-  ios-unsigned:
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: "3.50.1"
-          channel: stable
-      - run: flutter pub get
-      - run: flutter build ios --no-codesign --dart-define=ANDVPN_APP_VERSION=0.2.1
-```
+## `ios-unsigned` job
 
 Do **not** upload unsigned products as “releases”. Keep IPA publish as a
 manual Mac step documented in [`IOS_XCODE_SETUP.md`](IOS_XCODE_SETUP.md).
@@ -39,4 +27,5 @@ flutter build ios --no-codesign
 # or open ios/Runner.xcworkspace and build Runner (Debug)
 ```
 
-NE target wiring is still a human Xcode step — CI will not invent entitlements.
+The NE target is wired, but CI cannot grant Apple entitlements or provide an
+engine. Local Mac builds also require the matching iOS platform component.

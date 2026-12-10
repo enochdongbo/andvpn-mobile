@@ -75,7 +75,10 @@ See [`scripts/drop_test_engine.md`](../scripts/drop_test_engine.md). Minimal rea
 
 ## iOS
 
-Engines run **inside** the Packet Tunnel extension. Scaffold under `ios/PacketTunnelStub/`. Hard blockers: Apple Network Extension entitlement, Xcode NE target, thinned engine — [`APPLE_NETWORK_EXTENSION.md`](APPLE_NETWORK_EXTENSION.md).
+Engines run **inside** the Packet Tunnel extension. The target is wired under
+`ios/PacketTunnelStub/`; remaining blockers are Apple Network Extension
+entitlement approval, matching profiles, and a thinned iOS engine —
+[`APPLE_NETWORK_EXTENSION.md`](APPLE_NETWORK_EXTENSION.md).
 
 ## Packaging (local / CI — never commit binaries)
 

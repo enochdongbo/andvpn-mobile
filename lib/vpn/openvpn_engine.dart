@@ -8,10 +8,11 @@ import 'vpn_platform.dart';
 ///
 /// ## Stub
 /// - No binary → TUN stub (no default route)
-/// - iOS returns `ne_not_wired` until Packet Tunnel + entitlement land
+/// - iOS Packet Tunnel remains fail-closed until entitlement + engine are available
 /// See docs/ENGINE_DROP.md.
 class OpenVpnEngine implements VpnEngine {
-  OpenVpnEngine({VpnPlatform? platform}) : _platform = platform ?? VpnPlatform();
+  OpenVpnEngine({VpnPlatform? platform})
+      : _platform = platform ?? VpnPlatform();
 
   final VpnPlatform _platform;
 
@@ -45,8 +46,8 @@ class OpenVpnEngine implements VpnEngine {
 
   @override
   Future<VpnStatus> disconnect() async {
-    await _platform.stopTunnel();
-    _status = VpnStatus.disconnected;
+    final raw = await _platform.stopTunnel();
+    _status = vpnStatusFromNative(raw, protocol: 'OPENVPN');
     return _status;
   }
 

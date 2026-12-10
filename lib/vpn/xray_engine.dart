@@ -8,7 +8,7 @@ import 'vpn_platform.dart';
 ///
 /// ## Stub
 /// - No binary → TUN stub (no default route)
-/// - iOS returns `ne_not_wired` until Packet Tunnel + entitlement land
+/// - iOS Packet Tunnel remains fail-closed until entitlement + engine are available
 /// See docs/ENGINE_DROP.md.
 class XrayEngine implements VpnEngine {
   XrayEngine({VpnPlatform? platform}) : _platform = platform ?? VpnPlatform();
@@ -45,8 +45,8 @@ class XrayEngine implements VpnEngine {
 
   @override
   Future<VpnStatus> disconnect() async {
-    await _platform.stopTunnel();
-    _status = VpnStatus.disconnected;
+    final raw = await _platform.stopTunnel();
+    _status = vpnStatusFromNative(raw, protocol: 'V2RAY');
     return _status;
   }
 
