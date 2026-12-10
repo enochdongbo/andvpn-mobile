@@ -5,6 +5,7 @@ import '../../config/app_version.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/update_checker.dart';
 import '../../vpn/vpn_service.dart';
+import '../../widgets/update_prompt.dart';
 
 /// About — desktop Settings → About parity (company, privileges stub, updates).
 class AboutPage extends StatelessWidget {
@@ -22,6 +23,7 @@ class AboutPage extends StatelessWidget {
   Future<void> _checkUpdates(BuildContext context) async {
     final t = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final theme = Theme.of(context);
     messenger.showSnackBar(SnackBar(content: Text(t.updateChecking)));
     final phase = await updates.check(userInitiated: true);
     if (!context.mounted) return;
@@ -41,10 +43,27 @@ class AboutPage extends StatelessWidget {
     if (phase == UpdatePhase.available) {
       messenger.showSnackBar(
         SnackBar(
-          content: Text(msg),
-          action: SnackBarAction(
-            label: t.updateMarqueeTap,
-            onPressed: onInstallUpdate,
+          content: UpdatePrompt(
+            version: updates.remoteVersion,
+            onUpdate: () {
+              messenger.hideCurrentSnackBar();
+              onInstallUpdate();
+            },
+            onLater: () {
+              updates.dismiss();
+              messenger.hideCurrentSnackBar();
+            },
+          ),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: theme.colorScheme.surface,
+          duration: const Duration(seconds: 12),
+          margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(
+              color: theme.colorScheme.outline.withValues(alpha: 0.35),
+            ),
           ),
         ),
       );
@@ -102,11 +121,11 @@ class AboutPage extends StatelessWidget {
           const Divider(height: 1),
           ListTile(
             title: Text(t.settingsApi),
-            subtitle: Text(ApiConfig.apiBaseUrl),
+            subtitle: const Text(ApiConfig.apiBaseUrl),
           ),
           ListTile(
             title: Text(t.settingsVersion),
-            subtitle: Text('AndVPN Mobile v${AppVersion.current}'),
+            subtitle: const Text('AndVPN Mobile v${AppVersion.current}'),
           ),
           ListTile(
             title: Text(t.settingsProtocols),

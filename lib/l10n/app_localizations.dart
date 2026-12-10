@@ -294,6 +294,7 @@ class AppLocalizations {
           'Allow the OS to start the tunnel when needed (platform-dependent).',
       'settingsProtocols': 'Protocols',
       'updateLater': 'Later',
+      'updateNow': 'Update',
       'updateMarqueeTap': 'Download and install update',
       'updateChecking': 'Checking for updates…',
       'updateUpToDate': 'You are on the latest version.',
@@ -564,6 +565,7 @@ class AppLocalizations {
       'settingsOnDemandHint': '允许系统在需要时启动隧道（取决于平台）。',
       'settingsProtocols': '协议',
       'updateLater': '稍后',
+      'updateNow': '立即更新',
       'updateMarqueeTap': '下载并安装更新',
       'updateChecking': '正在检查更新…',
       'updateUpToDate': '已是最新版本。',
@@ -861,6 +863,7 @@ class AppLocalizations {
           'Autoriser l’OS à démarrer le tunnel si besoin (selon la plateforme).',
       'settingsProtocols': 'Protocoles',
       'updateLater': 'Plus tard',
+      'updateNow': 'Mettre à jour',
       'updateMarqueeTap': 'Télécharger et installer la mise à jour',
       'updateChecking': 'Recherche de mises à jour…',
       'updateUpToDate': 'Vous utilisez la dernière version.',
@@ -1150,6 +1153,7 @@ class AppLocalizations {
   String get settingsOnDemandHint => _t('settingsOnDemandHint');
   String get settingsProtocols => _t('settingsProtocols');
   String get updateLater => _t('updateLater');
+  String get updateNow => _t('updateNow');
   String get updateMarqueeTap => _t('updateMarqueeTap');
   String get updateChecking => _t('updateChecking');
   String get updateUpToDate => _t('updateUpToDate');
