@@ -189,7 +189,11 @@ class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
               onScanQr: _openScanQr,
             ),
             ConfigsPage(store: _store, api: _api),
-            ServersPage(store: _store),
+            ServersPage(
+              store: _store,
+              api: _api,
+              visible: _index == 2,
+            ),
             SettingsPage(
               localeOverride: _localeOverride,
               onLocaleChanged: (locale) =>

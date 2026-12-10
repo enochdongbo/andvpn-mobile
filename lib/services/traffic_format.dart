@@ -31,12 +31,20 @@ class TrafficStats {
     required this.available,
     this.rxRateBps = 0,
     this.txRateBps = 0,
+    this.rxTodayBytes,
+    this.txTodayBytes,
+    this.rxPackets,
+    this.txPackets,
   });
 
   final int rxBytes;
   final int txBytes;
   final int rxRateBps;
   final int txRateBps;
+  final int? rxTodayBytes;
+  final int? txTodayBytes;
+  final int? rxPackets;
+  final int? txPackets;
   final bool available;
 
   static const zero = TrafficStats(
@@ -52,11 +60,21 @@ class TrafficStats {
       return 0;
     }
 
+    int? asOptionalNonNegativeInt(dynamic value) {
+      if (value is! num) return null;
+      final parsed = value.toInt();
+      return parsed < 0 ? null : parsed;
+    }
+
     return TrafficStats(
       rxBytes: asInt(raw['rxBytes']),
       txBytes: asInt(raw['txBytes']),
       rxRateBps: asInt(raw['rxRateBps']),
       txRateBps: asInt(raw['txRateBps']),
+      rxTodayBytes: asOptionalNonNegativeInt(raw['rxTodayBytes']),
+      txTodayBytes: asOptionalNonNegativeInt(raw['txTodayBytes']),
+      rxPackets: asOptionalNonNegativeInt(raw['rxPackets']),
+      txPackets: asOptionalNonNegativeInt(raw['txPackets']),
       available: raw['available'] == true,
     );
   }

@@ -45,6 +45,8 @@ class AppLocalizations {
       'homeHeartbeatOn': 'Heartbeat active',
       'homeTraffic': 'Data usage',
       'homeTrafficStub': 'Counters appear when the tunnel reports traffic.',
+      'homeTrafficDetailsNote':
+          'Today and packet totals appear when the tunnel provides them.',
       'homeTrafficLive': 'Live from tunnel',
       'homeDownload': 'Download',
       'homeUpload': 'Upload',
@@ -58,6 +60,8 @@ class AppLocalizations {
       'connectReceived': 'Received',
       'connectSent': 'Sent',
       'connectSession': 'This connection',
+      'connectToday': 'Today',
+      'connectPackets': 'Packets',
       'connectPrivacy': 'Privacy Policy',
       'connectSwitchToV2Ray': 'Switch to V2Ray & Connect',
       'protocolChoose': 'Choose protocol',
@@ -65,9 +69,16 @@ class AppLocalizations {
       'protocolPlanned': 'Not in this profile',
       'serversTitle': 'Locations',
       'serversSubtitle':
-          'Servers come from your imported .andvpn. Until then the list stays empty.',
+          'Profile servers are selectable. The live catalog is informational; a primary-host placeholder is shown if unavailable.',
       'serversNeedProfile': 'Import and select a profile to see its servers.',
       'serversEmpty': 'No servers yet — import a config in Profiles.',
+      'serversPrimaryPlaceholder': 'Primary Server',
+      'serversFallbackNotice':
+          'Showing the primary-host fallback used by desktop when no live list is available.',
+      'serversApiOnlyNotice':
+          'Live catalog only. Import a profile to select a server.',
+      'serversLoadError': 'Could not load live locations',
+      'serversRefresh': 'Refresh locations',
       'serversCurrent': 'Current',
       'serversLoad': 'Load',
       'configsSubtitle':
@@ -311,6 +322,7 @@ class AppLocalizations {
       'homeHeartbeatOn': '心跳运行中',
       'homeTraffic': '流量使用',
       'homeTrafficStub': '隧道上报计数后显示流量。',
+      'homeTrafficDetailsNote': '隧道提供时显示今日流量和数据包总数。',
       'homeTrafficLive': '隧道实时',
       'homeDownload': '下载',
       'homeUpload': '上传',
@@ -324,15 +336,22 @@ class AppLocalizations {
       'connectReceived': '接收',
       'connectSent': '发送',
       'connectSession': '本次连接',
+      'connectToday': '今日',
+      'connectPackets': '数据包',
       'connectPrivacy': '隐私政策',
       'connectSwitchToV2Ray': '切换到 V2Ray 并连接',
       'protocolChoose': '选择协议',
       'protocolConfigured': '此配置已包含',
       'protocolPlanned': '此配置未包含',
       'serversTitle': '节点',
-      'serversSubtitle': '服务器来自已导入的 .andvpn。未导入前列表为空。',
+      'serversSubtitle': '配置中的服务器可供选择。实时目录仅供参考；不可用时显示主机占位项。',
       'serversNeedProfile': '导入并选择配置后可查看服务器列表。',
       'serversEmpty': '暂无服务器 — 请在配置中导入。',
+      'serversPrimaryPlaceholder': '主服务器',
+      'serversFallbackNotice': '无实时列表时显示桌面端使用的主机占位项。',
+      'serversApiOnlyNotice': '当前仅显示实时目录。导入配置后才能选择服务器。',
+      'serversLoadError': '无法加载实时位置',
+      'serversRefresh': '刷新位置',
       'serversCurrent': '当前',
       'serversLoad': '负载',
       'configsSubtitle': '每次导入的 .andvpn 都保存在本机，可随时切换。',
@@ -562,6 +581,8 @@ class AppLocalizations {
       'homeHeartbeatOn': 'Heartbeat actif',
       'homeTraffic': 'Utilisation des données',
       'homeTrafficStub': 'Compteurs visibles quand le tunnel les rapporte.',
+      'homeTrafficDetailsNote':
+          'Les totaux du jour et des paquets apparaissent si le tunnel les fournit.',
       'homeTrafficLive': 'En direct du tunnel',
       'homeDownload': 'Téléchargement',
       'homeUpload': 'Envoi',
@@ -575,6 +596,8 @@ class AppLocalizations {
       'connectReceived': 'Reçu',
       'connectSent': 'Envoyé',
       'connectSession': 'Cette connexion',
+      'connectToday': 'Aujourd’hui',
+      'connectPackets': 'Paquets',
       'connectPrivacy': 'Politique de confidentialité',
       'connectSwitchToV2Ray': 'Passer à V2Ray et connecter',
       'protocolChoose': 'Choisir le protocole',
@@ -582,9 +605,16 @@ class AppLocalizations {
       'protocolPlanned': 'Absent de ce profil',
       'serversTitle': 'Emplacements',
       'serversSubtitle':
-          'Les serveurs viennent de votre .andvpn importé. Sinon la liste reste vide.',
+          'Les serveurs du profil sont sélectionnables. Le catalogue en direct est informatif ; un hôte principal de secours apparaît si nécessaire.',
       'serversNeedProfile': 'Importez et sélectionnez un profil pour voir ses serveurs.',
       'serversEmpty': 'Aucun serveur — importez un profil.',
+      'serversPrimaryPlaceholder': 'Serveur principal',
+      'serversFallbackNotice':
+          'Hôte de secours utilisé par la version bureau si aucun catalogue en direct n’est disponible.',
+      'serversApiOnlyNotice':
+          'Catalogue en direct uniquement. Importez un profil pour sélectionner un serveur.',
+      'serversLoadError': 'Impossible de charger les emplacements',
+      'serversRefresh': 'Actualiser les emplacements',
       'serversCurrent': 'Actuel',
       'serversLoad': 'Charge',
       'configsSubtitle':
@@ -837,6 +867,7 @@ class AppLocalizations {
   String get homeHeartbeatOn => _t('homeHeartbeatOn');
   String get homeTraffic => _t('homeTraffic');
   String get homeTrafficStub => _t('homeTrafficStub');
+  String get homeTrafficDetailsNote => _t('homeTrafficDetailsNote');
   String get homeTrafficLive => _t('homeTrafficLive');
   String get homeDownload => _t('homeDownload');
   String get homeUpload => _t('homeUpload');
@@ -851,6 +882,8 @@ class AppLocalizations {
   String get connectReceived => _t('connectReceived');
   String get connectSent => _t('connectSent');
   String get connectSession => _t('connectSession');
+  String get connectToday => _t('connectToday');
+  String get connectPackets => _t('connectPackets');
   String get connectPrivacy => _t('connectPrivacy');
   String get connectSwitchToV2Ray => _t('connectSwitchToV2Ray');
   String get protocolChoose => _t('protocolChoose');
@@ -860,6 +893,11 @@ class AppLocalizations {
   String get serversSubtitle => _t('serversSubtitle');
   String get serversNeedProfile => _t('serversNeedProfile');
   String get serversEmpty => _t('serversEmpty');
+  String get serversPrimaryPlaceholder => _t('serversPrimaryPlaceholder');
+  String get serversFallbackNotice => _t('serversFallbackNotice');
+  String get serversApiOnlyNotice => _t('serversApiOnlyNotice');
+  String get serversLoadError => _t('serversLoadError');
+  String get serversRefresh => _t('serversRefresh');
   String get serversCurrent => _t('serversCurrent');
   String get serversLoad => _t('serversLoad');
   String get configsSubtitle => _t('configsSubtitle');

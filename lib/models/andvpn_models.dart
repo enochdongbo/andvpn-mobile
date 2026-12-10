@@ -87,6 +87,16 @@ class AndVpnServerInfo {
   final bool isCurrent;
 
   factory AndVpnServerInfo.fromJson(Map<String, dynamic> json) {
+    final rawProtocols = json['protocols'];
+    final protocols = switch (rawProtocols) {
+      List<dynamic> values => values.map((value) => value.toString()).toList(),
+      Map<dynamic, dynamic> values => values.entries
+          .where((entry) => entry.value != null)
+          .map((entry) => _serverProtocolName(entry.key.toString()))
+          .toList(),
+      _ => const <String>[],
+    };
+
     return AndVpnServerInfo(
       id: (json['id'] as String?) ?? '',
       name: (json['name'] as String?) ?? '',
@@ -95,10 +105,7 @@ class AndVpnServerInfo {
       flag: (json['flag'] as String?) ?? '',
       endpoint: json['endpoint'] as String?,
       load: (json['load'] as num?)?.toInt() ?? 0,
-      protocols: (json['protocols'] as List<dynamic>?)
-              ?.map((e) => e.toString())
-              .toList() ??
-          const [],
+      protocols: protocols,
       isCurrent: (json['isCurrent'] as bool?) ?? false,
     );
   }
@@ -114,6 +121,26 @@ class AndVpnServerInfo {
         'protocols': protocols,
         'isCurrent': isCurrent,
       };
+}
+
+String _serverProtocolName(String value) {
+  switch (value.toLowerCase()) {
+      case 'wireguard':
+        return 'WIREGUARD';
+      case 'openvpn':
+        return 'OPENVPN';
+      case 'ipsec':
+      case 'ikev2':
+        return 'IPSEC';
+      case 'softether':
+        return 'SOFTETHER';
+      case 'openconnect':
+        return 'OPENCONNECT';
+      case 'v2ray':
+        return 'V2RAY';
+      default:
+        return value.toUpperCase();
+  }
 }
 
 class AndVpnConnectionMeta {

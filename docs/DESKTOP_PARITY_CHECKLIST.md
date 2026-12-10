@@ -3,7 +3,7 @@
 Source walkthrough: `andvpn-desktop` (Vue + Tauri) vs `andvpn-mobile` (Flutter).  
 Statuses: **Done** · **Partial** · **Missing** · **Blocked** (platform / desktop-only; UI stub noted when present).
 
-Counts (after mobile settings/share pass): **Done 91** · **Partial 11** · **Missing 0** · **Blocked 6**
+Counts (after mobile settings/share pass): **Done 92** · **Partial 10** · **Missing 0** · **Blocked 6**
 
 Layout rule: mobile mirrors desktop information architecture and Connect/Profiles/Servers/Settings chrome (brand-row actions, connect orb, chips under orb, settings hub groups) — not a different product IA.
 
@@ -19,7 +19,7 @@ Layout rule: mobile mirrors desktop information architecture and Connect/Profile
 | L4 | Circular Connect/Disconnect orb | `_ConnectOrb` | Done | Primary CTA; no separate bottom bar button |
 | L5 | Protocol/server chips under orb | Selector chips | Done | Pill chips with uppercase labels |
 | L6 | Status chips (kill/DNS/routing) | Wrap chips | Done | |
-| L7 | Traffic panel + duration | Traffic strip | Done | Today/packets Partial (native) |
+| L7 | Traffic panel + duration | Traffic strip | Done | Session totals/rates; daily and packet fields render only when native reports them |
 | L8 | Subscription card + privacy/version foot | Connect foot | Done | |
 | L9 | Profiles toolbar (sort/ping/add) | AppBar actions + FAB | Done | |
 | L10 | Servers list rows (flag/load) | ServersPage | Done | |
@@ -55,13 +55,13 @@ Layout rule: mobile mirrors desktop information architecture and Connect/Profile
 | B9 | Kill / DNS / Routing chips | Status chips | Done | |
 | B10 | Traffic: rx/tx rates | Traffic panel | Done | |
 | B11 | Traffic: session totals | Traffic panel | Done | |
-| B12 | Traffic: today totals | Traffic panel | Partial | Shows session; today needs native day counters |
-| B13 | Traffic: packets | Traffic panel | Partial | Shown when native reports packets |
+| B12 | Traffic: today totals | Traffic panel | Partial | UI displays optional native counters; Android/iOS do not report daily totals yet |
+| B13 | Traffic: packets | Traffic panel | Partial | UI displays optional native counters; current Android/iOS channels do not report packet counts |
 | B14 | Subscription card (expiry) | SubscriptionCard | Done | |
 | B15 | Empty subscription → Import CTA | SubscriptionCard | Done | |
 | B16 | Privacy Policy foot link | Connect foot | Done | |
 | B17 | Version foot line | Connect foot | Done | |
-| B18 | V2Ray fallback button | Connect | Partial | Shown when protocol ≠ V2RAY; switches active protocol |
+| B18 | V2Ray fallback button | Connect | Partial | Offered after tunnel failure except setup/auth errors; native tunnel usability signal is limited |
 | B19 | Planned-protocol banner | Protocol picker labels | Partial | Chip uses planned/configured |
 | B20 | Tunnel health warn | — | Partial | Footnote covers Android/iOS honesty |
 | B21 | Window pin | — | Blocked | Desktop-only |
@@ -114,7 +114,7 @@ Layout rule: mobile mirrors desktop information architecture and Connect/Profile
 | F2 | Flag / name / location / protocols | List tiles | Done | |
 | F3 | Load label | Trailing load | Done | |
 | F4 | Current mark + select | selectServer | Done | |
-| F5 | Demo / API placeholder servers | Empty state | Partial | No demo list (honest empty) |
+| F5 | Demo / API placeholder servers | ServersPage + public catalog API | Done | Profile list first; API catalog second; desktop-equivalent primary-host fallback on failure; API rows are informational |
 
 ## G. Settings hub
 

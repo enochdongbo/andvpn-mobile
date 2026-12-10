@@ -28,12 +28,12 @@ Legend: ✅ shipped · ◐ partial · ❌ desktop-only / blocked
 | Add profile (+) | Add profile sheet | ✅ |
 | Connect / Disconnect | FilledButton + VpnService | ✅ |
 | Session duration | Live `mm:ss` / `h:mm:ss` | ✅ |
-| Traffic strip (rx/tx + rates) | `_TrafficStrip` | ✅ |
+| Traffic strip (session rx/tx + rates; optional today/packet fields) | `_TrafficStrip` | ✅ |
 | Kill switch / DNS / routing chips | Status chips | ✅ |
 | Heartbeat | SessionHeartbeat | ✅ |
 | Window pin | Desktop-only | ❌ |
 | Install-permission sheet | Desktop-only | ❌ |
-| V2Ray fallback banner | Not on mobile yet | ◐ |
+| V2Ray fallback after tunnel failure | Connect | ◐ (mobile hides setup/auth errors; no connected-but-unusable health signal yet) |
 
 ## Profiles
 
@@ -56,10 +56,10 @@ Legend: ✅ shipped · ◐ partial · ❌ desktop-only / blocked
 
 | Capability | Mobile | Status |
 |---|---|---|
-| List from active profile | ServersPage | ✅ |
+| Active-profile list; public API catalog; primary-host fallback | `ServersPage` | ✅ |
 | Flag / location / protocols / load | List tiles | ✅ |
 | Select current server | `ProfileStore.selectServer` | ✅ |
-| Demo servers when empty profile | Desktop has demo list | ◐ empty state only |
+| Live server catalog + primary-host fallback | `ServersPage` | ✅ (catalog informational; profile server selection remains profile-backed) |
 
 ## Settings hub
 

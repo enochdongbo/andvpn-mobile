@@ -8,7 +8,7 @@ Source: **andvpn-desktop**. Mobile is a **native Flutter client** of the same pr
 | Profiles tab (ping, sort, rename, share QR/URI/JSON) | **Profiles** tab | TCP ping, sort, rename; **Add profile** sheet (file / camera QR / QR image / paste+clipboard); share URI/JSON/QR/**export file** |
 | Connect QR + Add buttons | Connect row actions | Scan QR + Add profile (desktop parity) |
 | Open `.andvpn` from Files | Android intent-filters + iOS UTI | See [`FILE_ASSOCIATION.md`](FILE_ASSOCIATION.md) |
-| Servers tab | **Servers** tab + Connect server chip | Select current server on active profile |
+| Servers tab | **Servers** tab + Connect server chip | Active-profile servers are selectable; public catalog is informational; desktop-style primary-host fallback |
 | Protocol picker | Connect protocol chip | Protocol accents + configured/planned |
 | Settings hub + subpages | **Settings** hub (Network / App / About) | Tunnel / DNS / Routing / Subscription / Speed test / Advanced / Language / Appearance / About+updates |
 | Language + OS locale detect | `AppLocalizations` + override | en / zh / fr |
@@ -18,7 +18,7 @@ Source: **andvpn-desktop**. Mobile is a **native Flutter client** of the same pr
 | Profile disk store | `ProfileDisk` → `profiles.json` | Via MethodChannel `getDataDir` |
 | Bundled Xray / OpenVPN | Process when binary dropped; stub otherwise | See [`ENGINE_DROP.md`](ENGINE_DROP.md) |
 | Update marquee + Settings check | Top marquee + Settings “Check for updates” | GitHub Releases feed; opens release/Play URL |
-| Connect traffic strip | Home strip | Live when Android packet loop reports `available` |
+| Connect traffic strip | Home strip | Session totals/rates when reported; daily and packet counters display only when native provides them |
 | Brand tokens (blue `#2563eb`) | `AndVpnTheme` + `assets/branding/` | Aligned with desktop |
 
 ## API (existing web — do not rebuild)
@@ -42,7 +42,8 @@ See [`DESKTOP_PARITY.md`](DESKTOP_PARITY.md) for the full screen checklist.
 - Production engines bundled in CI (still drop-in)
 - iOS NE production path (Apple account blockers)
 - Desktop auto-updater install/restart (mobile uses Releases / Play)
-- Demo servers when profile has none; V2Ray fallback banner
+- Native daily/packet traffic counters (UI consumes them when available)
+- Connected-but-unusable tunnel health detection is not exposed by the mobile native bridge
 
 ## Size
 

@@ -14,7 +14,10 @@ class AndVpnApiClient {
     String? baseUrl,
     String? userAgent,
     HttpClient? httpClient,
-  })  : baseUrl = baseUrl ?? ApiConfig.apiBaseUrl,
+  })  : baseUrl = (baseUrl ?? ApiConfig.apiBaseUrl).replaceFirst(
+          RegExp(r'/+$'),
+          '',
+        ),
         userAgent = userAgent ?? ApiConfig.userAgent,
         _http = httpClient ?? HttpClient();
 
@@ -34,7 +37,57 @@ class AndVpnApiClient {
 
   String get sessionEndpoint => '$baseUrl/api/vpn/session';
 
-  Uri resolve(String path) => ApiConfig.uri(path);
+  Uri resolve(String path) {
+    final normalized = path.startsWith('/') ? path : '/$path';
+    return Uri.parse('$baseUrl$normalized');
+  }
+
+  /// Fetch the public location catalog; callers can fall back to a
+  /// clearly-labelled primary-host placeholder when the API is unavailable.
+  Future<List<AndVpnServerInfo>> listServers() async {
+    const timeout = Duration(seconds: 8);
+    final request = await _http.getUrl(resolve('/api/client/servers'))
+        .timeout(timeout);
+    request.headers.set(HttpHeaders.userAgentHeader, userAgent);
+    request.headers.set(HttpHeaders.acceptHeader, 'application/json');
+    request.followRedirects = false;
+
+    final response = await request.close().timeout(timeout);
+    final body = await response
+        .transform(utf8.decoder)
+        .join()
+        .timeout(timeout);
+    final status = response.statusCode;
+    if (status == 301 || status == 302 || status == 307 || status == 308) {
+      throw AndVpnApiException(
+        'Live server list redirected (HTTP $status); the catalog may require sign-in.',
+      );
+    }
+    if (status < 200 || status >= 300) {
+      throw AndVpnApiException('Live server list returned HTTP $status');
+    }
+
+    final decoded = jsonDecode(body);
+    if (decoded is! Map || decoded['servers'] is! List) {
+      throw AndVpnApiException('Live server list response is invalid');
+    }
+
+    final rawServers = decoded['servers'] as List<dynamic>;
+    return rawServers.indexed.map((entry) {
+      final (index, rawServer) = entry;
+      if (rawServer is! Map) {
+        throw AndVpnApiException(
+          'Live server list contains an invalid entry',
+        );
+      }
+      return AndVpnServerInfo.fromJson(
+        {
+          ...Map<String, dynamic>.from(rawServer),
+          'isCurrent': rawServer['isCurrent'] ?? index == 0,
+        },
+      );
+    }).toList();
+  }
 
   void close() => _http.close(force: true);
 

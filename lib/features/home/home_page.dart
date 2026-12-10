@@ -13,6 +13,7 @@ import '../../services/network_settings.dart';
 import '../../services/profile_store.dart';
 import '../../services/session_heartbeat.dart';
 import '../../services/traffic_format.dart';
+import '../../services/vpn_fallback.dart';
 import '../../theme/andvpn_theme.dart';
 import '../../vpn/vpn_engine.dart';
 import '../../vpn/vpn_service.dart';
@@ -52,6 +53,11 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   bool _busy = false;
   String? _sessionToken;
+  String? _connectFailure;
+  String? _connectFailureDeviceId;
+  String? _connectFailureProtocol;
+  String? _connectFailureServerId;
+  bool _tunnelConnectAttempted = false;
   TrafficStats _traffic = TrafficStats.zero;
   Timer? _trafficTimer;
   Timer? _durationTimer;
@@ -99,10 +105,12 @@ class _HomePageState extends State<HomePage> {
     if (mounted) {
       setState(() {
         _sessionToken = null;
+        _connectFailure = null;
         _busy = false;
       });
     } else {
       _sessionToken = null;
+      _connectFailure = null;
       _busy = false;
     }
   }
@@ -369,7 +377,7 @@ class _HomePageState extends State<HomePage> {
                                 value: active == null
                                     ? '—'
                                     : (_currentServer(active)?.name ??
-                                        t.serversEmpty),
+                                        t.serversPrimaryPlaceholder),
                                 onTap: active == null
                                     ? () => widget.onOpenServers?.call()
                                     : () => _pickServer(context, active),
@@ -402,10 +410,16 @@ class _HomePageState extends State<HomePage> {
                           ),
                         ],
                         if (active != null &&
-                            _protocolOf(active).toUpperCase() != 'V2RAY' &&
-                            active.protocolIds
-                                .map((e) => e.toUpperCase())
-                                .contains('V2RAY')) ...[
+                            _connectFailure != null &&
+                            _connectFailureDeviceId == active.deviceId &&
+                            _connectFailureProtocol == _protocolOf(active) &&
+                            _connectFailureServerId ==
+                                _currentServer(active)?.id &&
+                            shouldOfferV2RayFallback(
+                              protocol: _protocolOf(active),
+                              message: _connectFailure!,
+                              configuredProtocols: active.protocolIds,
+                            )) ...[
                           const SizedBox(height: 8),
                           Center(
                             child: TextButton(
@@ -511,6 +525,11 @@ class _HomePageState extends State<HomePage> {
     }
 
     setState(() => _busy = true);
+    _connectFailure = null;
+    _connectFailureDeviceId = null;
+    _connectFailureProtocol = null;
+    _connectFailureServerId = null;
+    _tunnelConnectAttempted = false;
     _setTunnelFlag(true);
     final protocol = _protocolOf(active);
     final entry = active.preferredProtocol;
@@ -540,6 +559,7 @@ class _HomePageState extends State<HomePage> {
       );
       sessionToken = session.sessionToken;
 
+      _tunnelConnectAttempted = true;
       final status = await widget.vpn.connect(
         protocol: protocol,
         config: entry?.config ?? '',
@@ -581,6 +601,14 @@ class _HomePageState extends State<HomePage> {
       } catch (_) {/* best-effort */}
       if (!mounted) return;
       final errorMessage = e is StateError ? e.message : e.toString();
+      if (_tunnelConnectAttempted) {
+        setState(() {
+          _connectFailure = errorMessage;
+          _connectFailureDeviceId = active.deviceId;
+          _connectFailureProtocol = protocol;
+          _connectFailureServerId = _currentServer(active)?.id;
+        });
+      }
       ScaffoldMessenger.of(this.context).showSnackBar(
         SnackBar(content: Text('${t.homeSessionFail}: $errorMessage')),
       );
@@ -783,7 +811,14 @@ class _TrafficStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final stubNote = !stats.available;
+    final note = !stats.available
+        ? t.homeTrafficStub
+        : stats.rxTodayBytes == null ||
+                stats.txTodayBytes == null ||
+                stats.rxPackets == null ||
+                stats.txPackets == null
+            ? t.homeTrafficDetailsNote
+            : '';
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -816,10 +851,10 @@ class _TrafficStrip extends StatelessWidget {
               ),
             ],
           ),
-          if (stubNote) ...[
+          if (note.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(
-              t.homeTrafficStub,
+              note,
               style: theme.textTheme.labelSmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -831,18 +866,28 @@ class _TrafficStrip extends StatelessWidget {
               Expanded(
                 child: _TrafficCell(
                   label: '↓ ${t.connectReceived}',
-                  total: formatDataBytes(stats.rxBytes),
+                  total: stats.available
+                      ? formatDataBytes(stats.rxBytes)
+                      : '—',
                   rate: stats.available ? formatRate(stats.rxRateBps) : '—',
-                  caption: t.connectSession,
+                  details: [
+                    '${t.connectToday}: ${_optionalBytes(stats.rxTodayBytes)}',
+                    '${t.connectPackets}: ${_optionalCount(stats.rxPackets)}',
+                  ],
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: _TrafficCell(
                   label: '↑ ${t.connectSent}',
-                  total: formatDataBytes(stats.txBytes),
+                  total: stats.available
+                      ? formatDataBytes(stats.txBytes)
+                      : '—',
                   rate: stats.available ? formatRate(stats.txRateBps) : '—',
-                  caption: t.connectSession,
+                  details: [
+                    '${t.connectToday}: ${_optionalBytes(stats.txTodayBytes)}',
+                    '${t.connectPackets}: ${_optionalCount(stats.txPackets)}',
+                  ],
                 ),
               ),
             ],
@@ -851,6 +896,12 @@ class _TrafficStrip extends StatelessWidget {
       ),
     );
   }
+
+  String _optionalBytes(int? bytes) =>
+      stats.available && bytes != null ? formatDataBytes(bytes) : '—';
+
+  String _optionalCount(int? count) =>
+      stats.available && count != null ? count.toString() : '—';
 }
 
 class _TrafficCell extends StatelessWidget {
@@ -858,13 +909,13 @@ class _TrafficCell extends StatelessWidget {
     required this.label,
     required this.total,
     required this.rate,
-    this.caption,
+    required this.details,
   });
 
   final String label;
   final String total;
   final String rate;
-  final String? caption;
+  final List<String> details;
 
   @override
   Widget build(BuildContext context) {
@@ -891,13 +942,6 @@ class _TrafficCell extends StatelessWidget {
             ),
           ],
         ),
-        if (caption != null)
-          Text(
-            caption!,
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
         const SizedBox(height: 2),
         Text(
           total,
@@ -905,6 +949,16 @@ class _TrafficCell extends StatelessWidget {
             fontWeight: FontWeight.w700,
           ),
         ),
+        const SizedBox(height: 3),
+        for (final detail in details)
+          Text(
+            detail,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
       ],
     );
   }

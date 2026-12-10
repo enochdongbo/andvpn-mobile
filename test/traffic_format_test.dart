@@ -36,6 +36,32 @@ void main() {
     expect(live.txBytes, 50);
   });
 
+  test(
+      'TrafficStats parses optional daily and packet counters without fabricating them',
+      () {
+    final absent = TrafficStats.fromNative({
+      'rxBytes': 100,
+      'txBytes': 50,
+      'available': true,
+    });
+    expect(absent.rxTodayBytes, isNull);
+    expect(absent.txPackets, isNull);
+
+    final reported = TrafficStats.fromNative({
+      'rxBytes': 100,
+      'txBytes': 50,
+      'rxTodayBytes': 80,
+      'txTodayBytes': 40,
+      'rxPackets': 12,
+      'txPackets': 9,
+      'available': true,
+    });
+    expect(reported.rxTodayBytes, 80);
+    expect(reported.txTodayBytes, 40);
+    expect(reported.rxPackets, 12);
+    expect(reported.txPackets, 9);
+  });
+
   test('VpnPlatform getTrafficStats maps channel stub', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
     const channel = MethodChannel('com.andgroupco.andvpn/vpn');
