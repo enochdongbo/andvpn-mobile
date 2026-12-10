@@ -81,8 +81,7 @@ class _QrScanPageState extends State<QrScanPage> {
                     ),
                     const SizedBox(height: 8),
                     SelectableText(
-                      '${error.errorCode.name}: '
-                      '${error.errorDetails?.message ?? error.errorCode.message}',
+                      error.errorDetails?.message ?? error.errorCode.name,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: Colors.white70,
@@ -115,7 +114,8 @@ class _QrScanPageState extends State<QrScanPage> {
               child: Text(
                 t.qrHint,
                 textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white),
+                style:
+                    theme.textTheme.bodyMedium?.copyWith(color: Colors.white),
               ),
             ),
           ),

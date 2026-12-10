@@ -4,8 +4,10 @@
 
 - Add an embedded iOS Packet Tunnel target and wire `NETunnelProviderManager`
   setup, start, stop, and status through the native bridge.
-- Provide separate ARMv7 (20.4 MiB) and ARM64 (24.2 MiB) Android APKs instead
-  of the 66.5 MiB universal APK.
+- Provide separate ARMv7 (19.7 MiB) and ARM64 (23.3 MiB) Android APKs for
+  smaller architecture-specific downloads.
+- Keep the iOS 15.0 minimum supported by Flutter 3.50 while using
+  `mobile_scanner` 5.2.3, whose iOS minimum is 12.0.
 - Keep the iOS provider fail-closed before it changes network routes; a
   compatible packet engine and Apple's entitlement approval are still required.
 - Set the mobile version to 0.2.2 (build 6).

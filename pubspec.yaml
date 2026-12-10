@@ -15,7 +15,7 @@ dependencies:
   intl: any
   qr: ^3.0.2
   # Camera QR scan (desktop webcam parity). File pick stays MethodChannel.
-  mobile_scanner: ^6.0.10
+  mobile_scanner: 5.2.3
 
 dev_dependencies:
   flutter_test:
