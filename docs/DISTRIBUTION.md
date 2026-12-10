@@ -22,7 +22,7 @@ $flutter = "D:\Tools\flutter_3.50.1\flutter\bin\flutter.bat"
 & $flutter build apk --release --split-per-abi `
   --target-platform android-arm,android-arm64 `
   --dart-define=ANDVPN_API_BASE_URL=https://vpn.andgroupco.com `
-  --dart-define=ANDVPN_APP_VERSION=0.2.2
+  --dart-define=ANDVPN_APP_VERSION=0.2.3
 ```
 
 | Artifact | Path | Use |
@@ -47,18 +47,37 @@ Notes:
 ### Publish to GitHub Releases
 
 ```powershell
-gh release create v0.2.2 `
-  "build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk#AndVPN-0.2.2-android-armeabi-v7a.apk" `
-  "build/app/outputs/flutter-apk/app-arm64-v8a-release.apk#AndVPN-0.2.2-android-arm64-v8a.apk" `
+gh release create v0.2.3 `
+  "build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk#AndVPN-0.2.3-android-armeabi-v7a.apk" `
+  "build/app/outputs/flutter-apk/app-arm64-v8a-release.apk#AndVPN-0.2.3-android-arm64-v8a.apk" `
   --repo enochdongbo/andvpn-mobile `
-  --title "AndVPN Mobile v0.2.2 (Android preview)" `
-  --notes-file docs/RELEASE_NOTES_0.2.2.md `
+  --title "AndVPN Mobile v0.2.3 (Android preview)" `
+  --notes-file docs/RELEASE_NOTES_0.2.3.md `
   --prerelease
 ```
 
 
-The web download page serves Android from GitHub Release assets. The 0.2.2
+The web download page serves Android from GitHub Release assets. The 0.2.3
 Android preview APKs are a prerelease and are not production downloads.
+
+### Android in-app updates
+
+- The app checks GitHub's stable `/releases/latest` feed. On Android, it picks
+  the APK matching the device ABI, downloads it into app-private cache, validates
+  the HTTPS response, release size, and APK archive header, then opens Android's
+  package installer.
+- Android may first require enabling **Allow from this source** for AndVPN.
+  Android always requires user confirmation to install; the app cannot silently
+  replace itself. After confirmation, Android installs and restarts the app.
+- Existing installs predating 0.2.3 need this one-time manual update because
+  they do not contain the in-app updater. Install over the existing app to keep
+  local profiles and settings; do not uninstall first. Afterward, stable GitHub
+  releases can be downloaded and handed to the installer from AndVPN.
+- The 0.2.3 prerelease is not returned by the stable `/releases/latest` feed.
+  Use the release download for this one-time bootstrap; this preserves the
+  existing stable-only update policy.
+- iOS continues to open the configured App Store/release destination; iOS
+  cannot install APKs or self-update from a downloaded package.
 
 ## iOS — IPA / TestFlight
 
@@ -70,7 +89,7 @@ until one of those artifacts is actually uploaded.
 # On macOS, after Apple signing and provisioning are configured:
 flutter build ipa --release \
   --dart-define=ANDVPN_API_BASE_URL=https://vpn.andgroupco.com \
-  --dart-define=ANDVPN_APP_VERSION=0.2.2
+  --dart-define=ANDVPN_APP_VERSION=0.2.3
 ```
 
 | Artifact | Typical path | Use |
@@ -106,7 +125,8 @@ Full checklist: [`IOS_XCODE_SETUP.md`](IOS_XCODE_SETUP.md). Summary:
 ## Sideload checklist (Android)
 
 1. Build release APK (or grab from GitHub Releases / download page).
-2. Copy to device → open → allow unknown sources if prompted.
+2. Copy to device → open → allow unknown sources if prompted. For upgrades,
+   install over the existing app; uninstalling clears local profiles/settings.
 3. Import `.andvpn` JSON in **Profiles**, select profile, **Connect**.
 4. Expect: system VPN consent → API session + TUN (engine only if dropped).
 5. Traffic strip shows stub zeros until the packet loop reports counters.

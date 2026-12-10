@@ -48,7 +48,7 @@ You **cannot** invent a signed IPA on Windows.
 ```bash
 flutter build ios --no-codesign \
   --dart-define=ANDVPN_API_BASE_URL=https://vpn.andgroupco.com \
-  --dart-define=ANDVPN_APP_VERSION=0.2.2
+  --dart-define=ANDVPN_APP_VERSION=0.2.3
 ```
 
 `--no-codesign` checks Runner and extension compilation; it is **not** an

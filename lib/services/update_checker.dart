@@ -9,10 +9,21 @@ import 'version_compare.dart';
 
 enum UpdatePhase { idle, checking, available, upToDate, error }
 
+class UpdateAsset {
+  const UpdateAsset({
+    required this.name,
+    required this.url,
+    required this.size,
+  });
+
+  final String name;
+  final String url;
+  final int? size;
+}
+
 /// Lean GitHub Releases check — automatic + manual (Settings).
 ///
-/// No in-app APK download (keeps binary small). Marquee "Update" opens the
-/// release / Play / download URL via platform `openExternal`.
+/// Release metadata is kept separate from platform-specific download/install.
 class UpdateChecker extends ChangeNotifier {
   UpdateChecker({
     HttpClient? httpClient,
@@ -32,7 +43,7 @@ class UpdateChecker extends ChangeNotifier {
   UpdatePhase phase = UpdatePhase.idle;
   String remoteVersion = '';
   String? releasePageUrl;
-  String? apkAssetUrl;
+  List<UpdateAsset> apkAssets = [];
   String? lastError;
   String? dismissedVersion;
   bool _ownsHttp = true;
@@ -48,7 +59,6 @@ class UpdateChecker extends ChangeNotifier {
     if (AppVersion.playStoreUrl.trim().isNotEmpty) {
       return AppVersion.playStoreUrl.trim();
     }
-    if (apkAssetUrl != null && apkAssetUrl!.isNotEmpty) return apkAssetUrl!;
     if (releasePageUrl != null && releasePageUrl!.isNotEmpty) {
       return releasePageUrl!;
     }
@@ -68,6 +78,8 @@ class UpdateChecker extends ChangeNotifier {
     if (phase == UpdatePhase.checking) return phase;
     phase = UpdatePhase.checking;
     lastError = null;
+    releasePageUrl = null;
+    apkAssets = [];
     if (userInitiated) dismissedVersion = null;
     notifyListeners();
 
@@ -76,7 +88,8 @@ class UpdateChecker extends ChangeNotifier {
       final req = await _http.getUrl(uri);
       req.headers.set(HttpHeaders.acceptHeader, 'application/vnd.github+json');
       req.headers.set('X-GitHub-Api-Version', '2022-11-28');
-      req.headers.set(HttpHeaders.userAgentHeader, 'AndVPN-Mobile/$installedVersion');
+      req.headers
+          .set(HttpHeaders.userAgentHeader, 'AndVPN-Mobile/$installedVersion');
       final res = await req.close().timeout(const Duration(seconds: 12));
       final body = await res.transform(utf8.decoder).join();
       if (res.statusCode == 404) {
@@ -100,24 +113,28 @@ class UpdateChecker extends ChangeNotifier {
       final tag = (json['tag_name'] as String?) ?? '';
       final htmlUrl = json['html_url'] as String?;
       final assets = json['assets'];
-      String? apk;
+      final apkAssets = <UpdateAsset>[];
       if (assets is List) {
         for (final a in assets) {
           if (a is! Map) continue;
           final name = (a['name'] as String?) ?? '';
           final url = a['browser_download_url'] as String?;
-          if (url == null) continue;
-          if (name.toLowerCase().endsWith('.apk')) {
-            apk = url;
-            break;
-          }
+          if (url == null || !name.toLowerCase().endsWith('.apk')) continue;
+          final size = a['size'];
+          apkAssets.add(
+            UpdateAsset(
+              name: name,
+              url: url,
+              size: size is num ? size.toInt() : null,
+            ),
+          );
         }
       }
 
       if (shouldOfferUpdate(tag, [installedVersion])) {
         remoteVersion = normalizeVersion(tag);
         releasePageUrl = htmlUrl;
-        apkAssetUrl = apk;
+        this.apkAssets = apkAssets;
         phase = UpdatePhase.available;
       } else {
         remoteVersion = normalizeVersion(tag);

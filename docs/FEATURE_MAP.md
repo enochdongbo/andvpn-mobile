@@ -17,7 +17,7 @@ Source: **andvpn-desktop**. Mobile is a **native Flutter client** of the same pr
 | Session API `https://vpn.andgroupco.com` | `AndVpnApiClient` | start / heartbeat / end + v2 hydrate |
 | Profile disk store | `ProfileDisk` → `profiles.json` | Via MethodChannel `getDataDir` |
 | Bundled Xray / OpenVPN | Process when binary dropped; stub otherwise | See [`ENGINE_DROP.md`](ENGINE_DROP.md) |
-| Update marquee + Settings check | Top marquee + Settings “Check for updates” | GitHub Releases feed; opens release/Play URL |
+| Update marquee + Settings check | Top marquee + Settings “Check for updates” | Android downloads the matching APK in-app and hands off to Android's installer; iOS opens its configured store/release destination |
 | Connect traffic strip | Home strip | Session totals/rates when reported; daily and packet counters display only when native provides them |
 | Brand tokens (blue `#2563eb`) | `AndVpnTheme` + `assets/branding/` | Aligned with desktop |
 
@@ -31,7 +31,7 @@ Source: **andvpn-desktop**. Mobile is a **native Flutter client** of the same pr
 ## Platform entitlements (honest)
 
 - **Android:** VPN permission + TUN + **packet loop** + optional engine (`ANDVPN_TUN_FD`). Default route **only** when Settings → Tunnel → Enforce default route **and** engine mode. Without a real engine that processes the TUN, enforceRoutes can black-hole traffic.
-- **iOS / Apple:** Flutter UI parity with Android 0.2.2; embedded Packet Tunnel target and manager lifecycle are wired. Provider fails before applying routes; Apple entitlement/profiles, a packet engine, and a signed IPA remain — see [`APPLE_NETWORK_EXTENSION.md`](APPLE_NETWORK_EXTENSION.md) · [`IOS_XCODE_SETUP.md`](IOS_XCODE_SETUP.md).
+- **iOS / Apple:** Flutter UI parity with Android 0.2.3; embedded Packet Tunnel target and manager lifecycle are wired. Provider fails before applying routes; Apple entitlement/profiles, a packet engine, and a signed IPA remain — see [`APPLE_NETWORK_EXTENSION.md`](APPLE_NETWORK_EXTENSION.md) · [`IOS_XCODE_SETUP.md`](IOS_XCODE_SETUP.md).
 
 ## Remaining gaps vs desktop
 
@@ -41,7 +41,7 @@ See [`DESKTOP_PARITY.md`](DESKTOP_PARITY.md) for the full screen checklist.
 - Privileged helper / install-permission sheets (desktop-only)
 - Production engines bundled in CI (still drop-in)
 - iOS NE production path (Apple account blockers)
-- Desktop auto-updater install/restart (mobile uses Releases / Play)
+- iOS in-app install/restart (Android downloads updates in-app but requires Android's installer confirmation)
 - Native daily/packet traffic counters (UI consumes them when available)
 - Connected-but-unusable tunnel health detection is not exposed by the mobile native bridge
 

@@ -10,6 +10,7 @@ class MainActivity : FlutterActivity() {
         VpnMethodChannel.register(this, flutterEngine)
         IncomingShare.register(this, flutterEngine)
         FilePickChannel.register(this, flutterEngine)
+        UpdateMethodChannel.register(this, flutterEngine)
     }
 
     override fun onNewIntent(intent: Intent) {

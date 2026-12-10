@@ -1,7 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'api/andvpn_api_client.dart';
+import 'config/app_version.dart';
 import 'features/configs/add_profile_sheet.dart';
 import 'features/configs/configs_page.dart';
 import 'features/configs/qr_scan_page.dart';
@@ -15,6 +18,8 @@ import 'services/network_settings.dart';
 import 'services/profile_import.dart';
 import 'services/profile_store.dart';
 import 'services/update_checker.dart';
+import 'services/update_installer.dart';
+import 'services/update_platform.dart';
 import 'theme/andvpn_theme.dart';
 import 'vpn/vpn_service.dart';
 import 'widgets/update_marquee.dart';
@@ -26,6 +31,7 @@ class AndVpnApp extends StatefulWidget {
     this.api,
     this.store,
     this.updates,
+    this.updateInstaller,
     this.networkSettings,
   });
 
@@ -33,6 +39,7 @@ class AndVpnApp extends StatefulWidget {
   final AndVpnApiClient? api;
   final ProfileStore? store;
   final UpdateChecker? updates;
+  final UpdateInstaller? updateInstaller;
   final NetworkSettingsStore? networkSettings;
 
   @override
@@ -44,6 +51,10 @@ class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
   late final AndVpnApiClient _api = widget.api ?? AndVpnApiClient();
   late final ProfileStore _store = widget.store ?? ProfileStore();
   late final UpdateChecker _updates = widget.updates ?? UpdateChecker();
+  late final UpdateInstaller _updateInstaller = widget.updateInstaller ??
+      UpdateInstaller(platform: MethodChannelUpdatePlatform());
+  late final Listenable _updateState =
+      Listenable.merge([_updates, _updateInstaller]);
   late final NetworkSettingsStore _network =
       widget.networkSettings ?? NetworkSettingsStore();
   late final IncomingImportService _incoming = IncomingImportService(
@@ -74,6 +85,7 @@ class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     _incoming.stop();
     _updates.dispose();
+    _updateInstaller.dispose();
     _api.close();
     super.dispose();
   }
@@ -129,7 +141,8 @@ class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
     );
     if (raw == null || raw.trim().isEmpty) return;
     try {
-      final cfg = await ProfileImporter(_api).importText(raw, fileName: 'qr-code');
+      final cfg =
+          await ProfileImporter(_api).importText(raw, fileName: 'qr-code');
       await _store.upsert(cfg);
       await _store.select(cfg.deviceId);
       _onImported(cfg);
@@ -139,6 +152,30 @@ class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
   }
 
   Future<void> _onMarqueeOpen() async {
+    if (Platform.isAndroid && AppVersion.playStoreUrl.trim().isEmpty) {
+      final phase = await _updateInstaller.downloadAndInstall(
+        version: _updates.remoteVersion,
+        assets: _updates.apkAssets,
+      );
+      if (!mounted) return;
+      final ctx = _messengerKey.currentContext;
+      if (ctx == null || !ctx.mounted) return;
+      final t = AppLocalizations.of(ctx);
+      final message = switch (phase) {
+        UpdateInstallPhase.permissionRequired => t.updateInstallPermission,
+        UpdateInstallPhase.installerOpened => t.updateInstallerOpened,
+        UpdateInstallPhase.error =>
+          t.updateInstallFailed(_updateInstaller.lastError ?? ''),
+        UpdateInstallPhase.idle || UpdateInstallPhase.downloading => null,
+      };
+      if (message != null) {
+        _messengerKey.currentState?.showSnackBar(
+          SnackBar(content: Text(message)),
+        );
+      }
+      return;
+    }
+
     final url = _updates.openUrl;
     final ok = await _vpn.platform.openExternal(url);
     if (!ok) {
@@ -201,12 +238,13 @@ class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
               themeMode: _themeMode,
               onThemeModeChanged: (mode) => setState(() => _themeMode = mode),
               updates: _updates,
+              onInstallUpdate: _onMarqueeOpen,
               vpn: _vpn,
               networkSettings: _network,
             ),
           ];
           return AnimatedBuilder(
-            animation: _updates,
+            animation: _updateState,
             builder: (context, _) {
               return Scaffold(
                 body: Column(
@@ -216,6 +254,9 @@ class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
                       child: UpdateMarquee(
                         visible: _updates.marqueeVisible,
                         version: _updates.remoteVersion,
+                        isDownloading: _updateInstaller.phase ==
+                            UpdateInstallPhase.downloading,
+                        progress: _updateInstaller.progress,
                         onOpen: _onMarqueeOpen,
                         onDismiss: _updates.dismiss,
                       ),

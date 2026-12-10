@@ -288,12 +288,18 @@ class AppLocalizations {
           'Allow the OS to start the tunnel when needed (platform-dependent).',
       'settingsProtocols': 'Protocols',
       'updateLater': 'Later',
-      'updateMarqueeTap': 'Open update',
+      'updateMarqueeTap': 'Download and install update',
       'updateChecking': 'Checking for updates…',
       'updateUpToDate': 'You are on the latest version.',
       'updateAvailable': 'Update available: v{version}.',
       'updateFailed': 'Update check failed.',
       'updateMarqueeAvailable': 'AndVPN {version} is available — tap to update',
+      'updateDownloading': 'Downloading update…',
+      'updateDownloadingProgress': 'Downloading update: {progress}%',
+      'updateInstallPermission':
+          'Allow AndVPN to install apps in Settings, then tap update again.',
+      'updateInstallerOpened': 'Confirm the update in Android’s installer.',
+      'updateInstallFailed': 'Could not install update: {error}',
       'languageSystem': 'System default',
       'languageHint': 'Overrides the OS language for AndVPN UI only.',
       'appearanceSystem': 'System',
@@ -546,12 +552,17 @@ class AppLocalizations {
       'settingsOnDemandHint': '允许系统在需要时启动隧道（取决于平台）。',
       'settingsProtocols': '协议',
       'updateLater': '稍后',
-      'updateMarqueeTap': '打开更新',
+      'updateMarqueeTap': '下载并安装更新',
       'updateChecking': '正在检查更新…',
       'updateUpToDate': '已是最新版本。',
       'updateAvailable': '有可用更新：v{version}。',
       'updateFailed': '检查更新失败。',
       'updateMarqueeAvailable': 'AndVPN {version} 可用 — 点按更新',
+      'updateDownloading': '正在下载更新…',
+      'updateDownloadingProgress': '正在下载更新：{progress}%',
+      'updateInstallPermission': '请在设置中允许 AndVPN 安装应用，然后再次点击更新。',
+      'updateInstallerOpened': '请在 Android 安装程序中确认更新。',
+      'updateInstallFailed': '无法安装更新：{error}',
       'languageSystem': '跟随系统',
       'languageHint': '仅覆盖 AndVPN 界面语言。',
       'appearanceSystem': '系统',
@@ -833,13 +844,21 @@ class AppLocalizations {
           'Autoriser l’OS à démarrer le tunnel si besoin (selon la plateforme).',
       'settingsProtocols': 'Protocoles',
       'updateLater': 'Plus tard',
-      'updateMarqueeTap': 'Ouvrir la mise à jour',
+      'updateMarqueeTap': 'Télécharger et installer la mise à jour',
       'updateChecking': 'Recherche de mises à jour…',
       'updateUpToDate': 'Vous utilisez la dernière version.',
       'updateAvailable': 'Mise à jour disponible : v{version}.',
       'updateFailed': 'Échec de la recherche de mise à jour.',
       'updateMarqueeAvailable':
           'AndVPN {version} est disponible — touchez pour mettre à jour',
+      'updateDownloading': 'Téléchargement de la mise à jour…',
+      'updateDownloadingProgress':
+          'Téléchargement de la mise à jour : {progress} %',
+      'updateInstallPermission':
+          'Autorisez AndVPN à installer des applications dans les paramètres, puis touchez à nouveau la mise à jour.',
+      'updateInstallerOpened':
+          'Confirmez la mise à jour dans l’installateur Android.',
+      'updateInstallFailed': 'Impossible d’installer la mise à jour : {error}',
       'languageSystem': 'Système',
       'languageHint': 'Remplace la langue OS pour l’UI AndVPN uniquement.',
       'appearanceSystem': 'Système',
@@ -1108,6 +1127,16 @@ class AppLocalizations {
       _t('updateAvailable').replaceAll('{version}', version);
   String updateMarqueeAvailable(String version) =>
       _t('updateMarqueeAvailable').replaceAll('{version}', version);
+  String updateDownloading(double? progress) {
+    if (progress == null) return _t('updateDownloading');
+    final percent = (progress * 100).round().toString();
+    return _t('updateDownloadingProgress').replaceAll('{progress}', percent);
+  }
+
+  String get updateInstallPermission => _t('updateInstallPermission');
+  String get updateInstallerOpened => _t('updateInstallerOpened');
+  String updateInstallFailed(String error) =>
+      _t('updateInstallFailed').replaceAll('{error}', error);
   String get languageSystem => _t('languageSystem');
   String get languageHint => _t('languageHint');
   String get appearanceSystem => _t('appearanceSystem');

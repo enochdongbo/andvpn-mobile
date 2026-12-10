@@ -17,6 +17,7 @@ class SettingsPage extends StatelessWidget {
     required this.themeMode,
     required this.onThemeModeChanged,
     required this.updates,
+    required this.onInstallUpdate,
     required this.vpn,
     required this.networkSettings,
   });
@@ -26,6 +27,7 @@ class SettingsPage extends StatelessWidget {
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeModeChanged;
   final UpdateChecker updates;
+  final Future<void> Function() onInstallUpdate;
   final VpnService vpn;
   final NetworkSettingsStore networkSettings;
 
@@ -145,7 +147,11 @@ class SettingsPage extends StatelessWidget {
             onTap: () {
               Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => AboutPage(updates: updates, vpn: vpn),
+                  builder: (_) => AboutPage(
+                    updates: updates,
+                    onInstallUpdate: onInstallUpdate,
+                    vpn: vpn,
+                  ),
                 ),
               );
             },

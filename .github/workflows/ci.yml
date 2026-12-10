@@ -38,4 +38,4 @@ jobs:
       - name: Pub get
         run: flutter pub get
       - name: Build iOS app and Packet Tunnel extension
-        run: flutter build ios --no-codesign --dart-define=ANDVPN_APP_VERSION=0.2.2
+        run: flutter build ios --no-codesign --dart-define=ANDVPN_APP_VERSION=0.2.3

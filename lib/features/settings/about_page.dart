@@ -11,10 +11,12 @@ class AboutPage extends StatelessWidget {
   const AboutPage({
     super.key,
     required this.updates,
+    required this.onInstallUpdate,
     required this.vpn,
   });
 
   final UpdateChecker updates;
+  final Future<void> Function() onInstallUpdate;
   final VpnService vpn;
 
   Future<void> _checkUpdates(BuildContext context) async {
@@ -36,6 +38,18 @@ class AboutPage extends StatelessWidget {
         msg = t.updateChecking;
     }
     messenger.hideCurrentSnackBar();
+    if (phase == UpdatePhase.available) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(msg),
+          action: SnackBarAction(
+            label: t.updateMarqueeTap,
+            onPressed: onInstallUpdate,
+          ),
+        ),
+      );
+      return;
+    }
     messenger.showSnackBar(SnackBar(content: Text(msg)));
   }
 
