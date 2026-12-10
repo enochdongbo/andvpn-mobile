@@ -162,7 +162,7 @@ enum VpnMethodChannel {
     }
   }
 
-  private static func respond(_ result: FlutterResult, _ value: Any) {
+  private static func respond(_ result: @escaping FlutterResult, _ value: Any) {
     DispatchQueue.main.async { result(value) }
   }
 
