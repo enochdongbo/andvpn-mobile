@@ -7,7 +7,7 @@ import 'xray_engine.dart';
 /// Facade over engines + platform VPN permission / tunnel lifecycle.
 ///
 /// Platform channel: `com.andgroupco.andvpn/vpn`
-/// - Android: permission + TUN; engine process when binary dropped
+/// - Android: permission + protocol-specific native backends
 /// - iOS: NE manager/extension wired; Packet Tunnel entitlement + engine still pending
 class VpnService {
   VpnService({

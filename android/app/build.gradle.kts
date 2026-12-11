@@ -20,12 +20,23 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        missingDimensionStrategy("implementation", "skeleton")
     }
 
     bundle {
         abi { enableSplit = true }
         density { enableSplit = true }
         language { enableSplit = true }
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
     }
 
     buildTypes {
@@ -48,6 +59,7 @@ flutter {
 }
 
 dependencies {
+    implementation(project(":ics-openvpn"))
     implementation("com.wireguard.android:tunnel:1.0.20260102")
     constraints {
         implementation("androidx.camera:camera-camera2:1.5.0") {
@@ -61,4 +73,5 @@ dependencies {
         }
     }
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
 }

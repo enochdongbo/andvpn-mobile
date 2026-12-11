@@ -1,8 +1,8 @@
 # Engine drop path (keep the app small)
 
-Keep Xray / OpenVPN **ABI-matched** binaries out of Flutter `assets/`; the
-Android WireGuard Go backend is a Gradle dependency and is packaged per ABI.
-Never ship a fat multi-arch blob in Flutter `assets/`.
+Keep Xray **ABI-matched** binaries out of Flutter `assets/`. WireGuard and the
+OpenVPN 2 backend are built and packaged per Android ABI. Never ship a fat
+multi-arch blob in Flutter `assets/`.
 
 ## Status
 
@@ -11,14 +11,15 @@ Never ship a fat multi-arch blob in Flutter `assets/`.
 | Dart `VpnEngine` → MethodChannel | Done |
 | Android WireGuard backend | Integrated — GoBackend owns the TUN; report connected only after peer handshake/receive |
 | WireGuard traffic counters | Read from GoBackend peer statistics |
-| Android Xray/OpenVPN engine **process** when binary present | Ready marker + `protect()` + `--tun-fd` / `ANDVPN_TUN_FD` |
-| Xray/OpenVPN binaries | Not bundled; a device handshake has not yet been verified |
+| Android OpenVPN 2 backend | Integrated from pinned ICS OpenVPN v0.7.64 source; profile parsing, native service status and byte counters |
+| Android Xray engine **process** when binary present | Ready marker + `protect()` + `--tun-fd` / `ANDVPN_TUN_FD` |
+| Xray binary | Not bundled; a device handshake has not yet been verified |
 | Packet loop counters | Not used alongside engine-owned traffic; other engines need their own stats |
-| Default route for Xray/OpenVPN sidecars | **Gated** — Settings → Tunnel → Enforce default route + engine mode |
+| Default route for Xray sidecars | **Gated** — Settings → Tunnel → Enforce default route + engine mode |
 | WireGuard routes and DNS | Taken from the WireGuard `.conf` (`AllowedIPs` / `DNS`), not `enforceRoutes` |
 | Android IPsec, OpenConnect, SoftEther | Not implemented |
 | iOS Packet Tunnel / NE | Scaffold + docs — **entitlement not claimed** |
-| Bundled production `libxray` / OpenVPN | **Not in this repo** (drop locally / CI artifact) |
+| Bundled production `libxray` | **Not in this repo** (drop locally / CI artifact) |
 | Optional filesDir sidecar probe | `lib/vpn/engine_drop.dart` (probe only; **no download**) |
 | Missing Android protocol backend | Fails without reporting a stub as connected |
 
@@ -28,17 +29,14 @@ Never ship a fat multi-arch blob in Flutter `assets/`.
 android/app/src/main/jniLibs/
   armeabi-v7a/
     libxray.so
-    libopenvpn.so
   arm64-v8a/
     libxray.so
-    libopenvpn.so
 ```
 
 Optional single-ABI sidecar:
 
 ```
 <filesDir>/engines/xray/libxray.so
-<filesDir>/engines/openvpn/libopenvpn.so
 ```
 
 Resolve order: **filesDir sidecar → `nativeLibraryDir` (jniLibs)**.
@@ -75,7 +73,7 @@ packets from the engine. Traffic counters must come from the engine.
 | Engine + `enforceRoutes=true` | `0.0.0.0/0` (+ IPv6 best-effort) |
 
 Without a supported backend, connection fails before creating a TUN. WireGuard
-uses the routes in its profile; the sidecar engines require `enforceRoutes` to
+uses the routes in its profile; the Xray sidecar requires `enforceRoutes` to
 route traffic beyond the intentional TUN subnet.
 
 ### Drop a test engine
@@ -112,7 +110,7 @@ and `routingRules` (JSON list). Production engines should read those when
 
 1. ~~WireGuard GoBackend + config parser + handshake-gated state~~
 2. Verify WireGuard handshake, traffic, stop, and reconnect on a physical Android device
-3. Add production Xray and OpenVPN engines with engine-owned traffic counters
+3. Add a production Xray engine with engine-owned traffic counters
 4. Implement Android IPsec, OpenConnect, and SoftEther backends or stop advertising them
 5. Keep sidecar default routes gated and pass routing rules to production engines
 6. Measure per-ABI package size after each engine; reject unexpected size growth

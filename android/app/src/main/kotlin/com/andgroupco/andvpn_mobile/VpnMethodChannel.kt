@@ -16,11 +16,11 @@ import java.util.concurrent.Executors
  *
  * ## Real
  * - `requestVpnPermission` → [VpnService.prepare]
- * - `startTunnel` → [AndVpnTunnelService] TUN (WireGuard backend or optional engine process)
+ * - `startTunnel` → bundled OpenVPN service or [AndVpnTunnelService] for other engines
  * - `stopTunnel` / `tunnelStatus` / `getDataDir`
  *
- * Xray/OpenVPN binaries may be staged under filesDir/engines or bundled in jniLibs.
- * Missing engines fail before a TUN is established; WireGuard uses its bundled backend.
+ * The Xray binary may be staged under filesDir/engines or bundled in jniLibs.
+ * Missing engines fail before a TUN is established; WireGuard and OpenVPN use bundled backends.
  * See docs/PLATFORM_CHANNELS.md + docs/ENGINE_DROP.md
  */
 object VpnMethodChannel {
@@ -35,34 +35,30 @@ object VpnMethodChannel {
     private val mainThreadHandler = Handler(Looper.getMainLooper())
 
     fun register(activity: Activity, flutterEngine: FlutterEngine) {
+        OpenVpnProtocolEngine.attach(activity.applicationContext)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "requestVpnPermission" -> prepareVpn(activity, result)
                     "startTunnel" -> startTunnel(activity, call.arguments, result)
                     "stopTunnel" -> {
-                        AndVpnTunnelService.stop(activity)
-                        result.success(
-                            mapOf(
-                                "state" to "disconnected",
-                                "message" to "Stop requested",
-                            ),
-                        )
+                        stopTunnel(activity.applicationContext, result)
                     }
                     "tunnelStatus" -> {
-                        result.success(
-                            mapOf(
-                                "state" to AndVpnTunnelService.currentState,
-                                "message" to AndVpnTunnelService.currentMessage,
-                                "mode" to AndVpnTunnelService.currentMode,
-                            ),
-                        )
+                        result.success(currentStatus(activity.applicationContext))
                     }
                     "getDataDir" -> {
                         result.success(activity.applicationContext.filesDir.absolutePath)
                     }
                     "getTrafficStats" -> {
-                        result.success(AndVpnTunnelService.trafficStats())
+                        val context = activity.applicationContext
+                        result.success(
+                            if (OpenVpnProtocolEngine.shouldHandle(context)) {
+                                OpenVpnProtocolEngine.trafficStats(context)
+                            } else {
+                                AndVpnTunnelService.trafficStats()
+                            },
+                        )
                     }
                     "openExternal" -> {
                         val url = (call.arguments as? Map<*, *>)?.get("url") as? String
@@ -145,51 +141,105 @@ object VpnMethodChannel {
         }
 
         val appContext = activity.applicationContext
+        val isOpenVpn = protocol.equals("OPENVPN", ignoreCase = true)
+        val openVpnStartId = if (isOpenVpn) {
+            OpenVpnProtocolEngine.beginStart()
+        } else {
+            OpenVpnProtocolEngine.requestStop()
+            0L
+        }
         tunnelStartExecutor.execute {
-            val ok = try {
-                AndVpnTunnelService.start(
-                    appContext,
-                    protocol = protocol,
-                    endpoint = endpoint,
-                    port = port,
-                    config = config,
-                    extras = extras,
-                )
+            val status = try {
+                if (isOpenVpn) {
+                    if (!OpenVpnProtocolEngine.start(appContext, config, endpoint, openVpnStartId)) {
+                        val failedStatus = OpenVpnProtocolEngine.status(appContext)
+                        mainThreadHandler.post {
+                            result.error(
+                                "tun_failed",
+                                failedStatus["message"]?.toString() ?: "OpenVPN connection failed",
+                                failedStatus,
+                            )
+                        }
+                        return@execute
+                    }
+                    OpenVpnProtocolEngine.status(appContext)
+                } else {
+                    OpenVpnProtocolEngine.stopIfRunning(appContext)
+                    OpenVpnProtocolEngine.markOtherProtocolSelected(appContext)
+                    val ok = AndVpnTunnelService.start(
+                        appContext,
+                        protocol = protocol,
+                        endpoint = endpoint,
+                        port = port,
+                        config = config,
+                        extras = extras,
+                    )
+                    if (!ok) {
+                        val failedStatus = currentStatus(appContext)
+                        mainThreadHandler.post {
+                            result.error(
+                                "tun_failed",
+                                failedStatus["message"]?.toString() ?: "Tunnel startup failed",
+                                failedStatus,
+                            )
+                        }
+                        return@execute
+                    }
+                    currentStatus(appContext)
+                }
             } catch (e: Exception) {
-                Log.e(TAG, "Tunnel startup worker failed for $protocol", e)
+                Log.e(TAG, "Tunnel startup worker failed for $protocol (${e.javaClass.simpleName})")
+                val failedStatus = currentStatus(appContext)
                 mainThreadHandler.post {
                     result.error(
                         "tun_failed",
-                        "Tunnel startup failed (${e.javaClass.simpleName}): ${e.message ?: "no details"}",
-                        mapOf(
-                            "state" to AndVpnTunnelService.currentState,
-                            "message" to AndVpnTunnelService.currentMessage,
-                        ),
+                        e.message ?: "Tunnel startup failed",
+                        failedStatus,
                     )
                 }
                 return@execute
             }
             mainThreadHandler.post {
-                if (!ok) {
-                    result.error(
-                        "tun_failed",
-                        AndVpnTunnelService.currentMessage,
+                result.success(status + ("protocol" to protocol))
+            }
+        }
+    }
+
+    private fun stopTunnel(context: android.content.Context, result: MethodChannel.Result) {
+        OpenVpnProtocolEngine.requestStop()
+        tunnelStartExecutor.execute {
+            try {
+                OpenVpnProtocolEngine.stopIfRunning(context)
+                if (!AndVpnTunnelService.stopAndWait(context, 15_000L)) {
+                    throw IllegalStateException("Timed out stopping VPN tunnel")
+                }
+                mainThreadHandler.post {
+                    result.success(
                         mapOf(
-                            "state" to AndVpnTunnelService.currentState,
-                            "message" to AndVpnTunnelService.currentMessage,
+                            "state" to "disconnected",
+                            "message" to "VPN disconnected",
+                            "mode" to "engine",
                         ),
                     )
-                    return@post
                 }
-                result.success(
-                    mapOf(
-                        "state" to AndVpnTunnelService.currentState,
-                        "message" to AndVpnTunnelService.currentMessage,
-                        "mode" to AndVpnTunnelService.currentMode,
-                        "protocol" to protocol,
-                    ),
-                )
+            } catch (error: Exception) {
+                Log.e(TAG, "Tunnel stop failed (${error.javaClass.simpleName})")
+                mainThreadHandler.post {
+                    result.error("stop_failed", error.message ?: "Tunnel stop failed", null)
+                }
             }
+        }
+    }
+
+    private fun currentStatus(context: android.content.Context): Map<String, Any> {
+        return if (OpenVpnProtocolEngine.shouldHandle(context)) {
+            OpenVpnProtocolEngine.status(context)
+        } else {
+            mapOf(
+                "state" to AndVpnTunnelService.currentState,
+                "message" to AndVpnTunnelService.currentMessage,
+                "mode" to AndVpnTunnelService.currentMode,
+            )
         }
     }
 }

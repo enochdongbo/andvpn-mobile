@@ -4,7 +4,7 @@
 
 > **Native shell + existing web API; no new backend in this repo.**  
 > Auth, subscription, and config/session endpoints come from the AndVPN web app (`https://vpn.andgroupco.com`).  
-> VPN engines run **on-device**. Android now bundles WireGuard; Xray (V2Ray) and OpenVPN still need their per-ABI engine packages.
+> VPN engines run **on-device**. Android bundles WireGuard and OpenVPN 2; OpenVPN server connectivity still needs verification with a valid profile. Xray (V2Ray) requires its per-ABI engine package.
 
 Desktop sibling: [andvpn-desktop](https://github.com/enochdongbo/andvpn-desktop) (Tauri + Vue).
 
@@ -18,9 +18,9 @@ SessionHeartbeat             →  /api/vpn/session/heartbeat while connected
 ProfileDisk + NetworkSettingsStore → profiles.json / network_settings.json
 VpnService + VpnPlatform     →  MethodChannel com.andgroupco.andvpn/vpn
     ↓
-Android AndVpnTunnelService (WireGuard backend + optional Xray/OpenVPN engine)  |  iOS NE scaffold
+Android: WireGuard + OpenVPN 2 backends; AndVpnTunnelService for optional Xray  |  iOS NE scaffold
     ↓
-Per-ABI Xray / OpenVPN drop (jniLibs / filesDir — not committed)
+Per-ABI Xray drop (jniLibs / filesDir — not committed); OpenVPN 2 source is pinned in `android/ics-openvpn`
 ```
 
 ## Keeping the app small
@@ -30,6 +30,14 @@ Per-ABI Xray / OpenVPN drop (jniLibs / filesDir — not committed)
 - Engine binaries drop under `jniLibs/<abi>/` — see [`docs/ENGINE_DROP.md`](docs/ENGINE_DROP.md)
 - Profiles + network prefs as JSON files (no shared_preferences)
 - QR import via camera scan, image picker, paste, and clipboard
+
+## Licensing
+
+AndVPN Mobile's original source is GPL-2.0-only to support the bundled ICS
+OpenVPN backend. Third-party components retain their own licenses; see
+[`LICENSE`](LICENSE) and the pinned [`android/ics-openvpn`](android/ics-openvpn)
+source. Binary releases must keep the corresponding source and build scripts
+publicly available.
 
 ## Run / sideload
 
@@ -54,9 +62,11 @@ Full distribution notes: [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md) · relea
 - [x] Geo assets: validated file/HTTPS import and V2Fly downloads staged in private storage; engine use remains pending
 - [x] Android in-app APK download + system installer handoff; manual sideload needed once to install this updater
 - [x] Android WireGuard GoBackend integration; handshake required before connected, native byte counters
+- [x] Android OpenVPN 2 integration, profile parsing, native status and byte counters
 - [x] Android fails closed when a protocol backend is absent
 - [ ] Physical-device WireGuard handshake and traffic verification
-- [ ] Production Xray / OpenVPN engines and engine-owned traffic counters
+- [ ] Physical-device OpenVPN handshake, routing, and traffic verification with a valid profile
+- [ ] Production Xray engine and engine-owned traffic counters
 - [ ] Android IPsec, OpenConnect, and SoftEther backends
 - [x] iOS Packet Tunnel target + manager lifecycle (provider remains fail-closed)
 - [x] Store listing readiness (display name, icons paths, permission copy)

@@ -12,8 +12,7 @@ class EnginePathsTest {
     fun specForMapsProtocols() {
         assertEquals("xray", EnginePaths.specFor("V2RAY")?.folder)
         assertEquals("libxray.so", EnginePaths.specFor("v2ray")?.binary)
-        assertEquals("openvpn", EnginePaths.specFor("OPENVPN")?.folder)
-        assertEquals("libopenvpn.so", EnginePaths.specFor("OPENVPN")?.binary)
+        assertNull(EnginePaths.specFor("OPENVPN"))
         assertNull(EnginePaths.specFor("WIREGUARD"))
         assertNull(EnginePaths.specFor("OPENCONNECT"))
     }
@@ -37,15 +36,14 @@ class EnginePathsTest {
     }
 
     @Test
-    fun resolveFallsBackToNativeLibraryDir() {
+    fun integratedOpenVpnDoesNotResolveToAnOptionalSidecar() {
         val root = createTempDirectory("andvpn-engine-native").toFile()
         try {
             val filesDir = File(root, "files").apply { mkdirs() }
             val native = File(root, "lib").apply { mkdirs() }
-            val bundled = File(native, "libopenvpn.so").apply { writeText("jni") }
+            File(native, "libopenvpn.so").writeText("unused sidecar")
 
-            val resolved = EnginePaths.resolve(filesDir, native, "OPENVPN")
-            assertEquals(bundled.absolutePath, resolved!!.absolutePath)
+            assertNull(EnginePaths.resolve(filesDir, native, "OPENVPN"))
         } finally {
             root.deleteRecursively()
         }
@@ -57,6 +55,7 @@ class EnginePathsTest {
         try {
             val filesDir = File(root, "files").apply { mkdirs() }
             assertNull(EnginePaths.resolve(filesDir, null, "V2RAY"))
+            assertNull(EnginePaths.resolve(filesDir, null, "OPENVPN"))
             assertNull(EnginePaths.resolve(filesDir, null, "WIREGUARD"))
         } finally {
             root.deleteRecursively()

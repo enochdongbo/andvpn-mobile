@@ -16,7 +16,8 @@ Source: **andvpn-desktop**. Mobile is a **native Flutter client** of the same pr
 | Network prefs (`networkSettings.v1`) | `NetworkSettingsStore` → `network_settings.json` | Same shape; **routing rules CRUD lite** (domains/IPs); geo import still desktop |
 | Session API `https://vpn.andgroupco.com` | `AndVpnApiClient` | start / heartbeat / end + v2 hydrate |
 | Profile disk store | `ProfileDisk` → `profiles.json` | Via MethodChannel `getDataDir` |
-| Bundled Xray / OpenVPN | Process when binary dropped; stub otherwise | See [`ENGINE_DROP.md`](ENGINE_DROP.md) |
+| Bundled Xray | Process when binary dropped; stub otherwise | See [`ENGINE_DROP.md`](ENGINE_DROP.md) |
+| OpenVPN | Android OpenVPN 2 backend from pinned ICS OpenVPN source; real server handshake not yet verified | See [`ENGINE_DROP.md`](ENGINE_DROP.md) |
 | Update marquee + Settings check | Top marquee + Settings “Check for updates” | Android downloads the matching APK in-app and hands off to Android's installer; iOS opens its configured store/release destination |
 | Connect traffic strip | Home strip | Session totals/rates when reported; daily and packet counters display only when native provides them |
 | Brand tokens (blue `#2563eb`) | `AndVpnTheme` + `assets/branding/` | Aligned with desktop |

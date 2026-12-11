@@ -24,15 +24,12 @@ class EngineDrop {
   Future<EngineDropReport> probe({required String protocol}) async {
     final p = protocol.toUpperCase();
     if (p == 'OPENVPN') {
-      final openvpn = await hasSidecar('openvpn', 'libopenvpn.so');
       return EngineDropReport(
         protocol: 'OPENVPN',
-        jniLibsExpected: true,
-        sidecarPresent: openvpn,
-        sidecarPath: sidecarDir('openvpn'),
-        note: openvpn
-            ? 'Optional OpenVPN sidecar found under filesDir'
-            : 'No OpenVPN sidecar; drop via jniLibs or filesDir/engines/openvpn/',
+        jniLibsExpected: false,
+        sidecarPresent: false,
+        sidecarPath: '',
+        note: 'OpenVPN uses the bundled Android backend; no engine drop is needed',
       );
     }
     final xray = await hasSidecar('xray', 'libxray.so');

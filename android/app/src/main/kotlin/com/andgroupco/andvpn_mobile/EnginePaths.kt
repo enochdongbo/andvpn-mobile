@@ -3,7 +3,7 @@ package com.andgroupco.andvpn_mobile
 import java.io.File
 
 /**
- * Resolves optional Xray / OpenVPN drop-ins (filesDir sidecar or jniLibs).
+ * Resolves optional Xray drop-ins (filesDir sidecar or jniLibs).
  * Never downloads. See docs/ENGINE_DROP.md.
  */
 object EnginePaths {
@@ -13,7 +13,6 @@ object EnginePaths {
 
     fun specFor(protocol: String): Spec? {
         return when (protocol.uppercase()) {
-            "OPENVPN" -> Spec("openvpn", "libopenvpn.so")
             "V2RAY", "XRAY", "VMESS", "VLESS", "SHADOWSOCKS", "SS", "SSR",
             "TROJAN", "HYSTERIA", "HYSTERIA2", "HY2", "TUIC" ->
                 Spec("xray", "libxray.so")

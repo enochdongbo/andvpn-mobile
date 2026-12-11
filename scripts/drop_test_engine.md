@@ -17,7 +17,7 @@ int main(void) {
 }
 ```
 
-Name the output `libxray.so` (V2Ray) or `libopenvpn.so` (OpenVPN).
+Name the output `libxray.so` (V2Ray).
 
 ## 2a. Sidecar on device
 

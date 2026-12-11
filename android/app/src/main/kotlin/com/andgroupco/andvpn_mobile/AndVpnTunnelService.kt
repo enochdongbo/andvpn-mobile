@@ -74,6 +74,7 @@ class AndVpnTunnelService : VpnService() {
 
         private val activeLoop = AtomicReference<TunPacketLoop?>(null)
         private val readyLatch = AtomicReference<CountDownLatch?>(null)
+        private val stopLatch = AtomicReference<CountDownLatch?>(null)
         private val wireGuardStatsLock = Any()
 
         @Volatile
@@ -186,6 +187,19 @@ class AndVpnTunnelService : VpnService() {
             context.startService(intent)
         }
 
+        fun stopAndWait(context: Context, timeoutMs: Long): Boolean {
+            if (currentState == "disconnected") return true
+
+            val latch = CountDownLatch(1)
+            if (!stopLatch.compareAndSet(null, latch)) return false
+            try {
+                stop(context)
+                return latch.await(timeoutMs, TimeUnit.MILLISECONDS)
+            } finally {
+                stopLatch.compareAndSet(latch, null)
+            }
+        }
+
         private fun signalReady() {
             readyLatch.get()?.countDown()
         }
@@ -212,6 +226,7 @@ class AndVpnTunnelService : VpnService() {
                     mainThreadHandler.post {
                         stopForegroundCompat()
                         stopSelf(startId)
+                        stopLatch.getAndSet(null)?.countDown()
                     }
                 }
                 return START_NOT_STICKY

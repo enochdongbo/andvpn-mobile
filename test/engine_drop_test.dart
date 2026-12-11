@@ -18,18 +18,16 @@ void main() {
     expect(report.sidecarPath, contains('xray'));
   });
 
-  test('EngineDrop detects present openvpn sidecar file', () async {
+  test('EngineDrop reports the integrated OpenVPN backend without a sidecar', () async {
     final dir = await Directory.systemTemp.createTemp('andvpn_engine_drop_');
     addTearDown(() => dir.delete(recursive: true));
 
     final drop = EngineDrop(dir.path);
-    final file = drop.sidecarFile('openvpn', 'libopenvpn.so');
-    await file.parent.create(recursive: true);
-    await file.writeAsString('stub');
-
     final report = await drop.probe(protocol: 'OPENVPN');
-    expect(report.sidecarPresent, isTrue);
+    expect(report.jniLibsExpected, isFalse);
+    expect(report.sidecarPresent, isFalse);
     expect(report.protocol, 'OPENVPN');
+    expect(report.note, contains('bundled Android backend'));
   });
 
   test('EngineDrop paths match ENGINE_DROP layout for xray', () {

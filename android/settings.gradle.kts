@@ -24,3 +24,6 @@ plugins {
 }
 
 include(":app")
+include(":ics-openvpn")
+project(":ics-openvpn").projectDir = File(rootDir, "ics-openvpn/main")
+project(":ics-openvpn").buildFileName = "../../scripts/ics-openvpn-module.gradle.kts"

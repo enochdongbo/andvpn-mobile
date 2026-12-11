@@ -41,8 +41,16 @@ Notes:
 - Until a signed release keystore is configured, local APK builds use the debug
   signing key — internal testing only; not suitable for Play Store distribution.
 - No AAB is published until a production release keystore is configured.
-- Optional: drop engines under `android/app/src/main/jniLibs/<abi>/` **before**
-  building if you want engine mode in that APK (keeps git clean).
+- Optional: drop the Xray engine under `android/app/src/main/jniLibs/<abi>/`
+  **before** building; OpenVPN 2 and WireGuard are already bundled.
+
+### OpenVPN source and license
+
+The Android OpenVPN 2 integration uses ICS OpenVPN v0.7.64 under GPLv2 with
+additional terms. The original AndVPN Mobile source is GPL-2.0-only; preserve
+the public corresponding source, pinned submodule revision, and build scripts
+with every binary release. The APK includes the upstream third-party license
+page, and the complete GPL text is in [`../LICENSE`](../LICENSE).
 
 ### Publish to GitHub Releases
 
@@ -128,10 +136,12 @@ Full checklist: [`IOS_XCODE_SETUP.md`](IOS_XCODE_SETUP.md). Summary:
 2. Copy to device → open → allow unknown sources if prompted. For upgrades,
    install over the existing app; uninstalling clears local profiles/settings.
 3. Import `.andvpn` JSON in **Profiles**, select profile, **Connect**.
-4. WireGuard uses the bundled backend and requires a peer handshake; V2Ray and
-   OpenVPN still require their engine binaries. Unsupported protocols fail closed.
-5. WireGuard totals come from peer statistics; other engine totals require
-   engine-owned counters.
+4. WireGuard uses its bundled backend and requires a peer handshake. Android
+   OpenVPN uses the bundled OpenVPN 2 backend and requires a valid reachable
+   profile. V2Ray still requires its engine binary; unsupported protocols fail
+   closed.
+5. WireGuard totals come from peer statistics; OpenVPN totals come from its
+   native status service. Other engine totals require engine-owned counters.
 
 ## What is not a distribution artifact
 
