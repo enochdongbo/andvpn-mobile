@@ -1,8 +1,15 @@
-/// Shared contract for on-device VPN engines (Xray / OpenVPN / …).
+/// Shared contract for on-device VPN protocol engines.
 ///
 /// Engines are **bundled** per-ABI (Android) / architecture (iOS) — never download
 /// at runtime into the UI process without a size/security review.
-enum VpnEngineId { xray, openvpn }
+enum VpnEngineId {
+  xray,
+  openvpn,
+  wireguard,
+  ipsec,
+  openconnect,
+  softether,
+}
 
 enum VpnConnState {
   disconnected,

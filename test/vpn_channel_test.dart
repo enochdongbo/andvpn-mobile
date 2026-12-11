@@ -80,6 +80,36 @@ void main() {
         calls.map((c) => c.method), containsAll(['startTunnel', 'stopTunnel']));
   });
 
+  test('VpnService preserves each configured protocol at the native boundary',
+      () async {
+    final vpn = VpnService(platform: VpnPlatform(channel: channel));
+
+    for (final protocol in [
+      'V2RAY',
+      'OPENVPN',
+      'WIREGUARD',
+      'IPSEC',
+      'OPENCONNECT',
+      'SOFTETHER',
+    ]) {
+      calls.clear();
+      final status = await vpn.connect(
+        protocol: protocol,
+        config: 'test-config',
+        endpoint: 'vpn.example.test',
+        port: 443,
+      );
+
+      expect(status.protocol, protocol);
+      final startCall =
+          calls.singleWhere((call) => call.method == 'startTunnel');
+      expect(
+        (startCall.arguments as Map<dynamic, dynamic>)['protocol'],
+        protocol,
+      );
+    }
+  });
+
   test('VpnService disconnect preserves native failures for each protocol',
       () async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger

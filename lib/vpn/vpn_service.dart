@@ -1,4 +1,5 @@
 import 'openvpn_engine.dart';
+import 'native_vpn_engine.dart';
 import 'vpn_engine.dart';
 import 'vpn_platform.dart';
 import 'xray_engine.dart';
@@ -17,11 +18,34 @@ class VpnService {
 
   VpnService._(this._platform, XrayEngine? xray, OpenVpnEngine? openvpn)
       : _xray = xray ?? XrayEngine(platform: _platform),
-        _openvpn = openvpn ?? OpenVpnEngine(platform: _platform);
+        _openvpn = openvpn ?? OpenVpnEngine(platform: _platform),
+        _nativeEngines = {
+          'WIREGUARD': NativeVpnEngine(
+            id: VpnEngineId.wireguard,
+            protocol: 'WIREGUARD',
+            platform: _platform,
+          ),
+          'IPSEC': NativeVpnEngine(
+            id: VpnEngineId.ipsec,
+            protocol: 'IPSEC',
+            platform: _platform,
+          ),
+          'OPENCONNECT': NativeVpnEngine(
+            id: VpnEngineId.openconnect,
+            protocol: 'OPENCONNECT',
+            platform: _platform,
+          ),
+          'SOFTETHER': NativeVpnEngine(
+            id: VpnEngineId.softether,
+            protocol: 'SOFTETHER',
+            platform: _platform,
+          ),
+        };
 
   final VpnPlatform _platform;
   final XrayEngine _xray;
   final OpenVpnEngine _openvpn;
+  final Map<String, VpnEngine> _nativeEngines;
 
   VpnPlatform get platform => _platform;
 
@@ -31,8 +55,21 @@ class VpnService {
         return _openvpn;
       case 'V2RAY':
       case 'XRAY':
-      default:
+      case 'VMESS':
+      case 'VLESS':
+      case 'SHADOWSOCKS':
+      case 'SS':
+      case 'SSR':
+      case 'TROJAN':
+      case 'HYSTERIA':
+      case 'HYSTERIA2':
+      case 'HY2':
+      case 'TUIC':
         return _xray;
+      default:
+        final engine = _nativeEngines[protocol.toUpperCase()];
+        if (engine != null) return engine;
+        throw UnsupportedError('Unsupported VPN protocol: $protocol');
     }
   }
 
