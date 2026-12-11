@@ -48,6 +48,7 @@ flutter {
 }
 
 dependencies {
+    implementation("com.wireguard.android:tunnel:1.0.20260102")
     constraints {
         implementation("androidx.camera:camera-camera2:1.5.0") {
             because("Use the maintained Android camera stack without raising the iOS minimum.")

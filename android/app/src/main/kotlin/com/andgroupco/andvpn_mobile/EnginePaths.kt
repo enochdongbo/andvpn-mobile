@@ -11,10 +11,13 @@ object EnginePaths {
 
     data class Spec(val folder: String, val binary: String)
 
-    fun specFor(protocol: String): Spec {
+    fun specFor(protocol: String): Spec? {
         return when (protocol.uppercase()) {
             "OPENVPN" -> Spec("openvpn", "libopenvpn.so")
-            else -> Spec("xray", "libxray.so")
+            "V2RAY", "XRAY", "VMESS", "VLESS", "SHADOWSOCKS", "SS", "SSR",
+            "TROJAN", "HYSTERIA", "HYSTERIA2", "HY2", "TUIC" ->
+                Spec("xray", "libxray.so")
+            else -> null
         }
     }
 
@@ -22,7 +25,7 @@ object EnginePaths {
      * Preference: filesDir/engines/<name>/<binary>, then nativeLibraryDir/<binary>.
      */
     fun resolve(filesDir: File, nativeLibraryDir: File?, protocol: String): File? {
-        val spec = specFor(protocol)
+        val spec = specFor(protocol) ?: return null
         val sidecar = File(File(filesDir, "engines/${spec.folder}"), spec.binary)
         if (sidecar.isFile) return sidecar
         if (nativeLibraryDir != null) {

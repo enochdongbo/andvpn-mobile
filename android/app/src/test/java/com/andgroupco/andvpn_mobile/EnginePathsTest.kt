@@ -10,10 +10,12 @@ import kotlin.io.path.createTempDirectory
 class EnginePathsTest {
     @Test
     fun specForMapsProtocols() {
-        assertEquals("xray", EnginePaths.specFor("V2RAY").folder)
-        assertEquals("libxray.so", EnginePaths.specFor("v2ray").binary)
-        assertEquals("openvpn", EnginePaths.specFor("OPENVPN").folder)
-        assertEquals("libopenvpn.so", EnginePaths.specFor("OPENVPN").binary)
+        assertEquals("xray", EnginePaths.specFor("V2RAY")?.folder)
+        assertEquals("libxray.so", EnginePaths.specFor("v2ray")?.binary)
+        assertEquals("openvpn", EnginePaths.specFor("OPENVPN")?.folder)
+        assertEquals("libopenvpn.so", EnginePaths.specFor("OPENVPN")?.binary)
+        assertNull(EnginePaths.specFor("WIREGUARD"))
+        assertNull(EnginePaths.specFor("OPENCONNECT"))
     }
 
     @Test
@@ -55,6 +57,7 @@ class EnginePathsTest {
         try {
             val filesDir = File(root, "files").apply { mkdirs() }
             assertNull(EnginePaths.resolve(filesDir, null, "V2RAY"))
+            assertNull(EnginePaths.resolve(filesDir, null, "WIREGUARD"))
         } finally {
             root.deleteRecursively()
         }

@@ -160,7 +160,7 @@ class AppLocalizations {
           'Desktop helper is not used on mobile — the OS VPN permission covers tunnel control.',
       'settingsPrivacyHint': 'How AndVPN handles your data.',
       'settingsProtocolsHint':
-          'V2Ray, OpenVPN, and WireGuard use drop-in engines when present. Other protocols stay planned until wired.',
+          'WireGuard uses its bundled Android engine. V2Ray and OpenVPN need an engine package; other protocols are not implemented yet.',
       'configsTitle': 'Profiles',
       'configsEmpty':
           'No profiles yet. Paste .andvpn JSON, andvpn://, or a share URI (from a QR scan).',
@@ -448,7 +448,7 @@ class AppLocalizations {
       'settingsHelperUnavailableMobile': '移动端不使用桌面 Helper — 系统 VPN 权限负责隧道控制。',
       'settingsPrivacyHint': 'AndVPN 如何处理你的数据。',
       'settingsProtocolsHint':
-          '存在 drop-in 引擎时使用 V2Ray、OpenVPN、WireGuard。其他协议在接入前为计划中。',
+          'WireGuard 使用应用内置的 Android 引擎。V2Ray 和 OpenVPN 需要引擎包；其他协议尚未实现。',
       'configsTitle': '配置文件',
       'configsEmpty': '暂无配置。可粘贴 .andvpn JSON、andvpn:// 或分享链接（可先扫二维码再粘贴）。',
       'configsPingAll': '全部测速',
@@ -740,7 +740,7 @@ class AppLocalizations {
           'Le helper bureau n’est pas utilisé sur mobile — la permission VPN système suffit.',
       'settingsPrivacyHint': 'Comment AndVPN traite vos données.',
       'settingsProtocolsHint':
-          'V2Ray, OpenVPN et WireGuard utilisent des moteurs drop-in. Les autres restent planifiés.',
+          'WireGuard utilise son moteur Android intégré. V2Ray et OpenVPN nécessitent un moteur ajouté ; les autres protocoles ne sont pas encore implémentés.',
       'configsTitle': 'Profils',
       'configsEmpty':
           'Aucun profil. Collez du JSON .andvpn, andvpn:// ou un lien (scan QR puis collage).',

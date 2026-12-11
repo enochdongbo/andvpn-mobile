@@ -8,10 +8,17 @@ import android.content.Context
 import android.content.Intent
 import android.net.VpnService
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.ParcelFileDescriptor
 import android.util.Log
+import com.wireguard.android.backend.GoBackend
+import com.wireguard.android.backend.Tunnel as WgTunnel
+import java.io.BufferedReader
 import java.io.File
+import java.io.StringReader
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 
@@ -20,8 +27,9 @@ import java.util.concurrent.atomic.AtomicReference
  *
  * ## Paths
  * - **No engine** → fail before establishing TUN; never claim a stub is connected.
- * - **Engine present** → start process, [VpnService.protect], wait ready marker,
- *   pass the TUN fd via [TunPacketLoop.ENV_TUN_FD].
+ * - **WireGuard** → wireguard-android GoBackend owns the TUN and peer handshake.
+ * - **Other engine present** → start process, [VpnService.protect], wait ready
+ *   marker, pass the TUN fd via [TunPacketLoop.ENV_TUN_FD].
  * - **Default route `0.0.0.0/0`** only when engine mode **and**
  *   `enforceRoutes` extra is true (Settings → Tunnel). Without a real engine
  *   that processes the TUN fd, that setting will black-hole traffic — documented.
@@ -39,7 +47,8 @@ class AndVpnTunnelService : VpnService() {
         private const val TUN_ROUTE = "10.7.0.0"
         private const val TUN_ROUTE_PREFIX = 24
         private const val ENGINE_READY_MS = 6_000L
-        private const val START_WAIT_MS = 10_000L
+        private const val START_WAIT_MS = 20_000L
+        private const val WIREGUARD_HANDSHAKE_MS = 14_000L
         private const val TAG = "AndVpnTunnelService"
 
         @Volatile
@@ -65,8 +74,38 @@ class AndVpnTunnelService : VpnService() {
 
         private val activeLoop = AtomicReference<TunPacketLoop?>(null)
         private val readyLatch = AtomicReference<CountDownLatch?>(null)
+        private val wireGuardStatsLock = Any()
+
+        @Volatile
+        private var sharedWireGuardBackend: GoBackend? = null
+
+        @Volatile
+        private var activeWireGuardBackend: GoBackend? = null
+
+        @Volatile
+        private var activeWireGuardTunnel: WgTunnel? = null
 
         fun trafficStats(): Map<String, Any> {
+            val wireGuardStats = synchronized(wireGuardStatsLock) {
+                val backend = activeWireGuardBackend
+                val tunnel = activeWireGuardTunnel
+                if (backend == null || tunnel == null) {
+                    null
+                } else {
+                    val statistics = backend.getStatistics(tunnel)
+                    val peers = statistics.peers()
+                    val rx = peers.sumOf { statistics.peer(it)?.rxBytes() ?: 0L }
+                    val tx = peers.sumOf { statistics.peer(it)?.txBytes() ?: 0L }
+                    mapOf(
+                        "rxBytes" to rx,
+                        "txBytes" to tx,
+                        "rxRateBps" to 0L,
+                        "txRateBps" to 0L,
+                        "available" to true,
+                    )
+                }
+            }
+            if (wireGuardStats != null) return wireGuardStats
             val loop = activeLoop.get()
             if (loop != null) return loop.snapshot()
             return mapOf(
@@ -156,12 +195,25 @@ class AndVpnTunnelService : VpnService() {
     private var engineRunner: EngineRunner? = null
     private var packetLoop: TunPacketLoop? = null
     private var engineTunDup: Int = -1
+    private var wireGuardBackend: GoBackend? = null
+    private var wireGuardTunnel: WgTunnel? = null
+    @Volatile
+    private var stopRequested = false
+    private val tunnelExecutor = Executors.newSingleThreadExecutor { task ->
+        Thread(task, "AndVPN-TunnelService").apply { isDaemon = true }
+    }
+    private val mainThreadHandler = Handler(Looper.getMainLooper())
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_STOP -> {
-                tearDown("Stopped by client")
-                stopSelf()
+                tunnelExecutor.execute {
+                    tearDown("Stopped by client")
+                    mainThreadHandler.post {
+                        stopForegroundCompat()
+                        stopSelf(startId)
+                    }
+                }
                 return START_NOT_STICKY
             }
             ACTION_START, null -> {
@@ -180,22 +232,6 @@ class AndVpnTunnelService : VpnService() {
                 try {
                     ensureChannel()
                     startForeground(NOTIFICATION_ID, buildNotification(protocol))
-                    if (bringUp(
-                            protocol = protocol,
-                            endpoint = endpoint,
-                            port = port,
-                            config = config,
-                            enforceRoutes = enforceRoutes,
-                            includeAllNetworks = includeAll,
-                            includeLocalNetworks = includeLocal,
-                            dnsServer = dnsServer,
-                        )
-                    ) {
-                        return START_STICKY
-                    }
-                    stopForegroundCompat()
-                    stopSelf()
-                    return START_NOT_STICKY
                 } catch (e: Exception) {
                     currentState = "failed"
                     currentMode = "stub"
@@ -206,13 +242,50 @@ class AndVpnTunnelService : VpnService() {
                     stopSelf()
                     return START_NOT_STICKY
                 }
+                tunnelExecutor.execute {
+                    try {
+                        if (!bringUp(
+                                protocol = protocol,
+                                endpoint = endpoint,
+                                port = port,
+                                config = config,
+                                enforceRoutes = enforceRoutes,
+                                includeAllNetworks = includeAll,
+                                includeLocalNetworks = includeLocal,
+                                dnsServer = dnsServer,
+                            )
+                        ) {
+                            mainThreadHandler.post {
+                                stopForegroundCompat()
+                                stopSelf(startId)
+                            }
+                        }
+                    } catch (e: Exception) {
+                        currentState = "failed"
+                        currentMode = "stub"
+                        currentMessage =
+                            "Tunnel startup failed (${e.javaClass.simpleName}): ${e.message ?: "no details"}"
+                        Log.e(TAG, "Tunnel startup failed for $protocol", e)
+                        stopLoopQuietly()
+                        stopEngineQuietly()
+                        stopWireGuardQuietly()
+                        closeTunQuietly()
+                        signalReady()
+                        mainThreadHandler.post {
+                            stopForegroundCompat()
+                            stopSelf(startId)
+                        }
+                    }
+                }
+                return START_STICKY
             }
         }
         return START_STICKY
     }
 
     override fun onDestroy() {
-        tearDown("Service destroyed")
+        tunnelExecutor.shutdownNow()
+        tearDown("Service destroyed", preserveFailure = currentState == "failed")
         super.onDestroy()
     }
 
@@ -228,7 +301,12 @@ class AndVpnTunnelService : VpnService() {
     ): Boolean {
         stopLoopQuietly()
         stopEngineQuietly()
+        stopWireGuardQuietly()
         closeTunQuietly()
+
+        if (protocol.equals("WIREGUARD", ignoreCase = true)) {
+            return startWireGuard(config)
+        }
 
         val binary = EnginePaths.resolve(
             filesDir = filesDir,
@@ -240,11 +318,17 @@ class AndVpnTunnelService : VpnService() {
             val engineName = when (protocol.uppercase()) {
                 "V2RAY" -> "V2Ray"
                 "OPENVPN" -> "OpenVPN"
+                "XRAY", "VMESS", "VLESS", "SHADOWSOCKS", "SS", "SSR",
+                "TROJAN", "HYSTERIA", "HYSTERIA2", "HY2", "TUIC" -> "Xray"
                 else -> protocol
             }
             currentState = "failed"
             currentMode = "stub"
-            currentMessage = "$engineName engine is not installed. Traffic cannot be routed."
+            currentMessage = if (EnginePaths.specFor(protocol) == null) {
+                "$protocol is not implemented on Android. Traffic cannot be routed."
+            } else {
+                "$engineName engine is not installed. Traffic cannot be routed."
+            }
             signalReady()
             return false
         }
@@ -399,17 +483,110 @@ class AndVpnTunnelService : VpnService() {
         }
     }
 
-    private fun tearDown(message: String) {
+    private fun tearDown(message: String, preserveFailure: Boolean = false) {
         stopLoopQuietly()
         stopEngineQuietly()
+        stopWireGuardQuietly()
         closeTunQuietly()
-        currentState = "disconnected"
-        currentMode = "stub"
-        currentMessage = message
+        if (!preserveFailure || currentState != "failed") {
+            currentState = "disconnected"
+            currentMode = "stub"
+            currentMessage = message
+        }
         rxBytes = 0
         txBytes = 0
         stopForegroundCompat()
         signalReady()
+    }
+
+    private fun startWireGuard(configContent: String): Boolean {
+        stopRequested = false
+        val config = parseWireGuardConfig(configContent)
+        val backend = getOrCreateWireGuardBackend()
+        val tunnel = object : WgTunnel {
+            override fun getName() = "andvpn0"
+
+            override fun onStateChange(newState: WgTunnel.State) {
+                if (newState != WgTunnel.State.DOWN) return
+                if (stopRequested) return
+                synchronized(wireGuardStatsLock) {
+                    if (activeWireGuardTunnel?.getName() == getName()) {
+                        activeWireGuardBackend = null
+                        activeWireGuardTunnel = null
+                    }
+                }
+                currentState = "failed"
+                currentMode = "engine"
+                currentMessage = "WireGuard tunnel stopped unexpectedly"
+                Log.e(TAG, currentMessage)
+                signalReady()
+                mainThreadHandler.post { stopSelf() }
+            }
+        }
+
+        wireGuardBackend = backend
+        wireGuardTunnel = tunnel
+        backend.setState(tunnel, WgTunnel.State.UP, config)
+        synchronized(wireGuardStatsLock) {
+            activeWireGuardBackend = backend
+            activeWireGuardTunnel = tunnel
+        }
+        awaitWireGuardHandshake(backend, tunnel)
+        currentState = "connected"
+        currentMode = "engine"
+        currentMessage = "WireGuard peer handshake confirmed"
+        startForeground(
+            NOTIFICATION_ID,
+            buildNotification("WIREGUARD", up = true, mode = "engine"),
+        )
+        signalReady()
+        return true
+    }
+
+    private fun awaitWireGuardHandshake(backend: GoBackend, tunnel: WgTunnel) {
+        val deadline = System.currentTimeMillis() + WIREGUARD_HANDSHAKE_MS
+        while (System.currentTimeMillis() < deadline) {
+            if (currentState == "failed") {
+                throw IllegalStateException(currentMessage)
+            }
+            val statistics = backend.getStatistics(tunnel)
+            for (peer in statistics.peers()) {
+                val peerStats = statistics.peer(peer) ?: continue
+                if (peerStats.latestHandshakeEpochMillis() > 0L || peerStats.rxBytes() > 0L) {
+                    return
+                }
+            }
+            Thread.sleep(250L)
+        }
+        throw IllegalStateException("WireGuard peer handshake timed out (network may block UDP)")
+    }
+
+    private fun getOrCreateWireGuardBackend(): GoBackend {
+        return sharedWireGuardBackend ?: synchronized(AndVpnTunnelService::class.java) {
+            sharedWireGuardBackend ?: GoBackend(applicationContext)
+                .also { sharedWireGuardBackend = it }
+        }
+    }
+
+    private fun stopWireGuardQuietly() {
+        stopRequested = true
+        val backend = wireGuardBackend
+        val tunnel = wireGuardTunnel
+        if (backend != null && tunnel != null) {
+            synchronized(wireGuardStatsLock) {
+                if (activeWireGuardTunnel === tunnel) {
+                    activeWireGuardBackend = null
+                    activeWireGuardTunnel = null
+                }
+            }
+            try {
+                backend.setState(tunnel, WgTunnel.State.DOWN, null)
+            } catch (e: Exception) {
+                Log.w(TAG, "Could not stop WireGuard backend cleanly", e)
+            }
+        }
+        wireGuardBackend = null
+        wireGuardTunnel = null
     }
 
     private fun stopLoopQuietly() {
@@ -486,6 +663,8 @@ class AndVpnTunnelService : VpnService() {
         }
         val text = when {
             !up -> "Starting tunnel ($protocol)…"
+            mode == "engine" && protocol.equals("WIREGUARD", ignoreCase = true) ->
+                "WireGuard GoBackend ($protocol)"
             mode == "engine" -> "TUN + engine + packet loop ($protocol)"
             else -> "TUN up ($protocol) — engine stub"
         }
