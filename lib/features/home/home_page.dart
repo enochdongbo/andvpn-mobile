@@ -233,9 +233,15 @@ class _HomePageState extends State<HomePage> {
         final statusLabel = connected
             ? t.homeConnected
             : (_busy ? t.homeConnecting : t.homeReady);
-        final statusSub = active == null && !connected
-            ? t.homeImportHint
-            : _tunnelFootnote(t);
+        final v2rayWithoutDefaultRoute = connected &&
+            active != null &&
+            _protocolOf(active).toUpperCase() == 'V2RAY' &&
+            !net.tunnel.enforceRoutes;
+        final statusSub = v2rayWithoutDefaultRoute
+            ? t.homeConnectedNoDefaultRoute
+            : active == null && !connected
+                ? t.homeImportHint
+                : _tunnelFootnote(t);
 
         return Scaffold(
           body: SafeArea(

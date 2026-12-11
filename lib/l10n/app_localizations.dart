@@ -34,6 +34,8 @@ class AppLocalizations {
       'homeDisconnect': 'Disconnect',
       'homeConnecting': 'Connecting…',
       'homeConnected': 'Connected',
+      'homeConnectedNoDefaultRoute':
+          'V2Ray is connected, but internet traffic is not routed through it. Enable Enforce default route in Tunnel settings.',
       'homeReady': 'Ready to connect',
       'homeNoProfile': 'No profile selected — import one in Profiles.',
       'homeImportHint': 'Add a profile with + or the QR button to connect.',
@@ -251,7 +253,7 @@ class AppLocalizations {
           'Block traffic if the tunnel drops unexpectedly.',
       'settingsEnforceRoutes': 'Enforce default route',
       'settingsEnforceRoutesHint':
-          'Add 0.0.0.0/0 only with an engine that owns the TUN. Can black-hole traffic otherwise.',
+          'Route internet traffic through the VPN. Turn off only if you intentionally want split routing.',
       'settingsIncludeAll': 'Include all networks',
       'settingsIncludeAllHint':
           'Prefer routing all destinations into the tunnel.',
@@ -339,6 +341,8 @@ class AppLocalizations {
       'homeDisconnect': '断开',
       'homeConnecting': '连接中…',
       'homeConnected': '已连接',
+      'homeConnectedNoDefaultRoute':
+          'V2Ray 已连接，但互联网流量未通过它路由。请在隧道设置中启用“强制默认路由”。',
       'homeReady': '准备连接',
       'homeNoProfile': '未选择配置 — 请在“配置”中导入。',
       'homeImportHint': '点 + 或二维码按钮添加配置后即可连接。',
@@ -532,7 +536,7 @@ class AppLocalizations {
       'settingsKillSwitch': '断网保护',
       'settingsKillSwitchHint': '隧道异常断开时阻止流量泄漏。',
       'settingsEnforceRoutes': '强制默认路由',
-      'settingsEnforceRoutesHint': '仅在引擎接管 TUN 时添加 0.0.0.0/0，否则可能黑洞。',
+      'settingsEnforceRoutesHint': '通过 VPN 路由互联网流量。仅在需要分流时关闭。',
       'settingsIncludeAll': '包含所有网络',
       'settingsIncludeAllHint': '优先将目的地址导入隧道。',
       'settingsIncludeLocal': '包含局域网',
@@ -613,6 +617,8 @@ class AppLocalizations {
       'homeDisconnect': 'Déconnecter',
       'homeConnecting': 'Connexion…',
       'homeConnected': 'Connecté',
+      'homeConnectedNoDefaultRoute':
+          'V2Ray est connecté, mais le trafic Internet ne le traverse pas. Activez « Forcer la route par défaut » dans les réglages du tunnel.',
       'homeReady': 'Prêt à connecter',
       'homeNoProfile': 'Aucun profil — importez-en un dans Profils.',
       'homeImportHint':
@@ -833,7 +839,7 @@ class AppLocalizations {
           'Bloquer le trafic si le tunnel tombe de façon inattendue.',
       'settingsEnforceRoutes': 'Forcer la route par défaut',
       'settingsEnforceRoutesHint':
-          'Ajoute 0.0.0.0/0 seulement si un moteur possède le TUN. Sinon black-hole possible.',
+          'Fait passer le trafic Internet par le VPN. Désactivez uniquement pour un routage fractionné volontaire.',
       'settingsIncludeAll': 'Inclure tous les réseaux',
       'settingsIncludeAllHint':
           'Préférer router toutes les destinations dans le tunnel.',
@@ -930,6 +936,7 @@ class AppLocalizations {
   String get homeDisconnect => _t('homeDisconnect');
   String get homeConnecting => _t('homeConnecting');
   String get homeConnected => _t('homeConnected');
+  String get homeConnectedNoDefaultRoute => _t('homeConnectedNoDefaultRoute');
   String get homeReady => _t('homeReady');
   String get homeNoProfile => _t('homeNoProfile');
   String get homeImportHint => _t('homeImportHint');

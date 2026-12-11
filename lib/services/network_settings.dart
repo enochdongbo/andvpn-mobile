@@ -112,11 +112,15 @@ class NetworkSettings {
 
   factory NetworkSettings.fromJson(Map<String, dynamic> json) {
     final base = NetworkSettings.defaults();
+    final settingsVersion = json['version'] as int? ?? 0;
+    final tunnel = TunnelPrefs.fromJson(
+      _map(json['tunnel']),
+      base.tunnel,
+    );
     return NetworkSettings(
-      tunnel: TunnelPrefs.fromJson(
-        _map(json['tunnel']),
-        base.tunnel,
-      ),
+      tunnel: settingsVersion < 2 && !tunnel.enforceRoutes
+          ? tunnel.copyWith(enforceRoutes: true)
+          : tunnel,
       dns: DnsPrefs.fromJson(_map(json['dns']), base.dns),
       routing: RoutingPrefs.fromJson(_map(json['routing']), base.routing),
       speedTest:
@@ -134,7 +138,7 @@ class NetworkSettings {
   }
 
   Map<String, dynamic> toJson() => {
-        'version': 1,
+        'version': 2,
         'tunnel': tunnel.toJson(),
         'dns': dns.toJson(),
         'routing': routing.toJson(),
@@ -206,7 +210,7 @@ class TunnelPrefs {
 
   factory TunnelPrefs.defaults() => const TunnelPrefs(
         killSwitch: false,
-        enforceRoutes: false,
+        enforceRoutes: true,
         includeAllNetworks: true,
         includeLocalNetworks: false,
       );

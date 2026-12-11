@@ -72,10 +72,13 @@ packets from the engine. Traffic counters must come from the engine.
 
 | Mode | Default route |
 |---|---|
-| Generic engine + `enforceRoutes=false` (default) | Never — intentional `10.7.0.0/24` only |
-| Generic engine + `enforceRoutes=true` | `0.0.0.0/0` (+ IPv6 best-effort) |
-| V2Ray + `enforceRoutes=false` (default) | Never — intentional `10.7.0.0/24` only |
-| V2Ray + `enforceRoutes=true` | `0.0.0.0/0` (+ IPv6 best-effort) |
+| Generic engine + `enforceRoutes=false` | Never — intentional `10.7.0.0/24` only |
+| Generic engine + `enforceRoutes=true` (default) | `0.0.0.0/0` (+ IPv6 best-effort) |
+| V2Ray + `enforceRoutes=false` | Never — intentional `10.7.0.0/24` only |
+| V2Ray + `enforceRoutes=true` (default) | `0.0.0.0/0` (+ IPv6 best-effort) |
+
+Legacy settings are migrated to the full-route default once; users can still
+turn it off explicitly for split routing.
 
 Without a supported backend, connection fails before creating a TUN. WireGuard
 uses the routes in its profile. Both the generic sidecar and V2Ray require

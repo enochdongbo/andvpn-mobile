@@ -7,11 +7,31 @@ void main() {
   test('defaults round-trip through JSON', () {
     final original = NetworkSettings.defaults();
     final again = NetworkSettings.fromJson(original.toJson());
-    expect(again.tunnel.enforceRoutes, isFalse);
+    expect(again.tunnel.enforceRoutes, isTrue);
     expect(again.dns.remoteDns, '1.1.1.1');
     expect(again.speedTest.endpointKey, 'cloudflare');
-    expect(again.toTunnelExtras()['enforceRoutes'], isFalse);
+    expect(again.toTunnelExtras()['enforceRoutes'], isTrue);
     expect(again.routing.rules, isEmpty);
+  });
+
+  test('default route can still be disabled explicitly', () {
+    final settings = NetworkSettings.defaults().copyWith(
+      tunnel: NetworkSettings.defaults().tunnel.copyWith(enforceRoutes: false),
+    );
+
+    final loaded = NetworkSettings.fromJson(settings.toJson());
+    expect(loaded.tunnel.enforceRoutes, isFalse);
+    expect(loaded.toTunnelExtras()['enforceRoutes'], isFalse);
+  });
+
+  test('migrates the old default route setting to full routing', () {
+    final migrated = NetworkSettings.fromJson({
+      'version': 1,
+      'tunnel': {'enforceRoutes': false},
+    });
+
+    expect(migrated.tunnel.enforceRoutes, isTrue);
+    expect(migrated.toJson()['version'], 2);
   });
 
   test('routing rules round-trip and appear in tunnel extras', () {
@@ -85,7 +105,8 @@ void main() {
     final store = NetworkSettingsStore(overrideDir: dir.path);
     await store.load();
     final next = store.current.copyWith(
-      tunnel: store.current.tunnel.copyWith(enforceRoutes: true, killSwitch: true),
+      tunnel:
+          store.current.tunnel.copyWith(enforceRoutes: true, killSwitch: true),
     );
     await store.save(next);
     final again = NetworkSettingsStore(overrideDir: dir.path);

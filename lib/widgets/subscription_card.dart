@@ -50,7 +50,7 @@ class SubscriptionCard extends StatelessWidget {
 
     if (name == null || name.isEmpty) {
       return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
@@ -104,7 +104,8 @@ class SubscriptionCard extends StatelessWidget {
     final tone = _toneColor(info.tone, theme);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      key: const ValueKey('subscription-card'),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: tone.withValues(alpha: 0.35)),
@@ -132,13 +133,16 @@ class SubscriptionCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   text.headline,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.titleSmall?.copyWith(
                     color: tone,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
-              Flexible(
+              const SizedBox(width: 8),
+              Expanded(
                 child: Text(
                   name,
                   maxLines: 1,
