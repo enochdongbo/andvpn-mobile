@@ -1,16 +1,13 @@
 diff --git a/libv2ray_android.go b/libv2ray_android.go
 --- a/libv2ray_android.go
 +++ b/libv2ray_android.go
-@@ -3,6 +3,71 @@
- import (
- 	"fmt"
+@@ -4,0 +5,2 @@
 +	"sync"
 +	"syscall"
-+
- 	corenet "github.com/xtls/xray-core/common/net"
+@@ -5,0 +8 @@
 +	"github.com/xtls/xray-core/transport/internet"
- )
-
+@@ -6,0 +10,62 @@
++
 +// SocketProtector protects Xray's outbound socket from the Android VPN TUN.
 +type SocketProtector interface {
 +	Protect(socket int) bool
@@ -72,6 +69,3 @@ diff --git a/libv2ray_android.go b/libv2ray_android.go
 +	socketProtectorState.Unlock()
 +}
 +
- // ProcessFinder is an interface for Android process finding functionality.
- // Apps using AndroidLibXrayLite should implement FindProcessByConnection()
- // and pass the implementation to RegisterProcessFinder() before starting the core.

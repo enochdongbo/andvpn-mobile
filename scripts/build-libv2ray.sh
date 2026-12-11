@@ -6,6 +6,8 @@ PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/andvpn-libv2ray.XXXXXX")"
 LIB_DIR="$WORK_DIR/AndroidLibXrayLite"
 XRAY_DIR="$WORK_DIR/Xray-core"
+LIB_ARCHIVE="$WORK_DIR/AndroidLibXrayLite.tar.gz"
+XRAY_ARCHIVE="$WORK_DIR/Xray-core.tar.gz"
 OUTPUT="$PROJECT_DIR/android/app/libs/libv2ray.aar"
 
 LIB_COMMIT="203f317afd7d54b4287eb17806ce0a626e73a6b7"
@@ -33,10 +35,12 @@ cleanup() {
 }
 trap cleanup EXIT
 
-if ! command -v git >/dev/null 2>&1 || ! command -v go >/dev/null 2>&1; then
-  echo "git and Go are required to build the socket-protected libv2ray AAR." >&2
+if ! command -v git >/dev/null 2>&1 || ! command -v go >/dev/null 2>&1 ||
+  ! command -v curl >/dev/null 2>&1 || ! command -v tar >/dev/null 2>&1; then
+  echo "git, Go, curl, and tar are required to build the socket-protected libv2ray AAR." >&2
   exit 1
 fi
+export GOPROXY="${GOPROXY:-https://goproxy.io|https://proxy.golang.org|direct}"
 
 if [ -z "${ANDROID_HOME:-}" ] && [ -f "$PROJECT_DIR/android/local.properties" ]; then
   SDK_DIR="$(sed -n 's/^sdk.dir=//p' "$PROJECT_DIR/android/local.properties" |
@@ -111,21 +115,35 @@ GOBIN="$TOOL_BIN"
 if command -v cygpath >/dev/null 2>&1; then
   GOBIN="$(cygpath -m "$GOBIN")"
 fi
-GOBIN="$GOBIN" go install "golang.org/x/mobile/cmd/gomobile@$GOMOBILE_VERSION"
+export GOBIN
+go install "golang.org/x/mobile/cmd/gomobile@$GOMOBILE_VERSION"
 export PATH="$TOOL_BIN:$PATH"
 
+fetch_source_archive() {
+  local repository="$1"
+  local commit="$2"
+  local archive="$3"
+  local destination="$4"
+
+  echo "Fetching $repository at $commit..."
+  curl --fail --location --retry 3 --retry-delay 2 \
+    --connect-timeout 20 --max-time 300 \
+    "https://codeload.github.com/$repository/tar.gz/$commit" \
+    --output "$archive"
+  mkdir -p "$destination"
+  tar -xzf "$archive" -C "$destination" --strip-components=1
+  git -C "$destination" init --quiet
+}
+
 echo "Fetching AndroidLibXrayLite $LIB_COMMIT..."
-git clone --filter=blob:none --no-checkout \
-  https://github.com/2dust/AndroidLibXrayLite.git "$LIB_DIR"
-git -C "$LIB_DIR" fetch --depth 1 origin "$LIB_COMMIT"
-git -C "$LIB_DIR" checkout --detach "$LIB_COMMIT"
-git -C "$LIB_DIR" apply "$SCRIPT_DIR/patches/androidlibxray-socket-protector.patch"
+fetch_source_archive "2dust/AndroidLibXrayLite" "$LIB_COMMIT" \
+  "$LIB_ARCHIVE" "$LIB_DIR"
+git -C "$LIB_DIR" apply --unidiff-zero \
+  "$SCRIPT_DIR/patches/androidlibxray-socket-protector.patch"
 
 echo "Fetching Xray-core $XRAY_COMMIT..."
-git clone --filter=blob:none --no-checkout \
-  https://github.com/XTLS/Xray-core.git "$XRAY_DIR"
-git -C "$XRAY_DIR" fetch --depth 1 origin "$XRAY_COMMIT"
-git -C "$XRAY_DIR" checkout --detach "$XRAY_COMMIT"
+fetch_source_archive "XTLS/Xray-core" "$XRAY_COMMIT" \
+  "$XRAY_ARCHIVE" "$XRAY_DIR"
 git -C "$XRAY_DIR" apply --unidiff-zero \
   "$SCRIPT_DIR/patches/xray-dialer-socket-protector.patch"
 
@@ -139,6 +157,7 @@ git -C "$XRAY_DIR" apply --unidiff-zero \
   go mod tidy
   gofmt -w libv2ray_android.go
   gomobile init
+  go install "golang.org/x/mobile/cmd/gobind@$GOMOBILE_VERSION"
   OUTPUT_ARG="$OUTPUT"
   if command -v cygpath >/dev/null 2>&1; then
     OUTPUT_ARG="$(cygpath -m "$OUTPUT_ARG")"

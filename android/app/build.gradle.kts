@@ -96,6 +96,7 @@ val buildLibv2ray by tasks.registering(Exec::class) {
         patches.resolve("androidlibxray-socket-protector.patch"),
         patches.resolve("xray-dialer-socket-protector.patch"),
     )
+    inputs.property("androidArch", System.getenv("ANDVPN_ANDROID_ARCH") ?: "all")
     outputs.file(aar)
     doFirst {
         if (isWindows && gitBash == null) {

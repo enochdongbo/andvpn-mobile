@@ -116,9 +116,10 @@ Missing required geodata fails startup with an import instruction.
 ## Reproducible Android V2Ray build
 
 Gradle's `:app:buildLibv2ray` task (also a `preBuild` dependency) builds the
-AAR from immutable AndroidLibXrayLite and Xray-core commits, applying the
-socket-protection patches under `scripts/patches/`. It uses Go, gomobile,
-Android SDK/NDK, a JDK, and Git Bash on Windows. The generated
+AAR from immutable AndroidLibXrayLite and Xray-core commit archives, applying
+the socket-protection patches under `scripts/patches/`. It uses Go, gomobile,
+curl, tar, Android SDK/NDK, a JDK, and Git Bash on Windows. Go modules use
+goproxy.io as a fallback if the official Go proxy is unavailable. The generated
 `android/app/libs/libv2ray.aar` is local-only; do not commit it. The default
 build contains all Android ABIs, while ABI-split APK packaging should include
 only the matching native libraries.

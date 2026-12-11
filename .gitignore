@@ -36,6 +36,7 @@ engines/
 *.so
 *.dylib
 android/app/libs/libv2ray.aar
+android/app/libs/libv2ray-sources.jar
 !android/app/src/main/jniLibs/**/.gitkeep
 
 # Secrets / env
