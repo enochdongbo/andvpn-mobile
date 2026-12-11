@@ -8,14 +8,15 @@ binaries — never a fat multi-arch blob in Flutter `assets/`.
 | Piece | Status |
 |---|---|
 | Dart `VpnEngine` → MethodChannel | Done |
-| Android `VpnService` + **TUN establish** | Done |
+| Android `VpnService` + **TUN establish** | Done — only after a supported engine is found |
 | Android engine **process** when binary present | Done — ready marker + `protect()` + `--tun-fd` / `ANDVPN_TUN_FD` |
-| Packet loop (TUN drain + traffic counters) | Done — `TunPacketLoop` |
+| Packet loop counters | Not used alongside an engine; waiting for engine-owned traffic stats |
 | Intentional DNS + non-default routes | Done — after engine ready |
 | Default route `0.0.0.0/0` | **Gated** — Settings → Tunnel → Enforce default route + engine mode |
 | iOS Packet Tunnel / NE | Scaffold + docs — **entitlement not claimed** |
 | Bundled production `libxray` / OpenVPN | **Not in this repo** (drop locally / CI artifact) |
 | Optional filesDir sidecar probe | `lib/vpn/engine_drop.dart` (probe only; **no download**) |
+| Missing Android engine | Fails before establishing TUN; never reports a packet-counting stub as connected |
 
 ## Android drop layout
 
@@ -57,17 +58,21 @@ ANDVPN_ENGINE_READY
 
 Only then does the service keep the TUN up in engine mode. Missing marker → `failed`.
 
-Production engines should **read/write the TUN fd** (or equivalent userspace stack). The Flutter/Android drain loop counts RX and keeps the interface alive; it does **not** implement full NAT by itself.
+Production engines must own packet I/O on the TUN fd (or an equivalent
+userspace stack). Do not read the TUN from a second thread to count bytes:
+duplicated descriptors share the packet queue and a drain reader would steal
+packets from the engine. Traffic counters must come from the engine.
 
 ### Default route safety
 
 | Mode | Default route |
 |---|---|
-| Stub (no engine) | Never |
 | Engine + `enforceRoutes=false` (default) | Never — intentional `10.7.0.0/24` only |
 | Engine + `enforceRoutes=true` | `0.0.0.0/0` (+ IPv6 best-effort) |
 
-Enabling enforce without an engine that processes packets **will black-hole** device traffic until disconnect.
+Without an engine, connection fails before creating a TUN. Enabling enforce
+without an engine that processes packets would black-hole device traffic, so it
+is not treated as a connected tunnel.
 
 ### Drop a test engine
 

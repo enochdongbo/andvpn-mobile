@@ -22,7 +22,7 @@ void main() {
         case 'startTunnel':
           return {
             'state': 'connected',
-            'message': 'TUN up (test stub)',
+            'message': 'TUN up (passthrough stub)',
             'mode': 'stub',
             'protocol': (call.arguments as Map?)?['protocol'] ?? 'V2RAY',
           };
@@ -31,7 +31,7 @@ void main() {
         case 'tunnelStatus':
           return {
             'state': 'connected',
-            'message': 'TUN up (test stub)',
+            'message': 'TUN up (passthrough stub)',
             'mode': 'stub',
           };
         default:
@@ -57,7 +57,8 @@ void main() {
     expect(calls.map((c) => c.method), contains('startTunnel'));
   });
 
-  test('VpnService connect/disconnect end-to-end via channel', () async {
+  test('VpnService rejects the native stub and disconnects via channel',
+      () async {
     final vpn = VpnService(
       platform: VpnPlatform(channel: channel),
     );
@@ -69,7 +70,8 @@ void main() {
       endpoint: 'example.test',
       port: 443,
     );
-    expect(status.state, VpnConnState.connected);
+    expect(status.state, VpnConnState.failed);
+    expect(status.message, contains('passthrough stub'));
     expect(status.protocol, 'V2RAY');
 
     final stopped = await vpn.disconnect(protocol: 'V2RAY');
@@ -144,6 +146,23 @@ void main() {
       vpnStatusFromNative({'state': 'stub'}, protocol: 'V2RAY').state,
       VpnConnState.failed,
     );
+  });
+
+  test('native stub mode is never reported as connected', () {
+    for (final protocol in ['V2RAY', 'OPENVPN']) {
+      final status = vpnStatusFromNative(
+        {
+          'state': 'connected',
+          'message': 'TUN up (passthrough stub)',
+          'mode': 'stub',
+        },
+        protocol: protocol,
+      );
+
+      expect(status.state, VpnConnState.failed);
+      expect(status.protocol, protocol);
+      expect(status.message, contains('passthrough stub'));
+    }
   });
 
   test('startTunnel success map may include mode engine', () async {

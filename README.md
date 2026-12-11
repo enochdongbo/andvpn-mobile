@@ -39,12 +39,12 @@ $env:PUB_CACHE = "D:\Tools\pub-cache"
 D:\Tools\flutter_3.50.1\flutter\bin\flutter pub get
 D:\Tools\flutter_3.50.1\flutter\bin\flutter run -d android
 # release APK:
-D:\Tools\flutter_3.50.1\flutter\bin\flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64 --dart-define=ANDVPN_APP_VERSION=0.2.6
+D:\Tools\flutter_3.50.1\flutter\bin\flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64 --dart-define=ANDVPN_APP_VERSION=0.2.7
 ```
 
-Full distribution notes: [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md) · release notes: [`docs/RELEASE_NOTES_0.2.6.md`](docs/RELEASE_NOTES_0.2.6.md)
+Full distribution notes: [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md) · release notes: [`docs/RELEASE_NOTES_0.2.7.md`](docs/RELEASE_NOTES_0.2.7.md)
 
-## Status (0.2.6)
+## Status (0.2.7)
 
 - [x] Brand tokens + mark aligned with desktop
 - [x] Connect / Profiles / Settings + en/zh/fr
@@ -53,7 +53,8 @@ Full distribution notes: [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md) · relea
 - [x] Settings subpages + **routing rules CRUD lite**
 - [x] Geo assets: validated file/HTTPS import and V2Fly downloads staged in private storage; engine use remains pending
 - [x] Android in-app APK download + system installer handoff; manual sideload needed once to install this updater
-- [x] Android TUN + packet loop + gated default route + traffic strip
+- [x] Android fails closed when protocol engine is absent
+- [ ] Production Xray / OpenVPN engines and engine-owned traffic counters
 - [x] iOS Packet Tunnel target + manager lifecycle (provider remains fail-closed)
 - [x] Store listing readiness (display name, icons paths, permission copy)
 - [ ] Bundled production Xray / OpenVPN

@@ -8,11 +8,10 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 
 /**
- * Drains the VPN TUN so the interface stays alive and byte counters advance.
+ * Diagnostic drain for a TUN that is not owned by an engine.
  *
- * Default route is only safe when an engine owns a dup'd TUN fd
- * ([ENV_TUN_FD]) and processes packets. Without that, [AndVpnTunnelService]
- * must not add `0.0.0.0/0`.
+ * Never run this alongside an engine using [ENV_TUN_FD]: duplicated file
+ * descriptors share a packet queue, so this reader would steal packets.
  */
 class TunPacketLoop(
     private val tun: ParcelFileDescriptor,

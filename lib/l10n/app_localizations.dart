@@ -222,6 +222,12 @@ class AppLocalizations {
       'qrCameraUnavailable':
           'Camera unavailable. Check camera permission or try again.',
       'qrRetry': 'Retry camera',
+      'qrAllowCamera': 'Allow camera access',
+      'qrOpenSettings': 'Open app settings',
+      'qrSettingsUnavailable': 'Could not open app settings.',
+      'qrPermissionStillDenied':
+          'Camera permission is still denied. Try again or open app settings.',
+      'qrPermissionRequestFailed': 'Could not request camera permission.',
       'qrChooseImage': 'Use a QR image instead',
       'qrClose': 'Close',
       'qrNotFound': 'No QR code found in that image.',
@@ -500,6 +506,11 @@ class AppLocalizations {
       'qrHint': '将相机对准 AndVPN 控制台的二维码。',
       'qrCameraUnavailable': '相机不可用。请检查相机权限或重试。',
       'qrRetry': '重试相机',
+      'qrAllowCamera': '允许访问相机',
+      'qrOpenSettings': '打开应用设置',
+      'qrSettingsUnavailable': '无法打开应用设置。',
+      'qrPermissionStillDenied': '相机权限仍未授予。请重试或打开应用设置。',
+      'qrPermissionRequestFailed': '无法请求相机权限。',
       'qrChooseImage': '改用二维码图片',
       'qrClose': '关闭',
       'qrNotFound': '图片中未找到二维码。',
@@ -791,6 +802,14 @@ class AppLocalizations {
       'qrCameraUnavailable':
           'Caméra indisponible. Vérifiez son autorisation ou réessayez.',
       'qrRetry': 'Réessayer la caméra',
+      'qrAllowCamera': 'Autoriser l’accès à la caméra',
+      'qrOpenSettings': 'Ouvrir les paramètres de l’application',
+      'qrSettingsUnavailable':
+          'Impossible d’ouvrir les paramètres de l’application.',
+      'qrPermissionStillDenied':
+          'L’accès à la caméra est toujours refusé. Réessayez ou ouvrez les réglages.',
+      'qrPermissionRequestFailed':
+          'Impossible de demander l’accès à la caméra.',
       'qrChooseImage': 'Utiliser une image QR',
       'qrClose': 'Fermer',
       'qrNotFound': 'Aucun code QR trouvé dans cette image.',
@@ -1087,6 +1106,11 @@ class AppLocalizations {
   String get qrHint => _t('qrHint');
   String get qrCameraUnavailable => _t('qrCameraUnavailable');
   String get qrRetry => _t('qrRetry');
+  String get qrAllowCamera => _t('qrAllowCamera');
+  String get qrOpenSettings => _t('qrOpenSettings');
+  String get qrSettingsUnavailable => _t('qrSettingsUnavailable');
+  String get qrPermissionStillDenied => _t('qrPermissionStillDenied');
+  String get qrPermissionRequestFailed => _t('qrPermissionRequestFailed');
   String get qrChooseImage => _t('qrChooseImage');
   String get qrClose => _t('qrClose');
   String get qrNotFound => _t('qrNotFound');

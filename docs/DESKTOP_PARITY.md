@@ -1,6 +1,6 @@
 # Desktop → Mobile parity checklist
 
-Walkthrough of **andvpn-desktop** screens/actions vs **andvpn-mobile** 0.2.6+.
+Walkthrough of **andvpn-desktop** screens/actions vs **andvpn-mobile** 0.2.7+.
 
 Legend: ✅ shipped · ◐ partial · ❌ desktop-only / blocked
 
@@ -82,8 +82,8 @@ Legend: ✅ shipped · ◐ partial · ❌ desktop-only / blocked
 
 | Item | Status |
 |---|---|
-| Android TUN + packet loop | ✅ |
-| Android engine drop-in | ◐ docs + extras |
+| Android engine-backed TUN | ◐ Engine drop-in contract exists; production engines are not shipped |
+| Android traffic counters | ❌ Engine-owned counters are not wired |
 | iOS Packet Tunnel production | ❌ scaffold / entitlement |
 | In-app update install | ◐ Android downloads the matching APK and opens the system installer; user confirmation required. iOS uses the configured store/release destination. |
 

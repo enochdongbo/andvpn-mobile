@@ -1,7 +1,7 @@
 name: andvpn_mobile
 description: AndVPN native mobile client (Android + iOS). Uses existing web API; tunnels locally.
 publish_to: "none"
-version: 0.2.6+10
+version: 0.2.7+2011
 
 environment:
   sdk: ">=3.5.0 <4.0.0"
@@ -16,6 +16,7 @@ dependencies:
   qr: ^3.0.2
   # Camera QR scan (desktop webcam parity). File pick stays MethodChannel.
   mobile_scanner: 5.2.3
+  permission_handler: ^13.1.1
 
 dev_dependencies:
   flutter_test:

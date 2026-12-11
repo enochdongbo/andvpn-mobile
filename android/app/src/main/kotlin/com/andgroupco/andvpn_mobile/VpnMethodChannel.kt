@@ -19,7 +19,8 @@ import java.util.concurrent.Executors
  * - `startTunnel` → [AndVpnTunnelService] TUN (+ engine process when binary dropped)
  * - `stopTunnel` / `tunnelStatus` / `getDataDir`
  *
- * Engine binaries are optional (filesDir/engines or jniLibs). Missing → TUN stub.
+ * Engine binaries may be staged under filesDir/engines or bundled in jniLibs.
+ * Missing engines fail before a TUN is established.
  * See docs/PLATFORM_CHANNELS.md + docs/ENGINE_DROP.md
  */
 object VpnMethodChannel {

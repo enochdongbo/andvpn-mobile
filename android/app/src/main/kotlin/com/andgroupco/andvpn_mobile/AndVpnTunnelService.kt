@@ -16,12 +16,12 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 
 /**
- * Android VpnService: TUN + optional engine process + packet-loop counters.
+ * Android VpnService: engine-backed TUN lifecycle.
  *
  * ## Paths
- * - **No engine** → TUN stub, intentional DNS only, **no** default route.
+ * - **No engine** → fail before establishing TUN; never claim a stub is connected.
  * - **Engine present** → start process, [VpnService.protect], wait ready marker,
- *   duplex TUN fd via [TunPacketLoop.ENV_TUN_FD], start drain loop.
+ *   pass the TUN fd via [TunPacketLoop.ENV_TUN_FD].
  * - **Default route `0.0.0.0/0`** only when engine mode **and**
  *   `enforceRoutes` extra is true (Settings → Tunnel). Without a real engine
  *   that processes the TUN fd, that setting will black-hole traffic — documented.
@@ -237,23 +237,16 @@ class AndVpnTunnelService : VpnService() {
         )
 
         if (binary == null) {
-            return establishTun(
-                protocol = protocol,
-                withEngineRoutes = false,
-                addDefaultRoute = false,
-                includeAllNetworks = includeAllNetworks,
-                includeLocalNetworks = includeLocalNetworks,
-                dnsServer = dnsServer,
-                mode = "stub",
-                message =
-                    "TUN up (passthrough stub). No engine / no default route — not production VPN.",
-                startLoop = true,
-                handTunToEngine = false,
-                endpoint = endpoint,
-                port = port,
-                config = config,
-                binary = null,
-            )
+            val engineName = when (protocol.uppercase()) {
+                "V2RAY" -> "V2Ray"
+                "OPENVPN" -> "OpenVPN"
+                else -> protocol
+            }
+            currentState = "failed"
+            currentMode = "stub"
+            currentMessage = "$engineName engine is not installed. Traffic cannot be routed."
+            signalReady()
+            return false
         }
 
         return establishTun(
@@ -368,7 +361,9 @@ class AndVpnTunnelService : VpnService() {
                 }
             }
 
-            if (startLoop) {
+            if (startLoop && !handTunToEngine) {
+                // Never drain an engine-owned TUN: duplicate descriptors share
+                // the same packet queue, so a second reader would steal traffic.
                 val loop = TunPacketLoop(fd)
                 packetLoop = loop
                 activeLoop.set(loop)

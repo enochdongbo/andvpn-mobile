@@ -42,47 +42,53 @@ Future<String?> showProtocolPickerSheet(
   return showModalBottomSheet<String>(
     context: context,
     showDragHandle: true,
+    isScrollControlled: true,
     builder: (ctx) {
+      final maxHeight = MediaQuery.sizeOf(ctx).height * 0.85;
       return SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                t.protocolChoose,
-                style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-              ),
-              const SizedBox(height: 8),
-              for (final id in _protocolOrder)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Container(
-                    width: 10,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: _accent(id),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                  ),
-                  title: Text(id),
-                  subtitle: Text(
-                    configured.contains(id)
-                        ? t.protocolConfigured
-                        : t.protocolPlanned,
-                  ),
-                  trailing: selected == id
-                      ? Icon(Icons.check, color: Theme.of(ctx).colorScheme.primary)
-                      : null,
-                  enabled: configured.contains(id) || configured.isEmpty,
-                  onTap: configured.contains(id) || configured.isEmpty
-                      ? () => Navigator.pop(ctx, id)
-                      : null,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxHeight),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  t.protocolChoose,
+                  style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
                 ),
-            ],
+                const SizedBox(height: 8),
+                for (final id in _protocolOrder)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Container(
+                      width: 10,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: _accent(id),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                    title: Text(id),
+                    subtitle: Text(
+                      configured.contains(id)
+                          ? t.protocolConfigured
+                          : t.protocolPlanned,
+                    ),
+                    trailing: selected == id
+                        ? Icon(Icons.check,
+                            color: Theme.of(ctx).colorScheme.primary)
+                        : null,
+                    enabled: configured.contains(id) || configured.isEmpty,
+                    onTap: configured.contains(id) || configured.isEmpty
+                        ? () => Navigator.pop(ctx, id)
+                        : null,
+                  ),
+              ],
+            ),
           ),
         ),
       );

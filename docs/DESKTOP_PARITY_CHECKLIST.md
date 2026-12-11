@@ -162,7 +162,8 @@ Layout rule: mobile mirrors desktop information architecture and Connect/Profile
 | I1 | Session start/heartbeat/end API | AndVpnApiClient | Done | |
 | I2 | Bundled engines | ENGINE_DROP | Partial | Drop-in; not shipped in git |
 | I3 | Auto-updater download/restart | Marquee → Releases | Partial | No in-app install/restart |
-| I4 | Android TUN + packet loop | Native | Done | |
+| I4 | Android engine-backed TUN | Native | Partial | Fails closed without engine; production engines not shipped |
+| I8 | Android traffic counters | Native | Blocked | Must use engine-owned stats, not a second TUN reader |
 | I5 | iOS Packet Tunnel live | NE scaffold | Blocked | Entitlement + Xcode NE |
 | I6 | Privileged desktop helper | — | Blocked | Desktop-only |
 | I7 | Geo asset file apply via helper | Staged files only | Blocked | Android/iOS tunnel engines do not read staged Geo files yet |

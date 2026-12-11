@@ -237,18 +237,24 @@ class _AddProfileSheetState extends State<_AddProfileSheet> {
               ),
             ),
             const SizedBox(height: 8),
-            Row(
+            OverflowBar(
+              alignment: MainAxisAlignment.spaceBetween,
+              overflowAlignment: OverflowBarAlignment.end,
+              spacing: 8,
+              overflowSpacing: 4,
               children: [
                 TextButton.icon(
                   onPressed: _busy ? null : _fromClipboardIntoPaste,
                   icon: const Icon(Icons.content_paste, size: 18),
                   label: Text(t.configsImportClipboard),
                 ),
-                const Spacer(),
                 FilledButton(
                   onPressed: _busy || _paste.text.trim().isEmpty
                       ? null
                       : () => _import(_paste.text),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(0, 48),
+                  ),
                   child: _busy
                       ? const SizedBox(
                           width: 18,

@@ -39,4 +39,5 @@ android/app/src/main/jniLibs/arm64-v8a/libxray.so
 
 ## 3. Without a binary
 
-Connect keeps the **TUN stub** (`mode=stub`): no engine process, no default route.
+Connection fails with `mode=stub` before establishing TUN: no engine process,
+no tunnel, and no default route.
