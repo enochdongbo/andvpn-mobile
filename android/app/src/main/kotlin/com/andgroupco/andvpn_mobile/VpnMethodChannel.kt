@@ -16,11 +16,12 @@ import java.util.concurrent.Executors
  *
  * ## Real
  * - `requestVpnPermission` → [VpnService.prepare]
- * - `startTunnel` → bundled OpenVPN service or [AndVpnTunnelService] for other engines
+ * - `startTunnel` → bundled OpenVPN, isolated Xray, or [AndVpnTunnelService]
  * - `stopTunnel` / `tunnelStatus` / `getDataDir`
  *
- * The Xray binary may be staged under filesDir/engines or bundled in jniLibs.
- * Missing engines fail before a TUN is established; WireGuard and OpenVPN use bundled backends.
+ * Android Xray runs in its isolated service; WireGuard and OpenVPN use their
+ * dedicated backends. Other protocols fail before a TUN is established unless
+ * their engine is explicitly supported.
  * See docs/PLATFORM_CHANNELS.md + docs/ENGINE_DROP.md
  */
 object VpnMethodChannel {
@@ -36,6 +37,7 @@ object VpnMethodChannel {
 
     fun register(activity: Activity, flutterEngine: FlutterEngine) {
         OpenVpnProtocolEngine.attach(activity.applicationContext)
+        V2RayProtocolEngine.attach(activity.applicationContext)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -55,6 +57,8 @@ object VpnMethodChannel {
                         result.success(
                             if (OpenVpnProtocolEngine.shouldHandle(context)) {
                                 OpenVpnProtocolEngine.trafficStats(context)
+                            } else if (V2RayProtocolEngine.shouldHandle()) {
+                                V2RayProtocolEngine.trafficStats()
                             } else {
                                 AndVpnTunnelService.trafficStats()
                             },
@@ -123,9 +127,12 @@ object VpnMethodChannel {
         boolExtra("includeLocalNetworks")
         boolExtra("fakeDns")
         boolExtra("applyDns")
+        boolExtra("manageRules")
         boolExtra("proxyShareEnabled")
         boolExtra("onDemandEnabled")
         (map?.get("dnsServer") as? String)?.let { extras["dnsServer"] = it }
+        (map?.get("domainStrategy") as? String)?.let { extras["domainStrategy"] = it }
+        (map?.get("routingRules") as? List<*>)?.let { extras["routingRules"] = it }
         when (val p = map?.get("proxySharePort")) {
             is Number -> extras["proxySharePort"] = p.toInt()
         }
@@ -142,6 +149,21 @@ object VpnMethodChannel {
 
         val appContext = activity.applicationContext
         val isOpenVpn = protocol.equals("OPENVPN", ignoreCase = true)
+        val isV2Ray = protocol.uppercase() in setOf(
+            "V2RAY",
+            "XRAY",
+            "VMESS",
+            "VLESS",
+            "SHADOWSOCKS",
+            "SS",
+            "SSR",
+            "TROJAN",
+            "HYSTERIA",
+            "HYSTERIA2",
+            "HY2",
+            "TUIC",
+        )
+        VpnDiagnostics.event(protocol, "method_channel_start_received")
         val openVpnStartId = if (isOpenVpn) {
             OpenVpnProtocolEngine.beginStart()
         } else {
@@ -151,8 +173,14 @@ object VpnMethodChannel {
         tunnelStartExecutor.execute {
             val status = try {
                 if (isOpenVpn) {
+                    V2RayProtocolEngine.stopIfRunning(appContext)
+                    V2RayProtocolEngine.markOtherProtocolSelected()
+                    if (!AndVpnTunnelService.stopAndWait(appContext, 15_000L)) {
+                        throw IllegalStateException("Timed out stopping the previous VPN tunnel.")
+                    }
                     if (!OpenVpnProtocolEngine.start(appContext, config, endpoint, openVpnStartId)) {
                         val failedStatus = OpenVpnProtocolEngine.status(appContext)
+                        VpnDiagnostics.event(protocol, "method_channel_start_failed", "engine=OPENVPN")
                         mainThreadHandler.post {
                             result.error(
                                 "tun_failed",
@@ -166,16 +194,31 @@ object VpnMethodChannel {
                 } else {
                     OpenVpnProtocolEngine.stopIfRunning(appContext)
                     OpenVpnProtocolEngine.markOtherProtocolSelected(appContext)
-                    val ok = AndVpnTunnelService.start(
-                        appContext,
-                        protocol = protocol,
-                        endpoint = endpoint,
-                        port = port,
-                        config = config,
-                        extras = extras,
-                    )
+                    val ok = if (isV2Ray) {
+                        if (!AndVpnTunnelService.stopAndWait(appContext, 15_000L)) {
+                            throw IllegalStateException("Timed out stopping the previous VPN tunnel.")
+                        }
+                        V2RayProtocolEngine.stopIfRunning(appContext)
+                        V2RayProtocolEngine.start(appContext, config, extras)
+                    } else {
+                        V2RayProtocolEngine.stopIfRunning(appContext)
+                        V2RayProtocolEngine.markOtherProtocolSelected()
+                        AndVpnTunnelService.start(
+                            appContext,
+                            protocol = protocol,
+                            endpoint = endpoint,
+                            port = port,
+                            config = config,
+                            extras = extras,
+                        )
+                    }
                     if (!ok) {
                         val failedStatus = currentStatus(appContext)
+                        VpnDiagnostics.event(
+                            protocol,
+                            "method_channel_start_failed",
+                            "state=${failedStatus["state"]}",
+                        )
                         mainThreadHandler.post {
                             result.error(
                                 "tun_failed",
@@ -189,6 +232,7 @@ object VpnMethodChannel {
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Tunnel startup worker failed for $protocol (${e.javaClass.simpleName})")
+                VpnDiagnostics.failure(protocol, "method_channel_start_exception", e)
                 val failedStatus = currentStatus(appContext)
                 mainThreadHandler.post {
                     result.error(
@@ -199,6 +243,7 @@ object VpnMethodChannel {
                 }
                 return@execute
             }
+            VpnDiagnostics.event(protocol, "method_channel_start_succeeded")
             mainThreadHandler.post {
                 result.success(status + ("protocol" to protocol))
             }
@@ -210,6 +255,7 @@ object VpnMethodChannel {
         tunnelStartExecutor.execute {
             try {
                 OpenVpnProtocolEngine.stopIfRunning(context)
+                V2RayProtocolEngine.stopIfRunning(context)
                 if (!AndVpnTunnelService.stopAndWait(context, 15_000L)) {
                     throw IllegalStateException("Timed out stopping VPN tunnel")
                 }
@@ -234,6 +280,8 @@ object VpnMethodChannel {
     private fun currentStatus(context: android.content.Context): Map<String, Any> {
         return if (OpenVpnProtocolEngine.shouldHandle(context)) {
             OpenVpnProtocolEngine.status(context)
+        } else if (V2RayProtocolEngine.shouldHandle()) {
+            V2RayProtocolEngine.status()
         } else {
             mapOf(
                 "state" to AndVpnTunnelService.currentState,

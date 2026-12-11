@@ -1,0 +1,77 @@
+diff --git a/libv2ray_android.go b/libv2ray_android.go
+--- a/libv2ray_android.go
++++ b/libv2ray_android.go
+@@ -3,6 +3,71 @@
+ import (
+ 	"fmt"
++	"sync"
++	"syscall"
++
+ 	corenet "github.com/xtls/xray-core/common/net"
++	"github.com/xtls/xray-core/transport/internet"
+ )
+
++// SocketProtector protects Xray's outbound socket from the Android VPN TUN.
++type SocketProtector interface {
++	Protect(socket int) bool
++}
++
++var socketProtectorState struct {
++	sync.RWMutex
++	current     SocketProtector
++	registerOnce sync.Once
++	registerErr error
++}
++
++// RegisterSocketProtector installs one Xray dialer controller and updates the
++// Android service used to protect sockets for the current core instance.
++func (x *CoreController) RegisterSocketProtector(protector SocketProtector) error {
++	if protector == nil {
++		return fmt.Errorf("nil Android socket protector")
++	}
++
++	socketProtectorState.Lock()
++	socketProtectorState.current = protector
++	socketProtectorState.Unlock()
++
++	socketProtectorState.registerOnce.Do(func() {
++		socketProtectorState.registerErr = internet.RegisterDialerController(
++			func(network, address string, connection syscall.RawConn) error {
++				socketProtectorState.RLock()
++				current := socketProtectorState.current
++				socketProtectorState.RUnlock()
++				if current == nil {
++					return fmt.Errorf("Android socket protector is unavailable")
++				}
++
++				protected := false
++				if err := connection.Control(func(fd uintptr) {
++					protected = current.Protect(int(fd))
++				}); err != nil {
++					return err
++				}
++				if !protected {
++					return fmt.Errorf("VpnService.protect returned false")
++				}
++				return nil
++			},
++		)
++	})
++
++	if socketProtectorState.registerErr != nil {
++		x.UnregisterSocketProtector()
++		return socketProtectorState.registerErr
++	}
++	return nil
++}
++
++// UnregisterSocketProtector releases the service reference after the core stops.
++func (x *CoreController) UnregisterSocketProtector() {
++	socketProtectorState.Lock()
++	socketProtectorState.current = nil
++	socketProtectorState.Unlock()
++}
++
+ // ProcessFinder is an interface for Android process finding functionality.
+ // Apps using AndroidLibXrayLite should implement FindProcessByConnection()
+ // and pass the implementation to RegisterProcessFinder() before starting the core.

@@ -1,3 +1,5 @@
+import java.io.File
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -72,6 +74,40 @@ dependencies {
             because("Keep Android QR scanning on the current scanner dependency version.")
         }
     }
+    implementation(fileTree("libs") { include("*.aar", "*.jar") })
+
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
+}
+
+val buildLibv2ray by tasks.registering(Exec::class) {
+    val script = rootProject.file("../scripts/build-libv2ray.sh")
+    val patches = rootProject.file("../scripts/patches")
+    val aar = layout.projectDirectory.file("libs/libv2ray.aar").asFile
+    val isWindows = System.getProperty("os.name").startsWith("Windows", ignoreCase = true)
+    val gitBash = listOf(
+        File(System.getenv("ProgramFiles") ?: "C:/Program Files", "Git/bin/bash.exe"),
+        File("C:/Program Files (x86)/Git/bin/bash.exe"),
+    ).firstOrNull(File::isFile)
+    val shell = if (isWindows) gitBash?.absolutePath ?: "bash" else "bash"
+
+    inputs.files(
+        script,
+        patches.resolve("androidlibxray-socket-protector.patch"),
+        patches.resolve("xray-dialer-socket-protector.patch"),
+    )
+    outputs.file(aar)
+    doFirst {
+        if (isWindows && gitBash == null) {
+            throw GradleException("Git Bash is required to build libv2ray on Windows.")
+        }
+        aar.parentFile.mkdirs()
+        logger.lifecycle("Building socket-protected libv2ray.aar from pinned sources...")
+    }
+    environment("JAVA_HOME", System.getProperty("java.home"))
+    commandLine(shell, script.absolutePath)
+}
+
+tasks.named("preBuild") {
+    dependsOn(buildLibv2ray)
 }

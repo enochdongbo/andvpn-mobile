@@ -4,11 +4,11 @@ import 'vpn_platform.dart';
 
 /// V2Ray/Xray engine facade — native TUN via MethodChannel.
 ///
-/// ## Real (Android)
-/// - `startTunnel` / `stopTunnel`; native starts process when `libxray.so` is dropped
+/// ## Android
+/// - VMess/VLESS run in an isolated `VpnService` backed by the pinned Xray AAR
+/// - Other Xray-compatible share links are rejected until their profiles are supported
 ///
-/// ## Missing engine
-/// - Connection fails before TUN setup; no packet-counting stub is reported as connected
+/// ## Other platforms
 /// - iOS Packet Tunnel remains fail-closed until entitlement + engine are available
 /// See docs/ENGINE_DROP.md.
 class XrayEngine extends NativeVpnEngine {

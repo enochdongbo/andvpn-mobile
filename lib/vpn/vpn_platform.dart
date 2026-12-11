@@ -107,9 +107,7 @@ class VpnPlatform {
     }
   }
 
-  /// Tunnel byte counters when the native side reports them.
-  ///
-  /// Until a packet loop exists, Android/iOS return `available: false` zeros.
+  /// Native tunnel byte counters when the selected engine exposes them.
   Future<Map<String, dynamic>> getTrafficStats() async {
     try {
       final raw = await _channel.invokeMethod<dynamic>('getTrafficStats');

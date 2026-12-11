@@ -1,0 +1,7 @@
+diff --git a/transport/internet/system_dialer.go b/transport/internet/system_dialer.go
+--- a/transport/internet/system_dialer.go
++++ b/transport/internet/system_dialer.go
+@@ -70,0 +71 @@
++					return err
+@@ -127,0 +129 @@
++					return err
