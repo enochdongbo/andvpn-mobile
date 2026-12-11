@@ -52,6 +52,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   bool _busy = false;
+  bool _tunnelConnected = false;
   String? _sessionToken;
   String? _connectFailure;
   String? _connectFailureDeviceId;
@@ -104,11 +105,13 @@ class _HomePageState extends State<HomePage> {
     }
     if (mounted) {
       setState(() {
+        _tunnelConnected = false;
         _sessionToken = null;
         _connectFailure = null;
         _busy = false;
       });
     } else {
+      _tunnelConnected = false;
       _sessionToken = null;
       _connectFailure = null;
       _busy = false;
@@ -179,6 +182,8 @@ class _HomePageState extends State<HomePage> {
   }
 
   String _protocolOf(AndVpnConfig active) {
+    final preferred = active.preferredProtocol?.protocol.trim();
+    if (preferred != null && preferred.isNotEmpty) return preferred;
     final p = active.activeProtocol.trim();
     return p.isEmpty ? 'V2RAY' : p;
   }
@@ -217,7 +222,7 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final connected = _sessionToken != null;
+    final connected = _tunnelConnected;
     final net = widget.networkSettings.current;
 
     return AnimatedBuilder(
@@ -500,23 +505,27 @@ class _HomePageState extends State<HomePage> {
     final t = AppLocalizations.of(context);
     final active = widget.store.active;
 
-    if (_sessionToken != null && active != null) {
+    if (_tunnelConnected && active != null) {
       setState(() => _busy = true);
       _heartbeat.stop();
       _stopTrafficPoll();
       _stopDurationTick();
       _setTunnelFlag(false);
-      try {
-        await widget.api.endSession(
-          sessionToken: _sessionToken!,
-          deviceId: active.deviceId,
-        );
-      } catch (_) {/* best-effort */}
+      final sessionToken = _sessionToken;
+      if (sessionToken != null) {
+        try {
+          await widget.api.endSession(
+            sessionToken: sessionToken,
+            deviceId: active.deviceId,
+          );
+        } catch (_) {/* best-effort */}
+      }
       try {
         await widget.vpn.disconnect(protocol: _protocolOf(active));
       } catch (_) {/* best-effort */}
       if (!mounted) return;
       setState(() {
+        _tunnelConnected = false;
         _sessionToken = null;
         _busy = false;
       });
@@ -537,8 +546,8 @@ class _HomePageState extends State<HomePage> {
     _connectFailureServerId = null;
     _tunnelConnectAttempted = false;
     _setTunnelFlag(true);
-    final protocol = _protocolOf(active);
     final entry = active.preferredProtocol;
+    final protocol = _protocolOf(active);
     final extras = widget.networkSettings.current.toTunnelExtras();
 
     final permitted = await widget.vpn.requestVpnPermission();
@@ -558,12 +567,15 @@ class _HomePageState extends State<HomePage> {
 
     String? sessionToken;
     try {
-      final session = await widget.api.startSession(
-        deviceId: active.deviceId,
-        protocol: protocol,
-        deviceToken: active.connection.fetchToken,
-      );
-      sessionToken = session.sessionToken;
+      final deviceToken = active.connection.fetchToken?.trim();
+      if (deviceToken != null && deviceToken.isNotEmpty) {
+        final session = await widget.api.startSession(
+          deviceId: active.deviceId,
+          protocol: protocol,
+          deviceToken: deviceToken,
+        );
+        sessionToken = session.sessionToken;
+      }
 
       _tunnelConnectAttempted = true;
       final status = await widget.vpn.connect(
@@ -578,13 +590,18 @@ class _HomePageState extends State<HomePage> {
         throw StateError(status.message ?? 'Native tunnel not connected');
       }
 
-      final interval = active.connection.heartbeatInterval;
-      _heartbeat.start(session.sessionToken, intervalSecs: interval);
+      if (sessionToken != null) {
+        final interval = active.connection.heartbeatInterval;
+        _heartbeat.start(sessionToken, intervalSecs: interval);
+      }
       _startTrafficPoll();
       _startDurationTick();
 
       if (!mounted) return;
-      setState(() => _sessionToken = session.sessionToken);
+      setState(() {
+        _sessionToken = sessionToken;
+        _tunnelConnected = true;
+      });
       if (!mounted) return;
       ScaffoldMessenger.of(this.context).showSnackBar(
         SnackBar(content: Text(t.homeSessionOk)),
@@ -594,6 +611,7 @@ class _HomePageState extends State<HomePage> {
       _stopTrafficPoll();
       _stopDurationTick();
       _setTunnelFlag(false);
+      _tunnelConnected = false;
       if (sessionToken != null) {
         try {
           await widget.api.endSession(

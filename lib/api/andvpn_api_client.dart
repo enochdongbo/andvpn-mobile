@@ -205,7 +205,7 @@ class AndVpnApiClient {
     final text = await res.transform(utf8.decoder).join();
     final status = res.statusCode;
     if (status < 200 || status >= 300) {
-      throw AndVpnApiException('Session API returned HTTP $status');
+      throw AndVpnApiException(_sessionHttpErrorDetail(status, text));
     }
     if (text.isEmpty) return <String, dynamic>{};
     final decoded = jsonDecode(text);
@@ -268,6 +268,22 @@ class AndVpnApiClient {
         } catch (_) {/* ignore */}
         return 'Server returned $status';
     }
+  }
+
+  static String _sessionHttpErrorDetail(int status, String body) {
+    if (status == 404) {
+      try {
+        final decoded = jsonDecode(body);
+        final error = decoded is Map ? decoded['error'] : null;
+        if (error is String &&
+            error.trim().toLowerCase().startsWith('device not found')) {
+          return 'The session API could not find this device. Re-import the latest AndVPN profile from the dashboard and try again.';
+        }
+      } on FormatException {
+        // A non-JSON 404 may mean the endpoint itself is unavailable.
+      }
+    }
+    return 'Session API returned HTTP $status';
   }
 }
 

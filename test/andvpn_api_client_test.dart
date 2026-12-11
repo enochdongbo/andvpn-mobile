@@ -90,4 +90,50 @@ void main() {
       ),
     );
   });
+
+  test('startSession explains a missing device without exposing its identifier',
+      () async {
+    statusCode = HttpStatus.notFound;
+    responseBody = jsonEncode({
+      'success': false,
+      'error': 'Device not found: private-device-id',
+    });
+
+    await expectLater(
+      api.startSession(
+        deviceId: 'private-device-id',
+        protocol: 'OPENVPN',
+      ),
+      throwsA(
+        isA<AndVpnApiException>()
+            .having(
+              (error) => error.message,
+              'message',
+              contains('could not find this device'),
+            )
+            .having(
+              (error) => error.message,
+              'message',
+              isNot(contains('private-device-id')),
+            ),
+      ),
+    );
+  });
+
+  test('startSession keeps an unrecognized 404 as a generic API error',
+      () async {
+    statusCode = HttpStatus.notFound;
+    responseBody = '<html>Not found</html>';
+
+    await expectLater(
+      api.startSession(deviceId: 'device-id', protocol: 'OPENVPN'),
+      throwsA(
+        isA<AndVpnApiException>().having(
+          (error) => error.message,
+          'message',
+          'Session API returned HTTP 404',
+        ),
+      ),
+    );
+  });
 }
