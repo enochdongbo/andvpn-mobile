@@ -1,8 +1,8 @@
 # Distribution artifacts (Android + iOS)
 
-Small ARMv7 and ARM64 APKs for internal sideload testing. Production store
-signing is not configured. **Do not commit** engine `.so` / extension binaries —
-drop them at build time (see [`ENGINE_DROP.md`](ENGINE_DROP.md)).
+Split ARMv7, ARM64, and x86_64 APKs for direct download and sideload testing.
+Production store signing is not configured. **Do not commit** generated engine
+binaries — they are built at build time (see [`ENGINE_DROP.md`](ENGINE_DROP.md)).
 
 Public download page: `https://vpn.andgroupco.com/download`  
 GitHub releases: `https://github.com/enochdongbo/andvpn-mobile/releases`
@@ -20,15 +20,16 @@ $flutter = "D:\Tools\flutter_3.50.1\flutter\bin\flutter.bat"
 
 & $flutter pub get
 & $flutter build apk --release --split-per-abi `
-  --target-platform android-arm,android-arm64 `
+  --target-platform android-arm,android-arm64,android-x64 `
   --dart-define=ANDVPN_API_BASE_URL=https://vpn.andgroupco.com `
-  --dart-define=ANDVPN_APP_VERSION=0.2.8
+  --dart-define=ANDVPN_APP_VERSION=0.2.10
 ```
 
 | Artifact | Path | Use |
 |---|---|---|
-| **ARMv7 APK** | `build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk` | Internal install / prerelease asset |
-| **ARM64 APK** | `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk` | Internal install / prerelease asset |
+| **ARMv7 APK** | `build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk` | Internal install / release asset |
+| **ARM64 APK** | `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk` | Internal install / release asset |
+| **x86_64 APK** | `build/app/outputs/flutter-apk/app-x86_64-release.apk` | Emulator / release asset |
 
 Suggested release asset names:
 
@@ -41,8 +42,8 @@ Notes:
 - Until a signed release keystore is configured, local APK builds use the debug
   signing key — internal testing only; not suitable for Play Store distribution.
 - No AAB is published until a production release keystore is configured.
-- Optional: drop the Xray engine under `android/app/src/main/jniLibs/<abi>/`
-  **before** building; OpenVPN 2 and WireGuard are already bundled.
+- The Xray Android engine is built from pinned sources by the Gradle pre-build
+  task; OpenVPN 2 and WireGuard are also bundled.
 
 ### OpenVPN source and license
 
@@ -55,15 +56,18 @@ page, and the complete GPL text is in [`../LICENSE`](../LICENSE).
 ### Publish to GitHub Releases
 
 ```powershell
-gh release create v0.2.8-rc.1 `
-  "build/app/outputs/flutter-apk/app-arm64-v8a-release.apk#AndVPN-0.2.8-android-arm64-v8a.apk" `
-  "build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk#AndVPN-0.2.8-android-armeabi-v7a.apk" `
+gh release create v0.2.10 `
+  "build/app/outputs/flutter-apk/app-arm64-v8a-release.apk" `
+  "build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk" `
+  "build/app/outputs/flutter-apk/app-x86_64-release.apk" `
   --repo enochdongbo/andvpn-mobile `
-  --title "AndVPN Mobile v0.2.8-rc.1 (Android internal prerelease)" `
-  --prerelease `
-  --notes-file docs/RELEASE_NOTES_0.2.8-rc.1.md
+  --title "AndVPN Mobile v0.2.10 (Android release)" `
+  --notes-file docs/RELEASE_NOTES_0.2.10.md
 ```
 
+Do not pass `--prerelease` for a stable release: the mobile updater queries
+GitHub's `/releases/latest`, which excludes prereleases. Verify the release page
+and each uploaded APK URL returns successfully after publishing.
 
 The web download page serves Android from GitHub Release assets. The stable
 release is marked on GitHub so the existing update feed can find it, but the
@@ -97,7 +101,7 @@ until one of those artifacts is actually uploaded.
 # On macOS, after Apple signing and provisioning are configured:
 flutter build ipa --release \
   --dart-define=ANDVPN_API_BASE_URL=https://vpn.andgroupco.com \
-  --dart-define=ANDVPN_APP_VERSION=0.2.8
+  --dart-define=ANDVPN_APP_VERSION=0.2.10
 ```
 
 | Artifact | Typical path | Use |

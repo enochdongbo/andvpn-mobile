@@ -53,6 +53,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   bool _busy = false;
   bool _tunnelConnected = false;
+  int _sessionGeneration = 0;
   String? _sessionToken;
   String? _connectFailure;
   String? _connectFailureDeviceId;
@@ -74,6 +75,7 @@ class _HomePageState extends State<HomePage> {
 
   @override
   void dispose() {
+    _sessionGeneration++;
     if (widget.store.onForceDisconnect == _forceDisconnect) {
       widget.store.onForceDisconnect = null;
     }
@@ -86,22 +88,19 @@ class _HomePageState extends State<HomePage> {
   Future<void> _forceDisconnect() async {
     final active = widget.store.active;
     final token = _sessionToken;
+    _sessionToken = null;
+    _sessionGeneration++;
     _heartbeat.stop();
     _stopTrafficPoll();
     _stopDurationTick();
     _setTunnelFlag(false);
-    if (token != null && active != null) {
-      try {
-        await widget.api.endSession(
-          sessionToken: token,
-          deviceId: active.deviceId,
-        );
-      } catch (_) {/* best-effort */}
-    }
     if (active != null) {
       try {
         await widget.vpn.disconnect(protocol: _protocolOf(active));
       } catch (_) {/* best-effort */}
+    }
+    if (token != null && active != null) {
+      unawaited(_endSession(token, active.deviceId));
     }
     if (mounted) {
       setState(() {
@@ -518,17 +517,14 @@ class _HomePageState extends State<HomePage> {
       _stopDurationTick();
       _setTunnelFlag(false);
       final sessionToken = _sessionToken;
-      if (sessionToken != null) {
-        try {
-          await widget.api.endSession(
-            sessionToken: sessionToken,
-            deviceId: active.deviceId,
-          );
-        } catch (_) {/* best-effort */}
-      }
+      _sessionToken = null;
+      _sessionGeneration++;
       try {
         await widget.vpn.disconnect(protocol: _protocolOf(active));
       } catch (_) {/* best-effort */}
+      if (sessionToken != null) {
+        unawaited(_endSession(sessionToken, active.deviceId));
+      }
       if (!mounted) return;
       setState(() {
         _tunnelConnected = false;
@@ -554,6 +550,7 @@ class _HomePageState extends State<HomePage> {
     _setTunnelFlag(true);
     final entry = active.preferredProtocol;
     final protocol = _protocolOf(active);
+    final sessionGeneration = ++_sessionGeneration;
     final extras = widget.networkSettings.current.toTunnelExtras();
 
     final permitted = await widget.vpn.requestVpnPermission();
@@ -571,18 +568,7 @@ class _HomePageState extends State<HomePage> {
       return;
     }
 
-    String? sessionToken;
     try {
-      final deviceToken = active.connection.fetchToken?.trim();
-      if (deviceToken != null && deviceToken.isNotEmpty) {
-        final session = await widget.api.startSession(
-          deviceId: active.deviceId,
-          protocol: protocol,
-          deviceToken: deviceToken,
-        );
-        sessionToken = session.sessionToken;
-      }
-
       _tunnelConnectAttempted = true;
       final status = await widget.vpn.connect(
         protocol: protocol,
@@ -596,18 +582,15 @@ class _HomePageState extends State<HomePage> {
         throw StateError(status.message ?? 'Native tunnel not connected');
       }
 
-      if (sessionToken != null) {
-        final interval = active.connection.heartbeatInterval;
-        _heartbeat.start(sessionToken, intervalSecs: interval);
-      }
       _startTrafficPoll();
       _startDurationTick();
 
       if (!mounted) return;
       setState(() {
-        _sessionToken = sessionToken;
+        _sessionToken = null;
         _tunnelConnected = true;
       });
+      unawaited(_startSessionTracking(active, protocol, sessionGeneration));
       if (!mounted) return;
       ScaffoldMessenger.of(this.context).showSnackBar(
         SnackBar(content: Text(t.homeSessionOk)),
@@ -618,14 +601,6 @@ class _HomePageState extends State<HomePage> {
       _stopDurationTick();
       _setTunnelFlag(false);
       _tunnelConnected = false;
-      if (sessionToken != null) {
-        try {
-          await widget.api.endSession(
-            sessionToken: sessionToken,
-            deviceId: active.deviceId,
-          );
-        } catch (_) {/* best-effort */}
-      }
       try {
         await widget.vpn.disconnect(protocol: protocol);
       } catch (_) {/* best-effort */}
@@ -644,6 +619,46 @@ class _HomePageState extends State<HomePage> {
       );
     } finally {
       if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _startSessionTracking(
+    AndVpnConfig active,
+    String protocol,
+    int generation,
+  ) async {
+    final deviceToken = active.connection.fetchToken?.trim();
+    if (deviceToken == null || deviceToken.isEmpty) return;
+
+    try {
+      final session = await widget.api.startSession(
+        deviceId: active.deviceId,
+        protocol: protocol,
+        deviceToken: deviceToken,
+      );
+      if (!mounted || generation != _sessionGeneration || !_tunnelConnected) {
+        await _endSession(session.sessionToken, active.deviceId);
+        return;
+      }
+      _sessionToken = session.sessionToken;
+      _heartbeat.start(
+        session.sessionToken,
+        intervalSecs: active.connection.heartbeatInterval,
+      );
+    } catch (error) {
+      debugPrint(
+        'AndVPN session start failed; continuing with VPN connection: $error',
+      );
+    }
+  }
+
+  Future<void> _endSession(String token, String deviceId) async {
+    try {
+      await widget.api.endSession(sessionToken: token, deviceId: deviceId);
+    } catch (error) {
+      debugPrint(
+        'AndVPN session end failed; tunnel is already disconnected: $error',
+      );
     }
   }
 }

@@ -186,6 +186,51 @@ void main() {
     store.dispose();
   });
 
+  testWidgets('Connect succeeds when optional session API returns 502',
+      (tester) async {
+    tester.view.physicalSize = const Size(1800, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    final api = _RecordingApiClient()
+      ..startSessionError = AndVpnApiException('Session API returned HTTP 502');
+    final vpn = _RecordingVpnService();
+    final store = ProfileStore(disk: _MemoryProfileDisk());
+    await store.upsert(_openVpnProfile(fetchToken: 'fetch-token'));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AndVpnTheme.dark(),
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: HomePage(
+          vpn: vpn,
+          store: store,
+          api: api,
+          networkSettings: NetworkSettingsStore(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Connect').first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(api.startSessionCalls, 1);
+    expect(vpn.protocol, 'OPENVPN');
+    expect(vpn.config, 'openvpn-profile-content');
+    expect(find.text('Disconnect'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    api.close();
+    store.dispose();
+  });
+
   testWidgets(
       'Connect lets a local OpenVPN import connect without an API session',
       (tester) async {
@@ -268,6 +313,7 @@ AndVpnConfig _openVpnProfile({
 class _RecordingApiClient extends AndVpnApiClient {
   String? protocol;
   var startSessionCalls = 0;
+  Object? startSessionError;
 
   @override
   Future<SessionStartResult> startSession({
@@ -278,6 +324,8 @@ class _RecordingApiClient extends AndVpnApiClient {
   }) async {
     startSessionCalls++;
     this.protocol = protocol;
+    final error = startSessionError;
+    if (error != null) throw error;
     return const SessionStartResult(sessionToken: 'test-session');
   }
 

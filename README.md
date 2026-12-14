@@ -3,8 +3,8 @@
 **One Flutter codebase** for **Android + iOS**. Native client only.
 
 > **Native shell + existing web API; no new backend in this repo.**  
-> Auth, subscription, and config/session endpoints come from the AndVPN web app (`https://vpn.andgroupco.com`).  
-> VPN engines run **on-device**. Android bundles WireGuard and OpenVPN 2; OpenVPN server connectivity still needs verification with a valid profile. Xray (V2Ray) requires its per-ABI engine package.
+> Profile download/import uses the AndVPN web app (`https://vpn.andgroupco.com`); saved profiles connect locally, and session tracking is best-effort.
+> VPN engines run **on-device**. Android bundles WireGuard, OpenVPN 2, and the Xray (V2Ray) engine.
 
 Desktop sibling: [andvpn-desktop](https://github.com/enochdongbo/andvpn-desktop) (Tauri + Vue).
 
@@ -18,9 +18,9 @@ SessionHeartbeat             →  /api/vpn/session/heartbeat while connected
 ProfileDisk + NetworkSettingsStore → profiles.json / network_settings.json
 VpnService + VpnPlatform     →  MethodChannel com.andgroupco.andvpn/vpn
     ↓
-Android: WireGuard + OpenVPN 2 backends; AndVpnTunnelService for optional Xray  |  iOS NE scaffold
+Android: WireGuard + OpenVPN 2 + Xray backends; iOS NE scaffold
     ↓
-Per-ABI Xray drop (jniLibs / filesDir — not committed); OpenVPN 2 source is pinned in `android/ics-openvpn`
+Xray AAR built from pinned sources; OpenVPN 2 source is pinned in `android/ics-openvpn`
 ```
 
 ## Keeping the app small
@@ -47,12 +47,12 @@ $env:PUB_CACHE = "D:\Tools\pub-cache"
 D:\Tools\flutter_3.50.1\flutter\bin\flutter pub get
 D:\Tools\flutter_3.50.1\flutter\bin\flutter run -d android
 # release APK:
-D:\Tools\flutter_3.50.1\flutter\bin\flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64 --dart-define=ANDVPN_APP_VERSION=0.2.8
+D:\Tools\flutter_3.50.1\flutter\bin\flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64,android-x64 --dart-define=ANDVPN_APP_VERSION=0.2.10
 ```
 
-Full distribution notes: [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md) · release notes: [`docs/RELEASE_NOTES_0.2.8-rc.1.md`](docs/RELEASE_NOTES_0.2.8-rc.1.md)
+Full distribution notes: [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md) · release notes: [`docs/RELEASE_NOTES_0.2.10.md`](docs/RELEASE_NOTES_0.2.10.md)
 
-## Status (0.2.8)
+## Status (0.2.10)
 
 - [x] Brand tokens + mark aligned with desktop
 - [x] Connect / Profiles / Settings + en/zh/fr
@@ -66,7 +66,7 @@ Full distribution notes: [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md) · relea
 - [x] Android fails closed when a protocol backend is absent
 - [ ] Physical-device WireGuard handshake and traffic verification
 - [ ] Physical-device OpenVPN handshake, routing, and traffic verification with a valid profile
-- [ ] Production Xray engine and engine-owned traffic counters
+- [x] Android Xray engine and geo assets included in the ABI-split release APKs
 - [ ] Android IPsec, OpenConnect, and SoftEther backends
 - [x] iOS Packet Tunnel target + manager lifecycle (provider remains fail-closed)
 - [x] Store listing readiness (display name, icons paths, permission copy)
