@@ -506,7 +506,12 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Future<void> _onConnect(BuildContext context) async {
+  /// [blockedProtocol] is set when the app switched to V2Ray by itself because
+  /// that protocol got no answer on this network.
+  Future<void> _onConnect(
+    BuildContext context, {
+    String? blockedProtocol,
+  }) async {
     final t = AppLocalizations.of(context);
     final active = widget.store.active;
 
@@ -568,15 +573,29 @@ class _HomePageState extends State<HomePage> {
       return;
     }
 
+    final canSwitch = blockedProtocol == null &&
+        shouldOfferV2RayFallback(
+          protocol: protocol,
+          message: '',
+          configuredProtocols: active.protocolIds,
+        );
+    var switchToV2Ray = false;
+
     try {
       _tunnelConnectAttempted = true;
-      final status = await widget.vpn.connect(
+      final attempt = widget.vpn.connect(
         protocol: protocol,
         config: entry?.config ?? '',
         endpoint: entry?.endpoint ?? '',
         port: entry?.port ?? 0,
         extras: extras,
       );
+      final status = canSwitch
+          ? await attempt.timeout(
+              kFallbackPatience,
+              onTimeout: () => throw StateError(t.connectNoAnswer),
+            )
+          : await attempt;
 
       if (status.state != VpnConnState.connected) {
         throw StateError(status.message ?? 'Native tunnel not connected');
@@ -593,7 +612,13 @@ class _HomePageState extends State<HomePage> {
       unawaited(_startSessionTracking(active, protocol, sessionGeneration));
       if (!mounted) return;
       ScaffoldMessenger.of(this.context).showSnackBar(
-        SnackBar(content: Text(t.homeSessionOk)),
+        SnackBar(
+          content: Text(
+            blockedProtocol == null
+                ? t.homeSessionOk
+                : t.connectSwitchedToV2Ray,
+          ),
+        ),
       );
     } catch (e) {
       _heartbeat.stop();
@@ -606,7 +631,13 @@ class _HomePageState extends State<HomePage> {
       } catch (_) {/* best-effort */}
       if (!mounted) return;
       final errorMessage = e is StateError ? e.message : e.toString();
-      if (_tunnelConnectAttempted) {
+      switchToV2Ray = canSwitch &&
+          shouldOfferV2RayFallback(
+            protocol: protocol,
+            message: errorMessage,
+            configuredProtocols: active.protocolIds,
+          );
+      if (_tunnelConnectAttempted && !switchToV2Ray) {
         setState(() {
           _connectFailure = errorMessage;
           _connectFailureDeviceId = active.deviceId;
@@ -615,10 +646,28 @@ class _HomePageState extends State<HomePage> {
         });
       }
       ScaffoldMessenger.of(this.context).showSnackBar(
-        SnackBar(content: Text('${t.homeSessionFail}: $errorMessage')),
+        SnackBar(
+          content: Text(
+            switchToV2Ray
+                ? t.connectTryingAnotherWay
+                : blockedProtocol != null
+                    ? t.connectAllBlocked
+                    : '${t.homeSessionFail}: $errorMessage',
+          ),
+        ),
       );
     } finally {
-      if (mounted) setState(() => _busy = false);
+      // Stay busy while switching, so a tap cannot start a second connection.
+      if (mounted && !switchToV2Ray) setState(() => _busy = false);
+    }
+
+    if (switchToV2Ray) {
+      await widget.store.setActiveProtocol(active.deviceId, 'V2RAY');
+      if (!mounted) return;
+      await _onConnect(this.context, blockedProtocol: protocol);
+    } else if (blockedProtocol != null && !_tunnelConnected) {
+      // V2Ray failed too, so the choice was not the problem: put it back.
+      await widget.store.setActiveProtocol(active.deviceId, blockedProtocol);
     }
   }
 

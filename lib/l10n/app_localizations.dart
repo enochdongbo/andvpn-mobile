@@ -67,6 +67,14 @@ class AppLocalizations {
       'connectPackets': 'Packets',
       'connectPrivacy': 'Privacy Policy',
       'connectSwitchToV2Ray': 'Switch to V2Ray & Connect',
+      'connectNoAnswer':
+          'No answer on this network',
+      'connectTryingAnotherWay':
+          'This network is slow to answer. Trying another way…',
+      'connectSwitchedToV2Ray':
+          'Connected with V2Ray. This network blocked your first choice.',
+      'connectAllBlocked':
+          'Could not connect on this network. Try mobile data or another Wi-Fi.',
       'protocolChoose': 'Choose protocol',
       'protocolConfigured': 'Configured on this profile',
       'protocolPlanned': 'Not in this profile',
@@ -372,6 +380,14 @@ class AppLocalizations {
       'connectPackets': '数据包',
       'connectPrivacy': '隐私政策',
       'connectSwitchToV2Ray': '切换到 V2Ray 并连接',
+      'connectNoAnswer':
+          '此网络没有响应',
+      'connectTryingAnotherWay':
+          '此网络响应较慢，正在尝试其他方式…',
+      'connectSwitchedToV2Ray':
+          '已通过 V2Ray 连接。此网络阻止了您首选的方式。',
+      'connectAllBlocked':
+          '无法在此网络上连接。请尝试移动数据或其他 Wi-Fi。',
       'protocolChoose': '选择协议',
       'protocolConfigured': '此配置已包含',
       'protocolPlanned': '此配置未包含',
@@ -651,6 +667,14 @@ class AppLocalizations {
       'connectPackets': 'Paquets',
       'connectPrivacy': 'Politique de confidentialité',
       'connectSwitchToV2Ray': 'Passer à V2Ray et connecter',
+      'connectNoAnswer':
+          'Aucune réponse sur ce réseau',
+      'connectTryingAnotherWay':
+          'Ce réseau répond lentement. Essai d’une autre méthode…',
+      'connectSwitchedToV2Ray':
+          'Connecté avec V2Ray. Ce réseau a bloqué votre premier choix.',
+      'connectAllBlocked':
+          'Connexion impossible sur ce réseau. Essayez les données mobiles ou un autre Wi-Fi.',
       'protocolChoose': 'Choisir le protocole',
       'protocolConfigured': 'Configuré sur ce profil',
       'protocolPlanned': 'Absent de ce profil',
@@ -966,6 +990,10 @@ class AppLocalizations {
   String get connectPackets => _t('connectPackets');
   String get connectPrivacy => _t('connectPrivacy');
   String get connectSwitchToV2Ray => _t('connectSwitchToV2Ray');
+  String get connectNoAnswer => _t('connectNoAnswer');
+  String get connectTryingAnotherWay => _t('connectTryingAnotherWay');
+  String get connectSwitchedToV2Ray => _t('connectSwitchedToV2Ray');
+  String get connectAllBlocked => _t('connectAllBlocked');
   String get protocolChoose => _t('protocolChoose');
   String get protocolConfigured => _t('protocolConfigured');
   String get protocolPlanned => _t('protocolPlanned');

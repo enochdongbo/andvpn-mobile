@@ -1,3 +1,12 @@
+/// How long a protocol may stay silent before the app tries V2Ray instead.
+///
+/// A blocked network does not refuse OpenVPN, it just never answers, and the
+/// native engine alone would wait a full minute. OpenVPN tries its second port
+/// after 8 seconds, so both get a turn.
+const Duration kFallbackPatience = Duration(seconds: 20);
+
+/// Whether a failure means "this network blocks it", so another protocol may
+/// work. False when the person must act: permission, login or setup problems.
 bool shouldOfferV2RayFallback({
   required String protocol,
   required String message,
