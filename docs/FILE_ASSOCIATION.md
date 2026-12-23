@@ -7,7 +7,14 @@ Manifest intent-filters on `MainActivity` register:
 | Trigger | What |
 |---|---|
 | `VIEW` + `content`/`file` + path `*.andvpn` | Files / Downloads open |
-| MIME `application/octet-stream`, `application/json`, `text/plain`, `application/x-andvpn`, `application/vnd.andgroupco.andvpn` | Common download MIME types |
+| MIME `application/x-andvpn`, `application/x-andvpn+json`, `application/vnd.andgroupco.andvpn` | Our own types, as the website sends them |
+| MIME `application/octet-stream` | Offered for any such file: some apps pass `.andvpn` on without its name |
+
+JSON, text and other files are offered only when the name ends in `.andvpn`.
+They can always be imported inside the app.
+
+| Trigger | What |
+|---|---|
 | `VIEW` + scheme `andvpn` | Deep link / share URI |
 | `SEND` | Share sheet → AndVPN |
 

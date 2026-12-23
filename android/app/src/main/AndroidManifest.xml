@@ -42,7 +42,11 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
 
-            <!-- Open .andvpn from Files / Downloads (content:// + file://). -->
+            <!-- Open .andvpn from Files / Downloads (content:// + file://).
+                 Android ignores pathPattern when there is no host, and then offers
+                 AndVPN for every file, so each broad type needs host="*". Only
+                 octet-stream stays open: some apps pass .andvpn on that way without
+                 its name. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
@@ -50,6 +54,7 @@
                 <data android:scheme="content"/>
                 <data android:scheme="file"/>
                 <data android:mimeType="*/*"/>
+                <data android:host="*"/>
                 <data android:pathPattern=".*\\.andvpn"/>
                 <data android:pathPattern=".*\\..*\\.andvpn"/>
                 <data android:pathPattern=".*\\..*\\..*\\.andvpn"/>
@@ -73,6 +78,7 @@
                 <data android:scheme="content"/>
                 <data android:scheme="file"/>
                 <data android:mimeType="application/json"/>
+                <data android:host="*"/>
                 <data android:pathPattern=".*\\.andvpn"/>
                 <data android:pathPattern=".*\\..*\\.andvpn"/>
             </intent-filter>
@@ -83,6 +89,7 @@
                 <data android:scheme="content"/>
                 <data android:scheme="file"/>
                 <data android:mimeType="text/plain"/>
+                <data android:host="*"/>
                 <data android:pathPattern=".*\\.andvpn"/>
                 <data android:pathPattern=".*\\..*\\.andvpn"/>
             </intent-filter>
@@ -94,6 +101,7 @@
                 <data android:scheme="content"/>
                 <data android:scheme="file"/>
                 <data android:mimeType="application/x-andvpn"/>
+                <data android:mimeType="application/x-andvpn+json"/>
                 <data android:mimeType="application/vnd.andgroupco.andvpn"/>
             </intent-filter>
 
