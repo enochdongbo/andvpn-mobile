@@ -58,7 +58,7 @@ active Apple Developer account.
 | IKEv2 | Yes | No | No | Built into iOS |
 | OpenVPN | Yes | Yes, OpenVPN server | No | veepin, MIT |
 | OpenConnect | Yes | Yes, ocserv | No | veepin, MIT |
-| SoftEther | Yes, through its SSTP mode | Yes, SoftEther 4.43. Fails with 5.01 | No | veepin, MIT |
+| SoftEther | Yes, through its SSTP mode | Yes, SoftEther 4.43, and 4.38 as our server runs. Fails with 5.01 | No | veepin, MIT |
 
 The last three run in GitHub's `login-engines` job on every push: sign in, send
 a ping through the tunnel, refuse an untrusted certificate and, for OpenConnect
