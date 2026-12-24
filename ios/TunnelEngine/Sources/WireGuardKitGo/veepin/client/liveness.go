@@ -105,6 +105,10 @@ type monitored struct {
 	stopOnce sync.Once
 }
 
+// Monitor ends a session whose server has gone silent. AndVPN: added, for
+// callers that use a protocol's own Dial.
+func Monitor(sess Session) Session { return monitor(sess) }
+
 // monitor wraps sess in a liveness monitor if it implements Prober, otherwise
 // returns it unchanged. Dial calls this on every session it returns, so the
 // behaviour is uniform and opt-in purely by capability.

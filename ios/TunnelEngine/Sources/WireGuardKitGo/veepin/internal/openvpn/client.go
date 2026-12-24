@@ -350,6 +350,7 @@ func negotiate(ctx context.Context, cfg *ClientConfig, ch *control.Channel, tlsC
 		// internal address and must not be used here — it would collide with
 		// in-tunnel destinations.
 		Gateway: endpoint.IP,
+		DNS:     pushed.dns,
 		MTU:     pushed.mtu,
 	}
 	return res, tun, livenessDeadline(pushed), nil

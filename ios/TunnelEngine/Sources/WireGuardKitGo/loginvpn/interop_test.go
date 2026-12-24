@@ -172,6 +172,9 @@ func check(t *testing.T, cfg Config, gateway string) (*Tunnel, *phone) {
 	p := &phone{make(chan []byte, 8), make(chan []byte, 64)}
 	tunnel.Attach(p)
 	expectPing(t, p, tunnel.Info.Address, gateway)
+	if cfg.Protocol == "OPENVPN" && len(tunnel.Info.DNS) != 1 {
+		t.Errorf("the server's DNS was not read: %+v", tunnel.Info)
+	}
 	if s := tunnel.Status(); !s.Running || s.Received == 0 || s.Sent == 0 {
 		t.Errorf("status %+v", s)
 	}
@@ -270,6 +273,10 @@ udp-port = 24443
 run-as-user = nobody
 run-as-group = nogroup
 socket-file = %s/ocserv.sock
+tls-priorities = "NORMAL:%%SERVER_PRECEDENCE:%%COMPAT:-VERS-SSL3.0:-VERS-TLS1.0:-VERS-TLS1.1"
+log-level = 3
+auth-timeout = 40
+cisco-client-compat = true
 server-cert = %s
 server-key = %s
 isolate-workers = false
@@ -319,7 +326,10 @@ func TestSoftEther(t *testing.T) {
 	hub("UserCreate", "device-1", "/GROUP:", "/REALNAME:", "/NOTE:")
 	hub("UserPasswordSet", "device-1", "/PASSWORD:right")
 	hub("SecureNatEnable")
-	admin("SstpEnable", "yes")
+	// Version 5 replaced the first command with the second.
+	if exec.Command("vpncmd", "localhost:5555", "/SERVER", "/PASSWORD:", "/CMD", "SstpEnable", "yes").Run() != nil {
+		admin("ProtoOptionsSet", "SSTP", "/NAME:Enabled", "/VALUE:True")
+	}
 	admin("ServerCertSet", "/LOADCERT:"+write(t, dir, "cert.cer", cert), "/LOADKEY:"+write(t, dir, "key.key", key))
 	profile := func(password string) Config {
 		return Config{Protocol: "SOFTETHER", Profile: "string Hostname localhost\nuint Port 5555\nstring HubName DEFAULT\nstring Username device-1\nstring PlainPassword " + password}

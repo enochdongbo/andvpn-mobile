@@ -301,6 +301,7 @@ func (s *session) Close() error {
 
 // pushConfig is the subset of a PUSH_REPLY this client applies.
 type pushConfig struct {
+	dns     []net.IP
 	localIP net.IP
 	netmask net.IP
 	gateway net.IP
@@ -368,6 +369,13 @@ func parsePush(reply string) (*pushConfig, error) {
 					}
 				}
 				p.localIP6, p.prefix6 = ip, n
+			}
+		case "dhcp-option":
+			// AndVPN: added; the servers' DNS was not read.
+			if len(fields) >= 3 && fields[1] == "DNS" {
+				if ip := net.ParseIP(fields[2]); ip != nil {
+					p.dns = append(p.dns, ip)
+				}
 			}
 		case "route-gateway":
 			if len(fields) >= 2 {

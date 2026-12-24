@@ -87,7 +87,7 @@ func Start(cfg Config) (*Tunnel, error) {
 		return nil, plain(err)
 	}
 	t.Info = info(result)
-	go t.keep(ctx, session)
+	go t.keep(ctx, client.Monitor(session))
 	return t, nil
 }
 
@@ -157,7 +157,7 @@ func (t *Tunnel) redial(ctx context.Context) (client.Session, error) {
 		stop()
 		if err == nil {
 			if result.AssignedIP.String() == t.Info.Address {
-				return session, nil
+				return client.Monitor(session), nil
 			}
 			// The phone's tunnel was set up for the old address.
 			session.Close()
@@ -215,7 +215,9 @@ func info(r client.Result) Info {
 	for _, server := range r.DNS {
 		i.DNS = append(i.DNS, server.String())
 	}
-	if i.MTU < 1280 || i.MTU > 1500 {
+	// Leave room for the encryption around each packet, so that nothing has to
+	// be cut in two on the way.
+	if i.MTU < 1280 || i.MTU > 1400 {
 		i.MTU = 1400
 	}
 	return i

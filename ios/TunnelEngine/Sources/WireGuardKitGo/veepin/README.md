@@ -6,7 +6,8 @@ OpenVPN, AnyConnect/OpenConnect and SSTP clients from
 
 Our changes: only the packages these three need, without their tests;
 `dataplane/tun_shared.go` replaces the per-system tunnel files;
-`openvpn.ParseConfig` is added; the `_other.go` files are used on every system;
+`openvpn.ParseConfig` and `client.Monitor` are added; OpenVPN reads the DNS
+servers it is given; the `_other.go` files are used on every system;
 `go.mod` lists the versions our engine already uses.
 
 It is a young project, so `loginvpn/interop_test.go` runs our use of it against
