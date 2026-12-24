@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../api/andvpn_api_client.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/andvpn_models.dart';
+import '../../services/profile_refresh.dart';
 import '../../services/network_settings.dart';
 import '../../services/profile_store.dart';
 import '../../services/session_heartbeat.dart';
@@ -539,7 +540,7 @@ class _HomePageState extends State<HomePage> {
     _connectFailureServerId = null;
     _tunnelConnectAttempted = false;
     _setTunnelFlag(true);
-    final entry = active.preferredProtocol;
+    var entry = active.preferredProtocol;
     final protocol = _protocolOf(active);
     final sessionGeneration = ++_sessionGeneration;
     final extras = widget.networkSettings.current.toTunnelExtras();
@@ -557,6 +558,16 @@ class _HomePageState extends State<HomePage> {
         ),
       );
       return;
+    }
+
+    // Profiles are fetched once, at import. An older one can lack the sign-in
+    // details the site has added since, so ask again before giving up on it.
+    if (lacksSignIn(protocol, entry)) {
+      final fresh = await fetchAgain(widget.api, active);
+      if (fresh != null) {
+        await widget.store.upsert(fresh);
+        entry = fresh.preferredProtocol;
+      }
     }
 
     final triedNow = {...tried, protocol.toUpperCase()};

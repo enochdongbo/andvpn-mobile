@@ -292,6 +292,7 @@ class AndVpnConfig {
   AndVpnConfig copyWith({
     String? deviceName,
     String? activeProtocol,
+    List<AndVpnProtocolEntry>? protocols,
     AndVpnConnectionMeta? connection,
   }) {
     return AndVpnConfig(
@@ -302,7 +303,7 @@ class AndVpnConfig {
       createdAt: createdAt,
       expiresAt: expiresAt,
       activeProtocol: activeProtocol ?? this.activeProtocol,
-      protocols: protocols,
+      protocols: protocols ?? this.protocols,
       servers: servers,
       connection: connection ?? this.connection,
     );
