@@ -37,6 +37,29 @@ class UpdateInstaller extends ChangeNotifier {
     required List<UpdateAsset> assets,
   }) async {
     if (phase == UpdateInstallPhase.downloading) return phase;
+    final path = await download(version: version, assets: assets);
+    if (path == null) return phase;
+    try {
+      final handoff = await _platform.installApk(path);
+      phase = switch (handoff) {
+        ApkInstallHandoff.permissionRequired =>
+          UpdateInstallPhase.permissionRequired,
+        ApkInstallHandoff.installerOpened => UpdateInstallPhase.installerOpened,
+      };
+    } catch (error) {
+      lastError = error.toString();
+      phase = UpdateInstallPhase.error;
+    }
+    _notifyListeners();
+    return phase;
+  }
+
+  /// Fetches this phone's package without installing it. Null when that fails.
+  Future<String?> download({
+    required String version,
+    required List<UpdateAsset> assets,
+  }) async {
+    if (phase == UpdateInstallPhase.downloading) return null;
 
     phase = UpdateInstallPhase.downloading;
     progress = null;
@@ -74,22 +97,15 @@ class UpdateInstaller extends ChangeNotifier {
         await _download(uri, asset, apkFile);
       } else {
         progress = 1;
-        _notifyListeners();
       }
-
-      final handoff = await _platform.installApk(apkFile.path);
-      phase = switch (handoff) {
-        ApkInstallHandoff.permissionRequired =>
-          UpdateInstallPhase.permissionRequired,
-        ApkInstallHandoff.installerOpened => UpdateInstallPhase.installerOpened,
-      };
-      return phase;
+      phase = UpdateInstallPhase.idle;
+      _notifyListeners();
+      return apkFile.path;
     } catch (error) {
       lastError = error.toString();
       phase = UpdateInstallPhase.error;
-      return phase;
-    } finally {
       _notifyListeners();
+      return null;
     }
   }
 

@@ -47,6 +47,9 @@ class UpdateChecker extends ChangeNotifier {
   final Duration _startupDelay;
   final DateTime Function() _now;
 
+  /// The person's choice in About: fetch and install updates by itself.
+  final automatic = ValueNotifier<bool>(true);
+
   UpdatePhase phase = UpdatePhase.idle;
   String remoteVersion = '';
   String? releasePageUrl;

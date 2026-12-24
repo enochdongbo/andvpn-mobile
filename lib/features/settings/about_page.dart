@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../config/api_config.dart';
@@ -155,6 +156,17 @@ class AboutPage extends StatelessWidget {
               );
             },
           ),
+          if (defaultTargetPlatform == TargetPlatform.android)
+            ValueListenableBuilder<bool>(
+              valueListenable: updates.automatic,
+              builder: (context, on, _) => SwitchListTile(
+                secondary: const Icon(Icons.autorenew),
+                title: Text(t.updatesAutomatic),
+                subtitle: Text(t.updatesAutomaticHint),
+                value: on,
+                onChanged: (value) => updates.automatic.value = value,
+              ),
+            ),
           ListTile(
             leading: const Icon(Icons.history),
             title: Text(t.releasesTitle),

@@ -19,6 +19,7 @@ import 'services/incoming_import.dart';
 import 'services/network_settings.dart';
 import 'services/profile_import.dart';
 import 'services/profile_store.dart';
+import 'services/auto_update.dart';
 import 'services/update_checker.dart';
 import 'services/update_installer.dart';
 import 'services/update_platform.dart';
@@ -79,6 +80,7 @@ class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
     _network.load();
     _usage.load();
     _updates.scheduleStartupCheck();
+    _startAutoUpdate();
     _incoming.onImported = _onImported;
     _incoming.onError = _onImportError;
     _incoming.start();
@@ -88,14 +90,33 @@ class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _incoming.stop();
+    _autoUpdate?.dispose();
     _updates.dispose();
     _updateInstaller.dispose();
     _api.close();
     super.dispose();
   }
 
+  AutoUpdate? _autoUpdate;
+
+  void _startAutoUpdate() {
+    if (defaultTargetPlatform != TargetPlatform.android ||
+        AppVersion.playStoreUrl.trim().isNotEmpty) {
+      return;
+    }
+    final auto = _autoUpdate = AutoUpdate(
+      updates: _updates,
+      installer: _updateInstaller,
+      quiet: MethodChannelUpdatePlatform(),
+      dataDir: _vpn.platform.getDataDir,
+    );
+    unawaited(auto.start());
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) _autoUpdate?.appHidden();
+    if (state == AppLifecycleState.resumed) _autoUpdate?.appShown();
     if (state == AppLifecycleState.paused) _usage.save();
     if (state == AppLifecycleState.resumed) {
       _incoming.consumePending();

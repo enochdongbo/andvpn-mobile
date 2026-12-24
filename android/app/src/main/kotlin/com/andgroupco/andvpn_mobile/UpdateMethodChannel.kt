@@ -10,6 +10,7 @@ import androidx.core.content.FileProvider
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
+import kotlin.concurrent.thread
 
 object UpdateMethodChannel {
     private const val CHANNEL = "com.andvpn/update"
@@ -33,9 +34,36 @@ object UpdateMethodChannel {
                         }
                     }
                     "installApk" -> installApk(activity, call.arguments, result)
+                    "unmetered" -> result.success(SelfUpdate.unmetered(activity))
+                    "installQuietly" -> installQuietly(activity, call.arguments, result)
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    /** Only ever an APK this app downloaded into its own cache. */
+    private fun cachedApk(activity: Activity, arguments: Any?): File? {
+        val path = (arguments as? Map<*, *>)?.get("path") as? String ?: return null
+        val apk = File(path).canonicalFile
+        val updates = File(activity.cacheDir, UPDATE_DIRECTORY).canonicalFile
+        return apk.takeIf { it.parentFile == updates && it.isFile }
+    }
+
+    private fun installQuietly(
+        activity: Activity,
+        arguments: Any?,
+        result: MethodChannel.Result,
+    ) {
+        val context = activity.applicationContext
+        val apk = cachedApk(activity, arguments)
+        if (apk == null || !SelfUpdate.canBeQuiet(context) || SelfUpdate.vpnActive(context)) {
+            result.success(false)
+            return
+        }
+        thread {
+            val started = runCatching { SelfUpdate.commit(context, apk, quiet = true) }.isSuccess
+            activity.runOnUiThread { result.success(started) }
+        }
     }
 
     private fun installApk(
@@ -92,6 +120,21 @@ object UpdateMethodChannel {
         }
 
         override fun launchInstaller(apk: File) {
+            // Android 12 can update without a further prompt. With a VPN up the
+            // system's own screen is kept, so nothing is cut off unannounced.
+            val context = activity.applicationContext
+            if (SelfUpdate.canBeQuiet(context) && !SelfUpdate.vpnActive(context)) {
+                thread {
+                    if (runCatching { SelfUpdate.commit(context, apk, quiet = false) }.isFailure) {
+                        activity.runOnUiThread { openSystemInstaller(apk) }
+                    }
+                }
+                return
+            }
+            openSystemInstaller(apk)
+        }
+
+        private fun openSystemInstaller(apk: File) {
             val uri = FileProvider.getUriForFile(
                 activity,
                 "${activity.packageName}.fileprovider",

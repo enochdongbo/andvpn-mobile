@@ -188,6 +188,28 @@ jobs:
           disk-size: 8G
           disable-animations: true
           script: scripts/test-on-old-android.sh flutter-app.apk build/app/outputs/apk/debug/app-debug.apk build/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk android7.png
+      # Warns rather than fails: it shows whether updating with no tap works.
+      - name: Build a newer test package
+        if: matrix.arch == 'amd64'
+        continue-on-error: true
+        run: |
+          flutter build apk --debug --target-platform android-x64 --build-number=9999
+          cp build/app/outputs/flutter-apk/app-debug.apk newer-app.apk
+      - name: Update with no tap on Android 14
+        id: quiet
+        if: matrix.arch == 'amd64'
+        continue-on-error: true
+        timeout-minutes: 20
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          profile: pixel_6
+          disk-size: 8G
+          script: scripts/check-self-update.sh flutter-app.apk newer-app.apk 9999
+      - name: Say if the quiet update did not work
+        if: matrix.arch == 'amd64' && steps.quiet.outcome == 'failure'
+        run: echo "::warning title=No quiet update::The app did not replace itself on Android 14."
       - uses: actions/upload-artifact@v4
         if: always() && matrix.arch == 'amd64'
         with:

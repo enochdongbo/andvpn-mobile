@@ -10,7 +10,17 @@ abstract interface class UpdatePlatform {
   Future<ApkInstallHandoff> installApk(String path);
 }
 
-class MethodChannelUpdatePlatform implements UpdatePlatform {
+/// What a platform needs to update with no tap from the person.
+abstract interface class QuietUpdates {
+  /// True on a connection that does not cost per megabyte.
+  Future<bool> unmetered();
+
+  /// Installs without asking. False when the system would need a tap, or a VPN
+  /// is connected.
+  Future<bool> installQuietly(String path);
+}
+
+class MethodChannelUpdatePlatform implements UpdatePlatform, QuietUpdates {
   MethodChannelUpdatePlatform({MethodChannel? channel})
       : _channel = channel ?? const MethodChannel('com.andvpn/update');
 
@@ -46,4 +56,13 @@ class MethodChannelUpdatePlatform implements UpdatePlatform {
       _ => throw StateError('Android returned an unknown APK install state.'),
     };
   }
+
+  @override
+  Future<bool> unmetered() async =>
+      await _channel.invokeMethod<bool>('unmetered') ?? false;
+
+  @override
+  Future<bool> installQuietly(String path) async =>
+      await _channel.invokeMethod<bool>('installQuietly', {'path': path}) ??
+      false;
 }

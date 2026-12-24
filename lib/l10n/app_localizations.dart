@@ -21,6 +21,8 @@ class AppLocalizations {
 
   static final Map<String, Map<String, String>> _strings = {
     'en': {
+      'updatesAutomatic': 'Update automatically',
+      'updatesAutomaticHint': 'On Wi-Fi, and never while a VPN is connected',
       'protocolNotYet': 'Not available yet',
       'protocolNotYetHint': 'You can still try it',
       'releasesOpenPage': 'Open the release page',
@@ -359,6 +361,8 @@ class AppLocalizations {
       'appearanceHint': 'Light, dark, or the same as your device.',
     },
     'zh': {
+      'updatesAutomatic': '自动更新',
+      'updatesAutomaticHint': '仅在 Wi-Fi 下，连接 VPN 时从不更新',
       'protocolNotYet': '暂不可用',
       'protocolNotYetHint': '仍可尝试',
       'releasesOpenPage': '打开发布页面',
@@ -664,6 +668,8 @@ class AppLocalizations {
       'appearanceHint': '浅色、深色或跟随系统。',
     },
     'fr': {
+      'updatesAutomatic': 'Mise à jour automatique',
+      'updatesAutomaticHint': 'En Wi-Fi, et jamais pendant qu’un VPN est connecté',
       'protocolNotYet': 'Pas encore disponible',
       'protocolNotYetHint': 'Vous pouvez essayer quand même',
       'releasesOpenPage': 'Ouvrir la page des versions',
@@ -1259,6 +1265,8 @@ class AppLocalizations {
   String get settingsVersion => _t('settingsVersion');
   String get settingsCheckUpdates => _t('settingsCheckUpdates');
   String get releasesTitle => _t('releasesTitle');
+  String get updatesAutomatic => _t('updatesAutomatic');
+  String get updatesAutomaticHint => _t('updatesAutomaticHint');
   String get releasesOpenPage => _t('releasesOpenPage');
   String get releasesHint => _t('releasesHint');
   String get releasesInstalled => _t('releasesInstalled');
