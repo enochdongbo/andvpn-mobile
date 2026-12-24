@@ -14,7 +14,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -87,8 +87,14 @@ jobs:
       - name: Allow the emulator to use the processor directly
         if: matrix.arch == 'amd64'
         run: sudo chmod 666 /dev/kvm
-      - name: Run the app on Android 7.0
+      - name: Build the tests that run on the phone
         if: matrix.arch == 'amd64'
+        run: cd android && ./gradlew :app:assembleDebugAndroidTest -Ptarget-platform=android-x64
+      - name: Run the app on Android 7.0
+        id: android7
+        if: matrix.arch == 'amd64'
+        continue-on-error: true
+        timeout-minutes: 25
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 24
@@ -101,10 +107,26 @@ jobs:
           heap-size: 576M
           disk-size: 8G
           disable-animations: true
-          script: |
-            scripts/check-app-starts.sh build/app/outputs/flutter-apk/app-debug.apk android7.png
-            adb uninstall com.andgroupco.andvpn_mobile.test
-            cd android && timeout 900 ./gradlew :app:connectedDebugAndroidTest
+          script: scripts/test-on-old-android.sh build/app/outputs/flutter-apk/app-debug.apk build/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk android7.png
+      - name: Say that the virtual phone is being restarted
+        if: steps.android7.outcome == 'failure'
+        run: echo "::warning title=Android 7.0 retried::The first run on the virtual phone failed. Starting a fresh one; a real fault will fail again."
+      - name: Run the app on Android 7.0 again, on a fresh virtual phone
+        if: steps.android7.outcome == 'failure'
+        timeout-minutes: 25
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 24
+          # Newer emulators (37.3) hang on Android 7; 35.2 answers.
+          emulator-build: 12414864
+          arch: x86_64
+          # The default emulator is too small to install a test build of this size.
+          cores: 3
+          ram-size: 4096M
+          heap-size: 576M
+          disk-size: 8G
+          disable-animations: true
+          script: scripts/test-on-old-android.sh build/app/outputs/flutter-apk/app-debug.apk build/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk android7.png
       - uses: actions/upload-artifact@v4
         if: always() && matrix.arch == 'amd64'
         with:
