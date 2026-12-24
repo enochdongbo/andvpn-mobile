@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # On a running emulator with root (not a Play Store image): installs the released
-# 0.2.10, gives it a profile through its own link handler, installs the new
-# package over it and checks the profile is still there and on screen.
+# 0.2.10, gives it a V2Ray profile through its own link handler, installs the
+# new package over it, checks the profile is still there, then connects with it
+# to a private V2Ray server on this computer and loads a page through it.
 # Usage: check-upgrade.sh <new.apk>
 set -euo pipefail
 old=https://github.com/enochdongbo/andvpn-mobile/releases/download/v0.2.10/app-x86_64-release.apk
@@ -9,11 +10,26 @@ app=com.andgroupco.andvpn_mobile
 saved=/data/data/$app/files/profiles.json
 work="${RUNNER_TEMP:-/tmp}"
 curl -sSfL --retry 3 -o "$work/andvpn-0.2.10.apk" "$old"
+
+# A V2Ray server only this virtual phone can use. 10.0.2.2 is this computer.
+id=8a1d5c2e-4b7f-4c19-9a3e-1f6b2d8c7e40
+curl -sSfL --retry 3 -o "$work/xray.zip" \
+  https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip
+unzip -oq "$work/xray.zip" xray -d "$work/xray"
+cat >"$work/xray/server.json" <<JSON
+{"log":{"loglevel":"warning","access":"$work/xray/access.log"},
+ "inbounds":[{"listen":"0.0.0.0","port":10086,"protocol":"vless",
+   "settings":{"clients":[{"id":"$id"}],"decryption":"none"}}],
+ "outbounds":[{"protocol":"freedom"}]}
+JSON
+"$work/xray/xray" run -c "$work/xray/server.json" >"$work/xray/server.log" 2>&1 &
+server=$!
+trap 'kill $server 2>/dev/null || true' EXIT
 adb install "$work/andvpn-0.2.10.apk"
 adb root >/dev/null
 adb wait-for-device
 
-link="andvpn://$(printf '%s' '{"version":1,"deviceId":"upgrade-test","deviceName":"UpgradeTest","ipAddress":"10.0.0.9","activeProtocol":"V2RAY","protocols":[{"protocol":"V2RAY","displayName":"V2Ray","config":"{}","transport":"tcp","port":443,"endpoint":"example.test"}]}' |
+link="andvpn://$(printf '%s' '{"version":1,"deviceId":"upgrade-test","deviceName":"UpgradeTest","ipAddress":"10.0.0.9","activeProtocol":"V2RAY","protocols":[{"protocol":"V2RAY","displayName":"V2Ray","config":"vless://'"$id"'@10.0.2.2:10086?type=tcp&security=none#test","transport":"tcp","port":10086,"endpoint":"10.0.2.2"}]}' |
   base64 | tr -d '\n=' | tr '+/' '-_')"
 adb shell am start -W -a android.intent.action.VIEW -d "$link" "$app" >/dev/null
 for _ in $(seq 30); do
@@ -38,3 +54,24 @@ adb shell uiautomator dump /sdcard/screen.xml >/dev/null
 adb shell cat /sdcard/screen.xml | grep -q UpgradeTest ||
   { echo "The profile is saved but not shown by the new version." >&2; exit 1; }
 echo "The profile survived the update and is on screen."
+
+# Allow the VPN ahead of time, as the person did when they first connected.
+adb shell appops set "$app" ACTIVATE_VPN allow
+screen() { adb shell uiautomator dump /sdcard/screen.xml >/dev/null && adb shell cat /sdcard/screen.xml; }
+read -r x y <<<"$(screen | tr '>' '\n' | grep -E '(text|content-desc)="Connect"' | head -n 1 |
+  sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/' |
+  awk '{print int(($1+$3)/2), int(($2+$4)/2)}')"
+[ -n "${x:-}" ] || { echo "No Connect button on screen." >&2; exit 1; }
+adb shell input tap "$x" "$y"
+connected=
+for _ in $(seq 20); do
+  sleep 3
+  if screen | grep -q "Connected with V2Ray"; then connected=1; break; fi
+done
+[ -n "$connected" ] || { screen; adb logcat -d | grep -iE "andvpn|xray|v2ray" | tail -40; echo "V2Ray did not connect." >&2; exit 1; }
+
+answer="$(adb shell "printf 'GET / HTTP/1.1\r\nHost: example.com\r\nConnection: close\r\n\r\n' | nc -w 15 example.com 80" || true)"
+grep -q "^HTTP/1.1 200" <<<"$answer" || { echo "No page through the VPN." >&2; exit 1; }
+grep -q ":80 " "$work/xray/access.log" ||
+  { echo "The page did not go through the V2Ray server." >&2; cat "$work/xray/access.log"; exit 1; }
+echo "V2Ray connected after the update and carried a page."
