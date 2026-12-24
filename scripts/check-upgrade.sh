@@ -50,28 +50,40 @@ adb shell pidof "$app" >/dev/null || { echo "The new version stopped after openi
 if adb logcat -d | grep -E "FATAL EXCEPTION|E/flutter"; then exit 1; fi
 adb shell cat "$saved" | grep -q UpgradeTest ||
   { echo "The profile was lost in the update." >&2; exit 1; }
-adb shell uiautomator dump /sdcard/screen.xml >/dev/null
-adb shell cat /sdcard/screen.xml | grep -q UpgradeTest ||
-  { echo "The profile is saved but not shown by the new version." >&2; exit 1; }
+screen() { adb shell uiautomator dump /sdcard/screen.xml >/dev/null && adb shell cat /sdcard/screen.xml; }
+# Says what was on screen, for whoever reads a failure.
+show_screen() {
+  screen | grep -oE '(text|content-desc)="[^"]+"' || true
+  adb exec-out screencap -p >upgrade.png || true
+}
+shown=
+for _ in $(seq 6); do
+  if screen | grep -q UpgradeTest; then shown=1; break; fi
+  # A short screen keeps the card with the name below the fold.
+  adb shell input swipe 500 1500 500 500 300
+  sleep 3
+done
+[ -n "$shown" ] || { show_screen; echo "The profile is saved but not shown by the new version." >&2; exit 1; }
 echo "The profile survived the update and is on screen."
+adb shell input swipe 500 500 500 1800 300
+sleep 3
 
 # Allow the VPN ahead of time, as the person did when they first connected.
 adb shell appops set "$app" ACTIVATE_VPN allow
-screen() { adb shell uiautomator dump /sdcard/screen.xml >/dev/null && adb shell cat /sdcard/screen.xml; }
 read -r x y <<<"$(screen | tr '>' '\n' | grep -E '(text|content-desc)="Connect"' | head -n 1 |
   sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/' |
   awk '{print int(($1+$3)/2), int(($2+$4)/2)}')"
-[ -n "${x:-}" ] || { echo "No Connect button on screen." >&2; exit 1; }
+[ -n "${x:-}" ] || { show_screen; echo "No Connect button on screen." >&2; exit 1; }
 adb shell input tap "$x" "$y"
 connected=
 for _ in $(seq 20); do
   sleep 3
   if screen | grep -q "Connected with V2Ray"; then connected=1; break; fi
 done
-[ -n "$connected" ] || { screen; adb logcat -d | grep -iE "andvpn|xray|v2ray" | tail -40; echo "V2Ray did not connect." >&2; exit 1; }
+[ -n "$connected" ] || { show_screen; adb logcat -d | grep -iE "andvpn|xray|v2ray" | tail -40; echo "V2Ray did not connect." >&2; exit 1; }
 
 answer="$(adb shell "printf 'GET / HTTP/1.1\r\nHost: example.com\r\nConnection: close\r\n\r\n' | nc -w 15 example.com 80" || true)"
 grep -q "^HTTP/1.1 200" <<<"$answer" || { echo "No page through the VPN." >&2; exit 1; }
-grep -q ":80 " "$work/xray/access.log" ||
+grep -q "accepted tcp:example.com:80" "$work/xray/access.log" ||
   { echo "The page did not go through the V2Ray server." >&2; cat "$work/xray/access.log"; exit 1; }
 echo "V2Ray connected after the update and carried a page."
