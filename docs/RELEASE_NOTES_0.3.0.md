@@ -15,6 +15,7 @@
 - Not proven yet, so please do not rely on them: WireGuard, disguised WireGuard,
   IKEv2, OpenConnect and SoftEther. They need changes on the server first.
 - The app only claims `.andvpn` files, not other apps' VPN files.
+- Updates: the app also looks for a new version when you come back to it.
 
 ## iPhone and iPad
 

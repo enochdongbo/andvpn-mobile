@@ -97,12 +97,14 @@ jobs:
           PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           file="$RUNNER_TEMP/release.keystore"
           if [ -n "$KEYSTORE" ]; then
             base64 -d <<<"$KEYSTORE" > "$file"
             signed=true want=61763bf6b06fcd5089faa9f61fed6abf2377e7739bec3e795ee887a83bb77f9c
-          elif [ "$GITHUB_REF_TYPE" = tag ]; then
+          # Publishing a release also creates its tag; that one needs no key.
+          elif [ "$GITHUB_REF_TYPE" = tag ] && ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             echo "::error title=No signing key::A release needs the signing secrets. Run scripts/set-android-signing-secrets.sh once."
             exit 1
           else
@@ -133,10 +135,11 @@ jobs:
           apk=build/app/outputs/flutter-apk/app-$abi-release.apk
           scripts/check-release-apk.sh $apk $last "$ANDVPN_CERT"
           cp $apk app-$abi-release.apk
+      # "unsigned" means signed with the throwaway key: sign it with the release
+      # key before anyone installs it.
       - uses: actions/upload-artifact@v4
-        if: steps.key.outputs.signed == 'true'
         with:
-          name: andvpn-release-${{ matrix.arch }}
+          name: andvpn-${{ steps.key.outputs.signed == 'true' && 'release' || 'unsigned' }}-${{ matrix.arch }}
           path: app-*-release.apk
           retention-days: 30
       - name: Allow the emulator to use the processor directly
