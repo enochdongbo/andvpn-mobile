@@ -307,28 +307,35 @@ func TestSoftEther(t *testing.T) {
 	_, _, ca := issue(t, nil, "test ca", 0)
 	cert, _, a := issue(t, ca, "localhost", x509.ExtKeyUsageServerAuth)
 	key := string(pem.EncodeToMemory(&pem.Block{Type: "RSA PRIVATE KEY", Bytes: x509.MarshalPKCS1PrivateKey(a.key)}))
-	admin := func(args ...string) {
-		t.Helper()
-		out, err := exec.Command("vpncmd", append([]string{"localhost:5555", "/SERVER", "/PASSWORD:", "/CMD"}, args...)...).CombinedOutput()
-		if err != nil {
-			t.Fatalf("vpncmd %v: %v\n%s", args, err, out)
+	// The server runs in a container named softether; see ci.yml.
+	for name, text := range map[string]string{"cert.cer": cert, "key.key": key} {
+		if out, err := exec.Command("docker", "cp", write(t, dir, name, text), "softether:/tmp/"+name).CombinedOutput(); err != nil {
+			t.Fatalf("%v %s", err, out)
 		}
 	}
-	hub := func(args ...string) {
-		t.Helper()
-		out, err := exec.Command("vpncmd", append([]string{"localhost:5555", "/SERVER", "/PASSWORD:", "/ADMINHUB:DEFAULT", "/CMD"}, args...)...).CombinedOutput()
-		if err != nil {
-			t.Fatalf("vpncmd %v: %v\n%s", args, err, out)
+	ready := false
+	for try := 0; try < 6 && !ready; try++ {
+		setup := exec.Command("timeout", "30", "docker", "exec", "-i", "softether",
+			"vpncmd", "localhost", "/SERVER", "/PASSWORD:testadmin")
+		setup.Stdin = strings.NewReader(`SstpEnable yes
+ServerCertSet /LOADCERT:/tmp/cert.cer /LOADKEY:/tmp/key.key
+Hub DEFAULT
+UserCreate device-1 /GROUP:none /REALNAME:none /NOTE:none
+UserPasswordSet device-1 /PASSWORD:right
+SecureNatEnable
+UserGet device-1
+exit
+`)
+		out, _ := setup.CombinedOutput()
+		ready = strings.Contains(string(out), "|device-1")
+		if !ready {
+			t.Logf("server not ready yet:\n%s", out)
+			time.Sleep(3 * time.Second)
 		}
 	}
-	hub("UserCreate", "device-1", "/GROUP:", "/REALNAME:", "/NOTE:")
-	hub("UserPasswordSet", "device-1", "/PASSWORD:right")
-	hub("SecureNatEnable")
-	// Version 5 replaced the first command with the second.
-	if exec.Command("vpncmd", "localhost:5555", "/SERVER", "/PASSWORD:", "/CMD", "SstpEnable", "yes").Run() != nil {
-		admin("ProtoOptionsSet", "SSTP", "/NAME:Enabled", "/VALUE:True")
+	if !ready {
+		t.Fatal("could not set up the SoftEther server")
 	}
-	admin("ServerCertSet", "/LOADCERT:"+write(t, dir, "cert.cer", cert), "/LOADKEY:"+write(t, dir, "key.key", key))
 	profile := func(password string) Config {
 		return Config{Protocol: "SOFTETHER", Profile: "string Hostname localhost\nuint Port 5555\nstring HubName DEFAULT\nstring Username device-1\nstring PlainPassword " + password}
 	}

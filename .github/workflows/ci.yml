@@ -43,9 +43,9 @@ jobs:
       - name: Install servers
         run: |
           sudo apt-get update
-          sudo apt-get install -y openvpn ocserv softether-vpnserver softether-vpncmd
+          sudo apt-get install -y openvpn ocserv
           sudo systemctl stop ocserv || true
-          sudo systemctl start softether-vpnserver || sudo vpnserver start
+          docker run -d --name softether --cap-add NET_ADMIN -e SPW=testadmin -p 5555:5555/tcp siomiz/softethervpn:latest
       - name: Unit and interop tests
         working-directory: ios/TunnelEngine/Sources/WireGuardKitGo
         run: |
