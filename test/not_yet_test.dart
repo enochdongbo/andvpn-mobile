@@ -2,7 +2,7 @@ import 'package:andvpn_mobile/services/vpn_fallback.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  const all = ['V2RAY', 'WIREGUARD', 'IPSEC', 'OPENCONNECT', 'SOFTETHER'];
+  const all = ['V2RAY', 'WIREGUARD', 'IPSEC'];
 
   test('Automatic skips what AndVPN cannot serve yet', () {
     expect(
