@@ -66,7 +66,7 @@ flutter {
 
 dependencies {
     implementation(project(":ics-openvpn"))
-    implementation("com.wireguard.android:tunnel:1.0.20260102")
+    implementation(project(":amneziawg"))
     constraints {
         implementation("androidx.camera:camera-camera2:1.5.0") {
             because("Use the maintained Android camera stack without raising the iOS minimum.")

@@ -139,7 +139,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
     guard let json = options["xrayConfig"] as? String,
       let host = options["endpoint"] as? String, !host.isEmpty,
       let portNumber = options["port"] as? Int,
-      let port = NWEndpoint.Port(rawValue: UInt16(clamping: portNumber)), portNumber > 0
+      let port = Network.NWEndpoint.Port(rawValue: UInt16(clamping: portNumber)), portNumber > 0
     else {
       done(Self.failure("Import a complete V2Ray profile from your AndVPN account."))
       return
@@ -163,10 +163,10 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
 
   /// Opens a plain connection to the server before any traffic is sent there.
   private func checkServer(
-    host: String, port: NWEndpoint.Port, _ done: @escaping (Bool) -> Void
+    host: String, port: Network.NWEndpoint.Port, _ done: @escaping (Bool) -> Void
   ) {
     let queue = DispatchQueue(label: "com.andgroupco.andvpn.server-check")
-    let connection = NWConnection(host: NWEndpoint.Host(host), port: port, using: .tcp)
+    let connection = NWConnection(host: Network.NWEndpoint.Host(host), port: port, using: .tcp)
     var finished = false
     let finish: (Bool) -> Void = { reachable in
       guard !finished else { return }

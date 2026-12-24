@@ -7,6 +7,7 @@ import '../../services/vpn_fallback.dart';
 const _protocolOrder = [
   'V2RAY',
   'OPENVPN',
+  'AMNEZIAWG',
   'WIREGUARD',
   'IPSEC',
   'OPENCONNECT',
@@ -19,6 +20,7 @@ const automaticChoice = 'AUTO';
 Color _accent(String id) {
   switch (id.toUpperCase()) {
     case 'WIREGUARD':
+    case 'AMNEZIAWG':
       return const Color(0xFF2563EB);
     case 'OPENVPN':
       return const Color(0xFFF97316);
@@ -88,7 +90,7 @@ Future<String?> showProtocolPickerSheet(
                         borderRadius: BorderRadius.circular(4),
                       ),
                     ),
-                    title: Text(id),
+                    title: Text(protocolName(id)),
                     subtitle: Text(
                       !hasEngine(id)
                           ? t.protocolUnsupported

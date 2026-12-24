@@ -24,7 +24,7 @@ enum WireGuardConfigurationParser {
             configuration.preSharedKey = preSharedKey
             configuration.allowedIPs = allowedIPs
             configuration.endpoint = endpoint
-            configuration.persistentKeepAlive = persistentKeepAlive
+            configuration.persistentKeepAlive = persistentKeepAlive.map(String.init)
             return configuration
         }
     }

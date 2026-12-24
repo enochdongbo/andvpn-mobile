@@ -12,7 +12,7 @@ a website that is otherwise blocked. Nothing is called working before that.
 | V2Ray | Yes | Not yet (0.2.10 works, owner) | Yes |
 | OpenVPN | Yes | Not yet (0.2.10 works on some networks) | Yes |
 | WireGuard | Yes | No: the server gave no reply on 24 December | Being fixed |
-| Disguised WireGuard | No, planned | No | No, format to be agreed |
+| Disguised WireGuard | Yes, not compiled in CI yet | No | No, format to be agreed |
 | IKEv2 | Code written, Android 11+ | No | No accounts yet |
 | OpenConnect | No, planned | No | No accounts yet |
 | SoftEther | No, planned | No | No users yet |
@@ -23,7 +23,7 @@ a website that is otherwise blocked. Nothing is called working before that.
 |---|---|---|---|
 | V2Ray | Xray-core through AndroidLibXrayLite | MPL-2.0; binding LGPL-3.0 | Phone test |
 | OpenVPN | ICS OpenVPN 0.7.64 | GPL-2.0 with extra terms | Phone test |
-| WireGuard and disguised WireGuard | amneziawg-android v3.1.20260814, replaces the current WireGuard library | Apache-2.0; Go engine MIT; tools GPL-2.0 | Swap the library, read the extra settings, add to Automatic |
+| WireGuard and disguised WireGuard | amneziawg-android v3.1.20260814, engine only | Apache-2.0; Go engine MIT | Phone test |
 | IKEv2 | Built into Android 11 and later | None needed | Phone test |
 | OpenConnect | libopenconnect with its own Java binding, built from source | LGPL-2.1; GMP and Nettle under their GPL-2.0-or-later option | Build the library, write the engine, read login and certificate from the profile |
 | SoftEther | Client code from kittoku/Minimum-VPN-Client-for-SoftEther-VPN, or SoftEther's SSTP mode with kittoku/Open-SSTP-Client | Apache-2.0, or MIT | Choose one after a server test, write the engine, read the login from the profile |
@@ -48,14 +48,26 @@ OpenConnect and SoftEther need TCP 443 to have a good chance there.
 
 ## iPhone and iPad
 
-No type can connect on iOS today. The app has only a placeholder there. All of
-them need a paid Apple Developer account, the Network Extension capability and
-an engine inside the extension.
+The tunnel compiles for iPhone but has never run on one. Installing it needs an
+active Apple Developer account.
 
-| Type | Possible on iOS |
-|---|---|
-| IKEv2 | Yes, built into iOS |
-| WireGuard, disguised WireGuard | Yes, with the Apple versions of those libraries |
-| V2Ray | Yes, with an Xray build for iOS |
-| OpenVPN, OpenConnect | Technically yes; library licences must be checked against App Store terms |
-| SoftEther | No ready iOS library found |
+| Type | In the app | Real iPhone | How |
+|---|---|---|---|
+| V2Ray | Yes | No | Xray, in `ios/TunnelEngine` |
+| WireGuard, disguised WireGuard | Yes | No | AmneziaWG, in `ios/TunnelEngine` |
+| IKEv2 | Yes | No | Built into iOS |
+| OpenVPN | No | No | The old app used OpenVPNAdapter, AGPL-3.0: check against our licence and App Store terms first |
+| OpenConnect | No | No | libopenconnect, LGPL-2.1: same check |
+| SoftEther | No | No | No ready iOS library found |
+
+An iOS tunnel may use about 50 MB of memory. V2Ray is limited to 30 MB; whether
+it stays inside that must be measured on a real iPhone.
+
+What only the owner can do:
+
+1. Renew the Apple Developer Program membership.
+2. In Xcode, Settings, Accounts: sign in with that Apple Account.
+3. For the App Store or TestFlight: accept new agreements in App Store Connect.
+
+Apple reviews VPN apps, asks for a company account and removes VPN apps from the
+China App Store. People there need TestFlight or an account from another region.

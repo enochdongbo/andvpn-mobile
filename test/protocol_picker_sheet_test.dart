@@ -43,9 +43,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    await tester.ensureVisible(find.text('SOFTETHER'));
+    await tester.ensureVisible(find.text('SoftEther'));
     await tester.pumpAndSettle();
-    expect(find.text('SOFTETHER'), findsOneWidget);
+    expect(find.text('SoftEther'), findsOneWidget);
   });
 }
 

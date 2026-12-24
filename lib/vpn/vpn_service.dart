@@ -25,6 +25,11 @@ class VpnService {
             protocol: 'WIREGUARD',
             platform: _platform,
           ),
+          'AMNEZIAWG': NativeVpnEngine(
+            id: VpnEngineId.wireguard,
+            protocol: 'AMNEZIAWG',
+            platform: _platform,
+          ),
           'IPSEC': NativeVpnEngine(
             id: VpnEngineId.ipsec,
             protocol: 'IPSEC',

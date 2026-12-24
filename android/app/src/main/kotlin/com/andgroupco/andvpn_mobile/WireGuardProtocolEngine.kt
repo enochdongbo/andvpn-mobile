@@ -1,6 +1,6 @@
 package com.andgroupco.andvpn_mobile
 
-import com.wireguard.config.Config
+import org.amnezia.awg.config.Config
 import java.io.BufferedReader
 import java.io.StringReader
 

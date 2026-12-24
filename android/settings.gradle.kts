@@ -25,5 +25,8 @@ plugins {
 
 include(":app")
 include(":ics-openvpn")
+include(":amneziawg")
+project(":amneziawg").projectDir = File(rootDir, "amneziawg-android/tunnel")
+project(":amneziawg").buildFileName = "../../scripts/amneziawg-module.gradle.kts"
 project(":ics-openvpn").projectDir = File(rootDir, "ics-openvpn/main")
 project(":ics-openvpn").buildFileName = "../../scripts/ics-openvpn-module.gradle.kts"

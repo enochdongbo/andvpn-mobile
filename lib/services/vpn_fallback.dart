@@ -13,12 +13,18 @@ const Duration kConnectLimit = Duration(seconds: 75);
 
 /// The order Automatic tries after the current choice: the types most likely to
 /// pass a restricted network come first.
-const _autoOrder = ['V2RAY', 'OPENVPN', 'WIREGUARD', 'IPSEC'];
+const _autoOrder = [
+  'V2RAY',
+  'AMNEZIAWG',
+  'OPENVPN',
+  'WIREGUARD',
+  'IPSEC',
+];
 
 /// Whether this build has an engine for the type.
 bool hasEngine(String id, {bool? isIos}) {
-  const android = {'V2RAY', 'OPENVPN', 'WIREGUARD', 'IPSEC'};
-  const ios = {'V2RAY', 'WIREGUARD', 'IPSEC'};
+  const android = {'V2RAY', 'OPENVPN', 'WIREGUARD', 'AMNEZIAWG', 'IPSEC'};
+  const ios = {'V2RAY', 'WIREGUARD', 'AMNEZIAWG', 'IPSEC'};
   final engines = (isIos ?? Platform.isIOS) ? ios : android;
   return engines.contains(id.trim().toUpperCase());
 }
@@ -80,6 +86,7 @@ String protocolName(String id) =>
       'V2RAY': 'V2Ray',
       'OPENVPN': 'OpenVPN',
       'WIREGUARD': 'WireGuard',
+      'AMNEZIAWG': 'WireGuard Plus',
       'IPSEC': 'IKEv2',
       'OPENCONNECT': 'OpenConnect',
       'SOFTETHER': 'SoftEther',

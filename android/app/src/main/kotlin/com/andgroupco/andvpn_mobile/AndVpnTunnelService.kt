@@ -12,8 +12,8 @@ import android.os.Handler
 import android.os.Looper
 import android.os.ParcelFileDescriptor
 import android.util.Log
-import com.wireguard.android.backend.GoBackend
-import com.wireguard.android.backend.Tunnel as WgTunnel
+import org.amnezia.awg.backend.GoBackend
+import org.amnezia.awg.backend.Tunnel as WgTunnel
 import java.io.BufferedReader
 import java.io.File
 import java.io.StringReader
@@ -323,7 +323,7 @@ class AndVpnTunnelService : VpnService() {
         stopWireGuardQuietly()
         closeTunQuietly()
 
-        if (protocol.equals("WIREGUARD", ignoreCase = true)) {
+        if (protocol.uppercase() in setOf("WIREGUARD", "AMNEZIAWG")) {
             return startWireGuard(config)
         }
 

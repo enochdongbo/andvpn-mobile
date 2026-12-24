@@ -2,3 +2,7 @@
 	path = android/ics-openvpn
 	url = https://github.com/schwabe/ics-openvpn.git
 	shallow = true
+[submodule "android/amneziawg-android"]
+	path = android/amneziawg-android
+	url = https://github.com/amnezia-vpn/amneziawg-android.git
+	shallow = true
