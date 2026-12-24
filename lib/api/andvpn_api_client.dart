@@ -29,6 +29,7 @@ class AndVpnApiClient {
   static const List<String> mobileFetchProtocols = [
     'V2RAY',
     'OPENVPN',
+    'AMNEZIAWG',
     'WIREGUARD',
     'IPSEC',
     'SOFTETHER',

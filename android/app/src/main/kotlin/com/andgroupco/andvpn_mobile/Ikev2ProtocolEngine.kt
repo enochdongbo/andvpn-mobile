@@ -48,9 +48,14 @@ object Ikev2ProtocolEngine {
         val context = activity.applicationContext
         return try {
             val parsed = parseIkev2Profile(config)
-            val profile = Ikev2VpnProfile.Builder(parsed.server, parsed.identity)
-                .setAuthPsk(parsed.preSharedKey.toByteArray(Charsets.UTF_8))
-                .build()
+            val builder = Ikev2VpnProfile.Builder(parsed.server, parsed.identity)
+            if (parsed.username != null && parsed.password != null) {
+                // No own root certificate: the server must have a public one.
+                builder.setAuthUsernamePassword(parsed.username, parsed.password, null)
+            } else {
+                builder.setAuthPsk(parsed.preSharedKey.orEmpty().toByteArray(Charsets.UTF_8))
+            }
+            val profile = builder.build()
             val manager = context.getSystemService(VpnManager::class.java)
             val consent = manager.provisionVpnProfile(profile)
             if (consent != null) {

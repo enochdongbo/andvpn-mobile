@@ -11,11 +11,15 @@ class SubscriptionCard extends StatelessWidget {
     required this.profileName,
     this.expiresAt,
     this.onImport,
+    this.onTap,
   });
 
   final String? profileName;
   final String? expiresAt;
   final VoidCallback? onImport;
+
+  /// Lets the person choose another profile.
+  final VoidCallback? onTap;
 
   Color _toneColor(ExpiryTone tone, ThemeData theme) {
     switch (tone) {
@@ -50,7 +54,7 @@ class SubscriptionCard extends StatelessWidget {
 
     if (name == null || name.isEmpty) {
       return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
@@ -103,13 +107,16 @@ class SubscriptionCard extends StatelessWidget {
     );
     final tone = _toneColor(info.tone, theme);
 
-    return Container(
+    final card = Container(
       key: const ValueKey('subscription-card'),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: tone.withValues(alpha: 0.35)),
-        color: tone.withValues(alpha: 0.06),
+        color: Color.alphaBlend(
+          tone.withValues(alpha: 0.06),
+          theme.colorScheme.surface,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -153,6 +160,12 @@ class SubscriptionCard extends StatelessWidget {
                   ),
                 ),
               ),
+              if (onTap != null)
+                Icon(
+                  Icons.unfold_more,
+                  size: 18,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
             ],
           ),
           if (text.detail.isNotEmpty) ...[
@@ -166,6 +179,15 @@ class SubscriptionCard extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+    if (onTap == null) return card;
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: card,
       ),
     );
   }

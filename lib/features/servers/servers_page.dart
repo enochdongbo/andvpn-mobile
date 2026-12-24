@@ -4,6 +4,7 @@ import '../../api/andvpn_api_client.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/andvpn_models.dart';
 import '../../services/profile_store.dart';
+import '../../services/vpn_fallback.dart';
 
 /// Servers tab — profile choices plus the public catalog when available.
 class ServersPage extends StatefulWidget {
@@ -34,8 +35,7 @@ class _ServersPageState extends State<ServersPage> {
   @override
   void didUpdateWidget(covariant ServersPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.visible &&
-        (!oldWidget.visible || oldWidget.api != widget.api)) {
+    if (widget.visible && (!oldWidget.visible || oldWidget.api != widget.api)) {
       _loadCatalog();
     }
   }
@@ -69,14 +69,7 @@ class _ServersPageState extends State<ServersPage> {
       flag: 'sg',
       endpoint: 'vs.andgroupco.com',
       load: 0,
-      protocols: const [
-        'WIREGUARD',
-        'OPENVPN',
-        'V2RAY',
-        'IPSEC',
-        'SOFTETHER',
-        'OPENCONNECT',
-      ],
+      protocols: const ['V2RAY', 'OPENVPN'],
       isCurrent: true,
     );
   }
@@ -156,8 +149,7 @@ class _ServersPageState extends State<ServersPage> {
                       separatorBuilder: (_, __) => const Divider(height: 1),
                       itemBuilder: (context, index) {
                         final server = servers[index];
-                        final selectable =
-                            hasProfileServers && active != null;
+                        final selectable = hasProfileServers && active != null;
                         final details = <String>[
                           if (server.location.isNotEmpty &&
                               server.location != server.endpoint)
@@ -165,7 +157,7 @@ class _ServersPageState extends State<ServersPage> {
                           if (server.endpoint?.isNotEmpty == true)
                             server.endpoint!,
                           if (server.protocols.isNotEmpty)
-                            server.protocols.join(', '),
+                            server.protocols.map(protocolName).join(', '),
                         ];
                         return ListTile(
                           selected: server.isCurrent,

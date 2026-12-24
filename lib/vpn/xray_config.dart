@@ -4,10 +4,7 @@ import 'dart:convert';
 /// the tunnel extension takes ready-made JSON. Android builds the same thing in
 /// `XrayProfileParser.kt` and `XrayConfigBuilder.kt`; keep them in step.
 String buildXrayConfig(String profile, {String dnsServer = '1.1.1.1'}) {
-  final link = profile
-      .split('\n')
-      .map((line) => line.trim())
-      .firstWhere(
+  final link = profile.split('\n').map((line) => line.trim()).firstWhere(
         (line) =>
             line.toLowerCase().startsWith('vmess://') ||
             line.toLowerCase().startsWith('vless://'),
@@ -15,9 +12,8 @@ String buildXrayConfig(String profile, {String dnsServer = '1.1.1.1'}) {
           'Import a V2Ray profile with a VMess or VLESS link.',
         ),
       );
-  final server = link.toLowerCase().startsWith('vmess://')
-      ? _vmess(link)
-      : _vless(link);
+  final server =
+      link.toLowerCase().startsWith('vmess://') ? _vmess(link) : _vless(link);
   return jsonEncode({
     'log': {'loglevel': 'warning'},
     'dns': {

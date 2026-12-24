@@ -34,6 +34,24 @@ class Ikev2ProfileParserTest {
     }
 
     @Test
+    fun prefersALoginOverASharedKey() {
+        val login = xml.replace(
+            "</dict></plist>",
+            "<key>AuthName</key><string>device-1</string>" +
+                "<key>AuthPassword</key><string>not-a-real-password</string></dict></plist>",
+        )
+        assertEquals(
+            Ikev2Profile(
+                "vpn.example",
+                "test-phone",
+                username = "device-1",
+                password = "not-a-real-password",
+            ),
+            parseIkev2Profile(login),
+        )
+    }
+
+    @Test
     fun refusesAProfileWithoutAKey() {
         assertThrows(IllegalArgumentException::class.java) {
             parseIkev2Profile(xml.replace("SharedSecret", "Other"))

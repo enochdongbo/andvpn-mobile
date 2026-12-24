@@ -12,7 +12,7 @@ a website that is otherwise blocked. Nothing is called working before that.
 | V2Ray | Yes | Not yet (0.2.10 works, owner) | Yes |
 | OpenVPN | Yes | Not yet (0.2.10 works on some networks) | Yes |
 | WireGuard | Yes | No: the server gave no reply on 24 December | Being fixed |
-| Disguised WireGuard | Yes, not compiled in CI yet | No | No, format to be agreed |
+| Disguised WireGuard | Yes | No | No. Format agreed; nothing installed, waiting for the owner |
 | IKEv2 | Code written, Android 11+ | No | No accounts yet |
 | OpenConnect | No, planned | No | No accounts yet |
 | SoftEther | No, planned | No | No users yet |
@@ -38,10 +38,10 @@ simplest fix. The owner decides; this is not legal advice.
 
 | Type | Need |
 |---|---|
-| Disguised WireGuard | A second WireGuard service with the extra settings, and its own profile entry |
-| IKEv2 | One login or key per device. Today all devices would share one key |
+| Disguised WireGuard | A second service on its own UDP port (planned 51830), and a profile entry `AMNEZIAWG`: wg-quick text with Jc, Jmin, Jmax, S1, S2, H1-H4. S3, S4 and I1-I5 also pass through |
+| IKEv2 | One login per device and a public certificate. The profile needs `AuthName` and `AuthPassword`; the app reads both |
 | OpenConnect | One account per device, a certificate phones trust, and the password in the profile. Today the profile has none |
-| SoftEther | One user per device, SecureNAT with DHCP on, and the password in the profile. Today the profile has none |
+| SoftEther | One user per device and the password in the profile. SecureNAT is off today, and the simplest client needs it. SSTP is on, which is the other choice |
 
 Networks that block UDP also block WireGuard and IKEv2, whatever the app does.
 OpenConnect and SoftEther need TCP 443 to have a good chance there.

@@ -229,7 +229,7 @@ void main() {
       'try WIREGUARD',
     ]);
     expect(store.active!.activeProtocol, 'WIREGUARD');
-    expect(find.text('Connected · WireGuard'), findsOneWidget);
+    expect(find.text('Connected with WireGuard'), findsOneWidget);
     await _close(tester);
   });
 }

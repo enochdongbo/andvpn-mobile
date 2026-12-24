@@ -7,10 +7,13 @@
 - Plain error messages, in English, Chinese and French, say what to try next.
 - Developer text is gone from the home screen and the notification.
 - **Automatic** mode: when one connection type gets no answer, the app tries the
-  next (V2Ray, OpenVPN, WireGuard, IKEv2) and shows which one is in use.
+  next in your profile and shows which one is in use.
 - Pick another type while connected and the app reconnects with it.
-- New, still being tested: **IKEv2**, using the VPN built into Android 11 and
-  later. It needs the server to have your account set up.
+- **Data usage** for today, the last 7 days, the last 30 days and all time, with
+  a chart. It is counted on this device and starts with this version.
+- A new, simpler design, also for tablets and phones held sideways.
+- Not proven yet, so please do not rely on them: WireGuard, disguised WireGuard
+  and IKEv2. They need changes on the server first.
 - OpenConnect and SoftEther are shown as not supported yet.
 - The app only claims `.andvpn` files, not other apps' VPN files.
 

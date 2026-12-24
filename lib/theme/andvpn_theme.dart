@@ -100,6 +100,11 @@ class AndVpnTheme {
           letterSpacing: -0.2,
         ),
       ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: accent,
+        foregroundColor: Colors.white,
+        elevation: 2,
+      ),
       navigationBarTheme: NavigationBarThemeData(
         height: 64,
         backgroundColor: base.colorScheme.surface,

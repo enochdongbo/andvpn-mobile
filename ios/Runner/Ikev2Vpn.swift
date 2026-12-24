@@ -9,7 +9,9 @@ enum Ikev2Vpn {
     let address: String
     let remoteIdentifier: String
     let localIdentifier: String
-    let sharedSecret: String
+    /// Set when the server asks for a login; otherwise the secret is a shared key.
+    let username: String?
+    let secret: String
   }
 
   static var connection: NEVPNConnection { NEVPNManager.shared().connection }
@@ -19,7 +21,7 @@ enum Ikev2Vpn {
       completion(failure("Import a complete IKEv2 profile from your AndVPN account."))
       return
     }
-    guard let secret = store(profile.sharedSecret) else {
+    guard let secret = store(profile.secret) else {
       completion(failure("The IKEv2 key could not be stored safely."))
       return
     }
@@ -33,9 +35,16 @@ enum Ikev2Vpn {
       ikev2.serverAddress = profile.address
       ikev2.remoteIdentifier = profile.remoteIdentifier
       ikev2.localIdentifier = profile.localIdentifier
-      ikev2.authenticationMethod = .sharedSecret
-      ikev2.sharedSecretReference = secret
-      ikev2.useExtendedAuthentication = false
+      if let username = profile.username {
+        ikev2.authenticationMethod = .none
+        ikev2.useExtendedAuthentication = true
+        ikev2.username = username
+        ikev2.passwordReference = secret
+      } else {
+        ikev2.authenticationMethod = .sharedSecret
+        ikev2.useExtendedAuthentication = false
+        ikev2.sharedSecretReference = secret
+      }
       ikev2.enablePFS = true
       ikev2.deadPeerDetectionRate = .medium
       for security in [
@@ -75,14 +84,21 @@ enum Ikev2Vpn {
         from: Data(text[start.lowerBound..<end.upperBound].utf8), format: nil),
       let payloads = (plist as? [String: Any])?["PayloadContent"] as? [[String: Any]],
       let fields = payloads.compactMap({ $0["IKEv2"] as? [String: Any] }).first,
-      let address = fields["RemoteAddress"] as? String, !address.isEmpty,
-      let secret = fields["SharedSecret"] as? String, !secret.isEmpty
+      let address = fields["RemoteAddress"] as? String, !address.isEmpty
     else { return nil }
+    func field(_ key: String) -> String? {
+      (fields[key] as? String).flatMap { $0.isEmpty ? nil : $0 }
+    }
+    let username = field("AuthPassword") == nil ? nil : field("AuthName")
+    guard let secret = username == nil ? field("SharedSecret") : field("AuthPassword") else {
+      return nil
+    }
     return Profile(
       address: address,
-      remoteIdentifier: fields["RemoteIdentifier"] as? String ?? address,
-      localIdentifier: fields["LocalIdentifier"] as? String ?? "",
-      sharedSecret: secret)
+      remoteIdentifier: field("RemoteIdentifier") ?? address,
+      localIdentifier: field("LocalIdentifier") ?? username ?? "",
+      username: username,
+      secret: secret)
   }
 
   private static func store(_ secret: String) -> Data? {

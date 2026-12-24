@@ -13,6 +13,7 @@ import 'features/servers/servers_page.dart';
 import 'features/settings/settings_page.dart';
 import 'l10n/app_localizations.dart';
 import 'models/andvpn_models.dart';
+import 'services/usage_history.dart';
 import 'services/incoming_import.dart';
 import 'services/network_settings.dart';
 import 'services/profile_import.dart';
@@ -57,6 +58,7 @@ class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
       Listenable.merge([_updates, _updateInstaller]);
   late final NetworkSettingsStore _network =
       widget.networkSettings ?? NetworkSettingsStore();
+  final UsageHistory _usage = UsageHistory();
   late final IncomingImportService _incoming = IncomingImportService(
     api: _api,
     store: _store,
@@ -74,6 +76,7 @@ class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _store.loadFromDisk();
     _network.load();
+    _usage.load();
     _updates.scheduleStartupCheck();
     _incoming.onImported = _onImported;
     _incoming.onError = _onImportError;
@@ -92,6 +95,7 @@ class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) _usage.save();
     if (state == AppLifecycleState.resumed) {
       _incoming.consumePending();
     }
@@ -220,6 +224,7 @@ class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
               store: _store,
               api: _api,
               networkSettings: _network,
+              usage: _usage,
               onOpenProfiles: () => setState(() => _index = 1),
               onOpenServers: () => setState(() => _index = 2),
               onAddProfile: _openAddProfile,

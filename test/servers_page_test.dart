@@ -38,12 +38,11 @@ void main() {
 
     expect(find.text('Primary Server · Current'), findsOneWidget);
     expect(
-        find.text('vs.andgroupco.com · WIREGUARD, OPENVPN, V2RAY, '
-            'IPSEC, SOFTETHER, OPENCONNECT'),
+        find.text('vs.andgroupco.com · V2Ray, OpenVPN'),
         findsOneWidget);
     expect(find.textContaining('Live server list returned HTTP 503'),
         findsOneWidget);
-    expect(find.textContaining('primary-host fallback'), findsOneWidget);
+    expect(find.textContaining('Showing the main server'), findsOneWidget);
   });
 }
 

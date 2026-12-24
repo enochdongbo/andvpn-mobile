@@ -66,7 +66,8 @@ class ConfigsPage extends StatelessWidget {
     await store.rename(id, next);
   }
 
-  Future<void> _selectProfile(BuildContext context, String id, String name) async {
+  Future<void> _selectProfile(
+      BuildContext context, String id, String name) async {
     final t = AppLocalizations.of(context);
     if (store.activeId == id) return;
     if (store.tunnelUp && store.activeId != null) {
@@ -186,10 +187,13 @@ class ConfigsPage extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 16),
-                        FilledButton.icon(
-                          onPressed: () => _openAdd(context),
-                          icon: const Icon(Icons.add),
-                          label: Text(t.importTitle),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 360),
+                          child: FilledButton.icon(
+                            onPressed: () => _openAdd(context),
+                            icon: const Icon(Icons.add),
+                            label: Text(t.importTitle),
+                          ),
                         ),
                       ],
                     ),
@@ -218,8 +222,7 @@ class ConfigsPage extends StatelessWidget {
                     final host = _hostLine(p.preferredProtocol, p.ipAddress);
                     final expiry = formatExpiry(
                       describeExpiry(p.expiresAt),
-                      t: (key, {params}) =>
-                          t.expiryString(key, params: params),
+                      t: (key, {params}) => t.expiryString(key, params: params),
                       localeTag: localeTagFor(
                         Localizations.localeOf(context).languageCode,
                       ),

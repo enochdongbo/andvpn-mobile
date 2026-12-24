@@ -53,7 +53,7 @@ class AppLocalizations {
       'homeUpload': 'Upload',
       'homePickProfile': 'Choose profile',
       'homeDuration': 'Session {duration}',
-      'connectProtocol': 'Protocol',
+      'connectProtocol': 'Connection',
       'connectServer': 'Server',
       'connectDnsChip': 'DNS',
       'connectRoutingChip': 'Routing',
@@ -77,31 +77,34 @@ class AppLocalizations {
       'protocolAutoShort': 'Auto',
       'protocolAutoHint': 'Tries the next type when one gets no answer',
       'connectSwitched': 'Connected with {name}. This network blocked your first choice.',
+      'homeConnectedWith': 'Connected with {name}',
+      'homeConnectingWith': 'Connecting with {name}',
+      'usageToday': 'Today',
+      'usageWeek': 'Last 7 days',
+      'usageMonth': 'Last 30 days',
+      'usageAll': 'All time',
+      'usageEmpty': 'No data used in this period yet.',
       'connectNoAnswer':
           'No answer on this network',
       'connectTryingAnotherWay':
           'This network is slow to answer. Trying another way…',
       'connectAllBlocked':
           'Could not connect on this network. Try mobile data or another Wi-Fi.',
-      'protocolChoose': 'Choose protocol',
+      'protocolChoose': 'Connection type',
       'protocolConfigured': 'Configured on this profile',
       'protocolPlanned': 'Not in this profile',
       'serversTitle': 'Locations',
-      'serversSubtitle':
-          'Profile servers are selectable. The live catalog is informational; a primary-host placeholder is shown if unavailable.',
+      'serversSubtitle': 'Choose where your connection goes out.',
       'serversNeedProfile': 'Import and select a profile to see its servers.',
       'serversEmpty': 'No servers yet — import a config in Profiles.',
       'serversPrimaryPlaceholder': 'Primary Server',
-      'serversFallbackNotice':
-          'Showing the primary-host fallback used by desktop when no live list is available.',
-      'serversApiOnlyNotice':
-          'Live catalog only. Import a profile to select a server.',
+      'serversFallbackNotice': 'The list of locations could not be loaded. Showing the main server.',
+      'serversApiOnlyNotice': 'Add a profile to choose a server.',
       'serversLoadError': 'Could not load live locations',
       'serversRefresh': 'Refresh locations',
       'serversCurrent': 'Current',
       'serversLoad': 'Load',
-      'configsSubtitle':
-          'Every imported .andvpn is saved on this device. Switch any time.',
+      'configsSubtitle': 'Profiles are saved on this device only.',
       'subscriptionTitle': 'Subscription',
       'subscriptionEmpty': 'No profile yet',
       'subscriptionImportCta': 'Import config',
@@ -119,16 +122,15 @@ class AppLocalizations {
       'subscriptionDayLeft': '1 day left',
       'subscriptionDaysLeft': '{n} days left',
       'settingsHubHint':
-          'Open a category. Each page keeps one job — connection, DNS, routing, or app info.',
+          'Connection, privacy and app options.',
       'settingsNetworkGroup': 'Network',
       'settingsAppGroup': 'App',
       'settingsNavTunnelHint':
           'Kill switch and what traffic enters the tunnel.',
       'settingsNavDnsHint': 'Resolvers, FakeDNS, and DNS options.',
-      'settingsNavRoutingHint': 'Domain strategy, rules, and geo assets.',
-      'settingsNavSubscriptionHint':
-          'Auto-update, announcements, and User-Agent.',
-      'settingsNavSpeedTestHint': 'Latency probe method and endpoints.',
+      'settingsNavRoutingHint': 'Which sites use the VPN.',
+      'settingsNavSubscriptionHint': 'Updates and announcements.',
+      'settingsNavSpeedTestHint': 'How server speed is measured.',
       'settingsNavAdvancedHint': 'Proxy sharing and on-demand preferences.',
       'settingsNavAboutHint': 'Version, privileges, privacy, and backends.',
       'settingsDnsOptions': 'DNS options',
@@ -180,8 +182,7 @@ class AppLocalizations {
       'settingsProtocolsHint':
           'WireGuard and OpenVPN use bundled Android engines. V2Ray needs an engine package; other protocols are not implemented yet.',
       'configsTitle': 'Profiles',
-      'configsEmpty':
-          'No profiles yet. Paste .andvpn JSON, andvpn://, or a share URI (from a QR scan).',
+      'configsEmpty': 'No profiles yet. Open your AndVPN file, scan its QR code or paste its link.',
       'configsPingAll': 'Ping all',
       'configsPingStub':
           'Ping is a placeholder until the platform probe lands.',
@@ -332,11 +333,11 @@ class AppLocalizations {
       'updateInstallerOpened': 'Confirm the update in Android’s installer.',
       'updateInstallFailed': 'Could not install update: {error}',
       'languageSystem': 'System default',
-      'languageHint': 'Overrides the OS language for AndVPN UI only.',
+      'languageHint': 'The language of this app.',
       'appearanceSystem': 'System',
       'appearanceLight': 'Light',
       'appearanceDark': 'Dark',
-      'appearanceHint': 'Theme is separate from language (same as desktop).',
+      'appearanceHint': 'Light, dark, or the same as your device.',
     },
     'zh': {
       'appName': 'AndVPN',
@@ -368,7 +369,7 @@ class AppLocalizations {
       'homeUpload': '上传',
       'homePickProfile': '选择配置',
       'homeDuration': '会话 {duration}',
-      'connectProtocol': '协议',
+      'connectProtocol': '连接方式',
       'connectServer': '服务器',
       'connectDnsChip': 'DNS',
       'connectRoutingChip': '路由',
@@ -392,27 +393,34 @@ class AppLocalizations {
       'protocolAutoShort': '自动',
       'protocolAutoHint': '当某种方式没有响应时尝试下一种',
       'connectSwitched': '已通过 {name} 连接。此网络阻止了您首选的方式。',
+      'homeConnectedWith': '已通过 {name} 连接',
+      'homeConnectingWith': '正在通过 {name} 连接',
+      'usageToday': '今天',
+      'usageWeek': '最近 7 天',
+      'usageMonth': '最近 30 天',
+      'usageAll': '全部',
+      'usageEmpty': '此时间段内暂无数据使用。',
       'connectNoAnswer':
           '此网络没有响应',
       'connectTryingAnotherWay':
           '此网络响应较慢，正在尝试其他方式…',
       'connectAllBlocked':
           '无法在此网络上连接。请尝试移动数据或其他 Wi-Fi。',
-      'protocolChoose': '选择协议',
+      'protocolChoose': '连接方式',
       'protocolConfigured': '此配置已包含',
       'protocolPlanned': '此配置未包含',
       'serversTitle': '节点',
-      'serversSubtitle': '配置中的服务器可供选择。实时目录仅供参考；不可用时显示主机占位项。',
+      'serversSubtitle': '选择连接的出口位置。',
       'serversNeedProfile': '导入并选择配置后可查看服务器列表。',
       'serversEmpty': '暂无服务器 — 请在配置中导入。',
       'serversPrimaryPlaceholder': '主服务器',
-      'serversFallbackNotice': '无实时列表时显示桌面端使用的主机占位项。',
-      'serversApiOnlyNotice': '当前仅显示实时目录。导入配置后才能选择服务器。',
+      'serversFallbackNotice': '无法加载位置列表，显示主服务器。',
+      'serversApiOnlyNotice': '添加配置后即可选择服务器。',
       'serversLoadError': '无法加载实时位置',
       'serversRefresh': '刷新位置',
       'serversCurrent': '当前',
       'serversLoad': '负载',
-      'configsSubtitle': '每次导入的 .andvpn 都保存在本机，可随时切换。',
+      'configsSubtitle': '配置仅保存在本设备上。',
       'subscriptionTitle': '订阅',
       'subscriptionEmpty': '暂无配置',
       'subscriptionImportCta': '导入配置',
@@ -433,8 +441,8 @@ class AppLocalizations {
       'settingsNavTunnelHint': '断网保护与进入隧道的流量。',
       'settingsNavDnsHint': '解析器、FakeDNS 与 DNS 选项。',
       'settingsNavRoutingHint': '域名策略、规则与 geo 资源。',
-      'settingsNavSubscriptionHint': '自动更新、公告与 User-Agent。',
-      'settingsNavSpeedTestHint': '延迟探测方式与端点。',
+      'settingsNavSubscriptionHint': '更新与公告。',
+      'settingsNavSpeedTestHint': '如何测量服务器速度。',
       'settingsNavAdvancedHint': '代理共享与按需偏好。',
       'settingsNavAboutHint': '版本、权限、隐私与协议后端。',
       'settingsDnsOptions': 'DNS 选项',
@@ -480,7 +488,7 @@ class AppLocalizations {
       'settingsProtocolsHint':
           'WireGuard 和 OpenVPN 使用应用内置的 Android 引擎。V2Ray 需要引擎包；其他协议尚未实现。',
       'configsTitle': '配置文件',
-      'configsEmpty': '暂无配置。可粘贴 .andvpn JSON、andvpn:// 或分享链接（可先扫二维码再粘贴）。',
+      'configsEmpty': '暂无配置。请打开 AndVPN 文件、扫描二维码或粘贴链接。',
       'configsPingAll': '全部测速',
       'configsPingStub': '测速为占位，待平台探测接入。',
       'configsPingDone': 'TCP 测速完成',
@@ -619,11 +627,11 @@ class AppLocalizations {
       'updateInstallerOpened': '请在 Android 安装程序中确认更新。',
       'updateInstallFailed': '无法安装更新：{error}',
       'languageSystem': '跟随系统',
-      'languageHint': '仅覆盖 AndVPN 界面语言。',
+      'languageHint': '本应用的语言。',
       'appearanceSystem': '系统',
       'appearanceLight': '浅色',
       'appearanceDark': '深色',
-      'appearanceHint': '外观与语言分开设置（与桌面一致）。',
+      'appearanceHint': '浅色、深色或跟随系统。',
     },
     'fr': {
       'appName': 'AndVPN',
@@ -650,7 +658,7 @@ class AppLocalizations {
       'homeVpnPermissionDenied':
           'Permission VPN refusée — acceptez la boîte système.',
       'homeHeartbeatOn': 'Heartbeat actif',
-      'homeTraffic': 'Utilisation des données',
+      'homeTraffic': 'Données',
       'homeTrafficStub': 'Compteurs visibles quand le tunnel les rapporte.',
       'homeTrafficDetailsNote':
           'Les totaux du jour et des paquets apparaissent si le tunnel les fournit.',
@@ -659,7 +667,7 @@ class AppLocalizations {
       'homeUpload': 'Envoi',
       'homePickProfile': 'Choisir un profil',
       'homeDuration': 'Session {duration}',
-      'connectProtocol': 'Protocole',
+      'connectProtocol': 'Connexion',
       'connectServer': 'Serveur',
       'connectDnsChip': 'DNS',
       'connectRoutingChip': 'Routage',
@@ -683,32 +691,35 @@ class AppLocalizations {
       'protocolAutoShort': 'Auto',
       'protocolAutoHint': 'Essaie le type suivant quand l’un ne répond pas',
       'connectSwitched': 'Connecté avec {name}. Ce réseau a bloqué votre premier choix.',
+      'homeConnectedWith': 'Connecté avec {name}',
+      'homeConnectingWith': 'Connexion avec {name}',
+      'usageToday': 'Aujourd’hui',
+      'usageWeek': '7 derniers jours',
+      'usageMonth': '30 derniers jours',
+      'usageAll': 'Depuis le début',
+      'usageEmpty': 'Aucune donnée utilisée sur cette période.',
       'connectNoAnswer':
           'Aucune réponse sur ce réseau',
       'connectTryingAnotherWay':
           'Ce réseau répond lentement. Essai d’une autre méthode…',
       'connectAllBlocked':
           'Connexion impossible sur ce réseau. Essayez les données mobiles ou un autre Wi-Fi.',
-      'protocolChoose': 'Choisir le protocole',
+      'protocolChoose': 'Type de connexion',
       'protocolConfigured': 'Configuré sur ce profil',
       'protocolPlanned': 'Absent de ce profil',
       'serversTitle': 'Emplacements',
-      'serversSubtitle':
-          'Les serveurs du profil sont sélectionnables. Le catalogue en direct est informatif ; un hôte principal de secours apparaît si nécessaire.',
+      'serversSubtitle': 'Choisissez par où passe votre connexion.',
       'serversNeedProfile':
           'Importez et sélectionnez un profil pour voir ses serveurs.',
       'serversEmpty': 'Aucun serveur — importez un profil.',
       'serversPrimaryPlaceholder': 'Serveur principal',
-      'serversFallbackNotice':
-          'Hôte de secours utilisé par la version bureau si aucun catalogue en direct n’est disponible.',
-      'serversApiOnlyNotice':
-          'Catalogue en direct uniquement. Importez un profil pour sélectionner un serveur.',
+      'serversFallbackNotice': 'La liste n’a pas pu être chargée. Voici le serveur principal.',
+      'serversApiOnlyNotice': 'Ajoutez un profil pour choisir un serveur.',
       'serversLoadError': 'Impossible de charger les emplacements',
       'serversRefresh': 'Actualiser les emplacements',
       'serversCurrent': 'Actuel',
       'serversLoad': 'Charge',
-      'configsSubtitle':
-          'Chaque .andvpn importé est enregistré ici. Changez quand vous voulez.',
+      'configsSubtitle': 'Les profils sont enregistrés sur cet appareil uniquement.',
       'subscriptionTitle': 'Abonnement',
       'subscriptionEmpty': 'Aucun profil',
       'subscriptionImportCta': 'Importer',
@@ -732,8 +743,8 @@ class AppLocalizations {
       'settingsNavTunnelHint': 'Kill switch et trafic dans le tunnel.',
       'settingsNavDnsHint': 'Résolveurs, FakeDNS et options DNS.',
       'settingsNavRoutingHint': 'Stratégie de domaine, règles et geo.',
-      'settingsNavSubscriptionHint': 'MàJ auto, annonces et User-Agent.',
-      'settingsNavSpeedTestHint': 'Méthode et points de latence.',
+      'settingsNavSubscriptionHint': 'Mises à jour et annonces.',
+      'settingsNavSpeedTestHint': 'Comment la vitesse est mesurée.',
       'settingsNavAdvancedHint': 'Partage proxy et à la demande.',
       'settingsNavAboutHint':
           'Version, privilèges, confidentialité et backends.',
@@ -786,8 +797,7 @@ class AppLocalizations {
       'settingsProtocolsHint':
           'WireGuard et OpenVPN utilisent des moteurs Android intégrés. V2Ray nécessite un moteur ajouté ; les autres protocoles ne sont pas encore implémentés.',
       'configsTitle': 'Profils',
-      'configsEmpty':
-          'Aucun profil. Collez du JSON .andvpn, andvpn:// ou un lien (scan QR puis collage).',
+      'configsEmpty': 'Aucun profil. Ouvrez votre fichier AndVPN, scannez son code QR ou collez son lien.',
       'configsPingAll': 'Ping tout',
       'configsPingStub': 'Le ping est un placeholder jusqu’à la sonde native.',
       'configsPingDone': 'Ping TCP terminé',
@@ -943,11 +953,11 @@ class AppLocalizations {
           'Confirmez la mise à jour dans l’installateur Android.',
       'updateInstallFailed': 'Impossible d’installer la mise à jour : {error}',
       'languageSystem': 'Système',
-      'languageHint': 'Remplace la langue OS pour l’UI AndVPN uniquement.',
+      'languageHint': 'La langue de cette application.',
       'appearanceSystem': 'Système',
       'appearanceLight': 'Clair',
       'appearanceDark': 'Sombre',
-      'appearanceHint': 'Thème séparé de la langue (comme sur le bureau).',
+      'appearanceHint': 'Clair, sombre ou comme votre appareil.',
     },
   };
 
@@ -1009,6 +1019,13 @@ class AppLocalizations {
   String get protocolAutoShort => _t('protocolAutoShort');
   String get protocolAutoHint => _t('protocolAutoHint');
   String get connectSwitched => _t('connectSwitched');
+  String get homeConnectedWith => _t('homeConnectedWith');
+  String get homeConnectingWith => _t('homeConnectingWith');
+  String get usageToday => _t('usageToday');
+  String get usageWeek => _t('usageWeek');
+  String get usageMonth => _t('usageMonth');
+  String get usageAll => _t('usageAll');
+  String get usageEmpty => _t('usageEmpty');
   String get connectNoAnswer => _t('connectNoAnswer');
   String get connectTryingAnotherWay => _t('connectTryingAnotherWay');
   String get connectAllBlocked => _t('connectAllBlocked');

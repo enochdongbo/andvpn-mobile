@@ -2,11 +2,13 @@ package com.andgroupco.andvpn_mobile
 
 import java.util.Base64
 
-/** The parts of an AndVPN IKEv2 profile that Android needs. */
+/** The parts of an AndVPN IKEv2 profile that Android needs: a login or a key. */
 internal data class Ikev2Profile(
     val server: String,
     val identity: String,
-    val preSharedKey: String,
+    val preSharedKey: String? = null,
+    val username: String? = null,
+    val password: String? = null,
 )
 
 private val PEM = Regex("-----BEGIN [A-Z0-9 ]+-----([A-Za-z0-9+/=\\s]+)-----END [A-Z0-9 ]+-----")
@@ -40,10 +42,17 @@ internal fun parseIkev2Profile(content: String): Ikev2Profile {
 
     // Android checks the server's identity against the address it is given.
     val server = value("RemoteIdentifier") ?: value("RemoteAddress")
-    val identity = value("LocalIdentifier")
+    val username = value("AuthName")
+    val password = value("AuthPassword")
+    val hasLogin = username != null && password != null
+    val identity = value("LocalIdentifier") ?: username
     val key = value("SharedSecret")
-    require(server != null && identity != null && key != null) {
+    require(server != null && identity != null && (hasLogin || key != null)) {
         "Import a complete IKEv2 profile from your AndVPN account."
     }
-    return Ikev2Profile(server, identity, key)
+    return if (hasLogin) {
+        Ikev2Profile(server, identity, username = username, password = password)
+    } else {
+        Ikev2Profile(server, identity, preSharedKey = key)
+    }
 }
