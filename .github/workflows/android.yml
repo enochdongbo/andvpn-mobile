@@ -92,6 +92,8 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 24
+          # Newer emulators (37.3) hang on Android 7; 35.2 answers.
+          emulator-build: 12414864
           arch: x86_64
           # The default emulator is too small to install a test build of this size.
           cores: 3
