@@ -3,13 +3,14 @@
 # crashes. Usage: check-app-starts.sh <apk> <screenshot.png>
 set -euo pipefail
 id=com.andgroupco.andvpn_mobile.test
+. "$(dirname "$0")/adb-install.sh"
 # Say what is happening, and never wait for ever.
 step() { echo "== $(date -u +%H:%M:%S) $*"; }
 trap 'step "failed; the device log follows"; timeout 30 adb logcat -d | tail -80' ERR
 step "device"
 timeout 30 adb shell df /data
 step "installing $(du -h "$1" | cut -f1)"
-timeout 420 adb install -r "$1"
+install_apk "$1"
 timeout 30 adb logcat -c
 step "opening"
 timeout 180 adb shell am start -W -n "$id/com.andgroupco.andvpn_mobile.MainActivity"

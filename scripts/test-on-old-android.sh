@@ -10,8 +10,9 @@ here="$(dirname "$0")"
 # Tests only run against an app signed with the same key, so use the pair that
 # one Gradle build made.
 adb uninstall com.andgroupco.andvpn_mobile.test
-timeout 420 adb install "$2"
-timeout 420 adb install -r "$3"
+. "$here/adb-install.sh"
+install_apk "$2"
+install_apk "$3"
 runner="$(timeout 60 adb shell pm list instrumentation | tr -d '\r' |
   sed -n 's/^instrumentation:\([^ ]*andvpn[^ ]*\) .*/\1/p' | head -n 1)"
 [ -n "$runner" ] || { echo "The tests are not installed." >&2; exit 1; }
