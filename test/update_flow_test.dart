@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:andvpn_mobile/app.dart';
+import 'package:andvpn_mobile/features/settings/about_page.dart';
+import 'package:andvpn_mobile/features/settings/settings_page.dart';
 import 'package:andvpn_mobile/services/update_checker.dart';
 import 'package:andvpn_mobile/services/update_installer.dart';
 import 'package:andvpn_mobile/services/update_platform.dart';
@@ -79,15 +81,24 @@ void main() {
     await tester.pump();
     await tester.tap(find.byType(NavigationDestination).at(3));
     await tester.pump(const Duration(seconds: 1));
+    Finder listOf(Type page) => find
+        .descendant(of: find.byType(page), matching: find.byType(Scrollable))
+        .first;
     await tester.scrollUntilVisible(find.text('About'), 200,
-        scrollable: find.byType(Scrollable).first);
+        scrollable: listOf(SettingsPage));
+    await tester.ensureVisible(find.text('About'));
+    await tester.pump();
     await tester.tap(find.text('About'));
+    await tester.pump();
     await tester.pump(const Duration(seconds: 1));
-    await tester
-        .ensureVisible(find.byIcon(Icons.system_update_alt_outlined).last);
+    expect(find.byType(AboutPage), findsOneWidget);
+    await tester.scrollUntilVisible(
+        find.byIcon(Icons.system_update_alt_outlined), 200,
+        scrollable: listOf(AboutPage));
+    await tester.ensureVisible(find.byIcon(Icons.system_update_alt_outlined));
     await tester.pump();
     await tester.runAsync(() async {
-      await tester.tap(find.byIcon(Icons.system_update_alt_outlined).last);
+      await tester.tap(find.byIcon(Icons.system_update_alt_outlined));
       await Future<void>.delayed(const Duration(milliseconds: 100));
     });
     await tester.pump(const Duration(seconds: 1));

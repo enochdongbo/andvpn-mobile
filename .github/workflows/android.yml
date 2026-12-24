@@ -95,7 +95,10 @@ jobs:
         run: sudo chmod 666 /dev/kvm
       - name: Build the tests that run on the phone
         if: matrix.arch == 'amd64'
-        run: cd android && ./gradlew :app:assembleDebugAndroidTest -Ptarget-platform=android-x64
+        # Built aside first: Gradle writes its app to the same place Flutter did.
+        run: |
+          cp build/app/outputs/flutter-apk/app-debug.apk flutter-app.apk
+          (cd android && ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest -Ptarget-platform=android-x64)
       - name: Run the app on Android 7.0
         id: android7
         if: matrix.arch == 'amd64'
@@ -113,7 +116,7 @@ jobs:
           heap-size: 576M
           disk-size: 8G
           disable-animations: true
-          script: scripts/test-on-old-android.sh build/app/outputs/flutter-apk/app-debug.apk build/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk android7.png
+          script: scripts/test-on-old-android.sh flutter-app.apk build/app/outputs/apk/debug/app-debug.apk build/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk android7.png
       - name: Say that the virtual phone is being restarted
         if: steps.android7.outcome == 'failure'
         run: echo "::warning title=Android 7.0 retried::The first run on the virtual phone failed. Starting a fresh one; a real fault will fail again."
@@ -132,7 +135,7 @@ jobs:
           heap-size: 576M
           disk-size: 8G
           disable-animations: true
-          script: scripts/test-on-old-android.sh build/app/outputs/flutter-apk/app-debug.apk build/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk android7.png
+          script: scripts/test-on-old-android.sh flutter-app.apk build/app/outputs/apk/debug/app-debug.apk build/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk android7.png
       - uses: actions/upload-artifact@v4
         if: always() && matrix.arch == 'amd64'
         with:
