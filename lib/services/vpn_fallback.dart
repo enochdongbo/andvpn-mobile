@@ -21,6 +21,15 @@ const _autoOrder = [
   'IPSEC',
 ];
 
+/// Types that do not connect to AndVPN's own servers yet (owner's phone,
+/// 25 December 2026). Take one out once it has really connected. A profile from
+/// elsewhere, such as an imported WireGuard file, is not affected.
+const notYetOnAndVpn = {'IPSEC', 'OPENCONNECT', 'SOFTETHER', 'WIREGUARD'};
+
+/// True when the type is one AndVPN's servers cannot serve yet.
+bool isNotYet(String id, {required bool fromAndVpn}) =>
+    fromAndVpn && notYetOnAndVpn.contains(id.trim().toUpperCase());
+
 const _engines = {
   'V2RAY',
   'AMNEZIAWG',
@@ -44,12 +53,16 @@ bool hasEngine(String id) {
 String? nextAutoProtocol({
   required List<String> configuredProtocols,
   required Set<String> tried,
+  bool fromAndVpn = false,
 }) {
   final configured =
       configuredProtocols.map((id) => id.trim().toUpperCase()).toSet();
   final done = tried.map((id) => id.trim().toUpperCase()).toSet();
   for (final id in _autoOrder) {
-    if (configured.contains(id) && !done.contains(id) && hasEngine(id)) {
+    if (configured.contains(id) &&
+        !done.contains(id) &&
+        hasEngine(id) &&
+        !isNotYet(id, fromAndVpn: fromAndVpn)) {
       return id;
     }
   }

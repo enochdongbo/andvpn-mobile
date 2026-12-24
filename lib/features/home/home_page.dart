@@ -575,6 +575,7 @@ class _HomePageState extends State<HomePage> {
         ? nextAutoProtocol(
             configuredProtocols: active.protocolIds,
             tried: triedNow,
+            fromAndVpn: active.fromAndVpn,
           )
         : null;
     final canSwitch = nextProtocol != null;

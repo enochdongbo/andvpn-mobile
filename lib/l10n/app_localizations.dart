@@ -21,6 +21,8 @@ class AppLocalizations {
 
   static final Map<String, Map<String, String>> _strings = {
     'en': {
+      'protocolNotYet': 'Not available yet',
+      'protocolNotYetHint': 'You can still try it',
       'releasesOpenPage': 'Open the release page',
       'releasesTitle': 'All versions',
       'releasesHint': 'Go back if a new version does not work',
@@ -357,6 +359,8 @@ class AppLocalizations {
       'appearanceHint': 'Light, dark, or the same as your device.',
     },
     'zh': {
+      'protocolNotYet': '暂不可用',
+      'protocolNotYetHint': '仍可尝试',
       'releasesOpenPage': '打开发布页面',
       'releasesTitle': '所有版本',
       'releasesHint': '新版本有问题时可退回',
@@ -660,6 +664,8 @@ class AppLocalizations {
       'appearanceHint': '浅色、深色或跟随系统。',
     },
     'fr': {
+      'protocolNotYet': 'Pas encore disponible',
+      'protocolNotYetHint': 'Vous pouvez essayer quand même',
       'releasesOpenPage': 'Ouvrir la page des versions',
       'releasesTitle': 'Toutes les versions',
       'releasesHint': 'Revenir en arrière si une version pose problème',
@@ -1079,6 +1085,8 @@ class AppLocalizations {
   String get connectAllBlocked => _t('connectAllBlocked');
   String get protocolChoose => _t('protocolChoose');
   String get protocolConfigured => _t('protocolConfigured');
+  String get protocolNotYet => _t('protocolNotYet');
+  String get protocolNotYetHint => _t('protocolNotYetHint');
   String get protocolPlanned => _t('protocolPlanned');
   String get serversTitle => _t('serversTitle');
   String get serversSubtitle => _t('serversSubtitle');

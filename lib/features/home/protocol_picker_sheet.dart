@@ -45,6 +45,16 @@ Future<String?> showProtocolPickerSheet(
   final configured = profile.protocolIds.map((e) => e.toUpperCase()).toSet();
   final selected = profile.activeProtocol.trim().toUpperCase();
   final t = AppLocalizations.of(context);
+  final fromAndVpn = profile.fromAndVpn;
+  // What works comes first; what does not yet sits under its own heading.
+  final ready = [
+    for (final id in _protocolOrder)
+      if (!isNotYet(id, fromAndVpn: fromAndVpn)) id,
+  ];
+  final later = [
+    for (final id in _protocolOrder)
+      if (isNotYet(id, fromAndVpn: fromAndVpn)) id,
+  ];
 
   return showModalBottomSheet<String>(
     context: context,
@@ -79,7 +89,17 @@ Future<String?> showProtocolPickerSheet(
                       : null,
                   onTap: () => Navigator.pop(ctx, automaticChoice),
                 ),
-                for (final id in _protocolOrder)
+                for (final id in [...ready, ...later]) ...[
+                  if (later.isNotEmpty && id == later.first)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12, bottom: 4),
+                      child: Text(
+                        t.protocolNotYet,
+                        style: Theme.of(ctx).textTheme.titleSmall?.copyWith(
+                              color: Theme.of(ctx).colorScheme.onSurfaceVariant,
+                            ),
+                      ),
+                    ),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: Container(
@@ -94,9 +114,11 @@ Future<String?> showProtocolPickerSheet(
                     subtitle: Text(
                       !hasEngine(id)
                           ? t.protocolUnsupported
-                          : configured.contains(id)
-                              ? t.protocolConfigured
-                              : t.protocolPlanned,
+                          : later.contains(id)
+                              ? t.protocolNotYetHint
+                              : configured.contains(id)
+                                  ? t.protocolConfigured
+                                  : t.protocolPlanned,
                     ),
                     trailing: !automatic && selected == id
                         ? Icon(Icons.check,
@@ -109,6 +131,7 @@ Future<String?> showProtocolPickerSheet(
                         ? () => Navigator.pop(ctx, id)
                         : null,
                   ),
+                ],
               ],
             ),
           ),

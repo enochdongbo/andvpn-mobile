@@ -220,6 +220,9 @@ class AndVpnConfig {
 
   String get id => deviceId;
 
+  /// True for a profile issued by AndVPN's site, not an imported file.
+  bool get fromAndVpn => (connection.fetchUrl ?? '').trim().isNotEmpty;
+
   String get displayLabel {
     final name = deviceName.trim();
     if (name.isNotEmpty) return name;
