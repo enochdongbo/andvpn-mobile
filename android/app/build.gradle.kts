@@ -51,6 +51,10 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        // Say why a test failed, not only where.
+        unitTests.all {
+            it.testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
+        }
     }
 
     buildTypes {

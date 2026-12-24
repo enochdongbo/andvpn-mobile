@@ -81,7 +81,7 @@ jobs:
           assert 'skipped="0"' in text, 'the SoftEther server test did not run'
           PY
       - name: Check for features old phones lack
-        if: matrix.arch == 'arm64'
+        if: matrix.arch == 'arm64' && !cancelled()
         # The library server sometimes refuses downloads for a minute or two.
         run: cd android && (./gradlew :app:lintDebug || (sleep 180 && ./gradlew :app:lintDebug))
       - name: Allow the emulator to use the processor directly
@@ -103,6 +103,7 @@ jobs:
           disable-animations: true
           script: |
             scripts/check-app-starts.sh build/app/outputs/flutter-apk/app-debug.apk android7.png
+            adb uninstall com.andgroupco.andvpn_mobile.test
             cd android && timeout 900 ./gradlew :app:connectedDebugAndroidTest
       - uses: actions/upload-artifact@v4
         if: always() && matrix.arch == 'amd64'
