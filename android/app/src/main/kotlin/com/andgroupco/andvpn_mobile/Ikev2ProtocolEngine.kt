@@ -40,16 +40,16 @@ object Ikev2ProtocolEngine {
         mapOf("state" to state, "message" to message, "mode" to "engine")
 
     /** Returns true only once Android reports a working VPN network. */
-    fun start(activity: Activity, config: String): Boolean {
+    fun start(activity: Activity, config: String, waitMs: Long = CONNECT_WAIT_MS): Boolean {
         selected = true
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || "IPSEC" in unsupportedTypes(activity)) {
             return fail("IKEv2 is not implemented on Android before version 11.")
         }
-        return startOnSupportedDevice(activity, config)
+        return startOnSupportedDevice(activity, config, waitMs)
     }
 
     @TargetApi(Build.VERSION_CODES.R)
-    private fun startOnSupportedDevice(activity: Activity, config: String): Boolean {
+    private fun startOnSupportedDevice(activity: Activity, config: String, waitMs: Long): Boolean {
         val context = activity.applicationContext
         return try {
             val parsed = parseIkev2Profile(config)
@@ -78,7 +78,7 @@ object Ikev2ProtocolEngine {
                 manager.startProvisionedVpnProfile()
             }
 
-            val deadline = System.currentTimeMillis() + CONNECT_WAIT_MS
+            val deadline = System.currentTimeMillis() + waitMs
             while (System.currentTimeMillis() < deadline) {
                 if (AndVpnTunnelService.cancelRequested) break
                 if (connected.await(250L, TimeUnit.MILLISECONDS)) {

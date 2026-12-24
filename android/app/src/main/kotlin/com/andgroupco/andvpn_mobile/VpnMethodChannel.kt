@@ -156,6 +156,10 @@ object VpnMethodChannel {
         }
 
         val appContext = activity.applicationContext
+        // Longer when this type alone was chosen: slow networks need it. Short
+        // when Automatic is waiting to try the next one.
+        val waitMs =
+            ((map?.get("connectWaitSeconds") as? Number)?.toInt() ?: 18).coerceIn(10, 60) * 1000L
         val isOpenVpn = protocol.equals("OPENVPN", ignoreCase = true)
         val isIkev2 = protocol.equals("IPSEC", ignoreCase = true)
         val isV2Ray = protocol.uppercase() in setOf(
@@ -192,7 +196,7 @@ object VpnMethodChannel {
                     check(AndVpnTunnelService.stopAndWait(appContext, 15_000L)) {
                         "Timed out stopping the previous VPN tunnel."
                     }
-                    check(LoginVpnEngine.start(appContext, protocol, config)) {
+                    check(LoginVpnEngine.start(appContext, protocol, config, waitMs)) {
                         LoginVpnEngine.status()["message"].toString()
                     }
                     LoginVpnEngine.status()
@@ -204,7 +208,7 @@ object VpnMethodChannel {
                     if (!AndVpnTunnelService.stopAndWait(appContext, 15_000L)) {
                         throw IllegalStateException("Timed out stopping the previous VPN tunnel.")
                     }
-                    if (!Ikev2ProtocolEngine.start(activity, config)) {
+                    if (!Ikev2ProtocolEngine.start(activity, config, waitMs)) {
                         val failedStatus = Ikev2ProtocolEngine.status()
                         VpnDiagnostics.event(protocol, "method_channel_start_failed", "engine=IKEV2")
                         mainThreadHandler.post {

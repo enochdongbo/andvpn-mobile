@@ -590,7 +590,7 @@ class _HomePageState extends State<HomePage> {
         config: entry?.config ?? '',
         endpoint: entry?.endpoint ?? '',
         port: entry?.port ?? 0,
-        extras: extras,
+        extras: {...extras, 'connectWaitSeconds': canSwitch ? 18 : 45},
       );
       // Never wait without an end, whatever the native engine does.
       final status = await Future.any([attempt, cancel.future]).timeout(

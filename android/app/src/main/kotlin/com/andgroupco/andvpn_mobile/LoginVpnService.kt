@@ -144,7 +144,12 @@ object LoginVpnEngine {
     }
 
     /** Returns true once the server accepted the login and the tunnel is open. */
-    fun start(context: Context, protocol: String, config: String): Boolean {
+    fun start(
+        context: Context,
+        protocol: String,
+        config: String,
+        waitMs: Long = CONNECT_WAIT_MS,
+    ): Boolean {
         stopIfRunning(context)
         val request = Request(protocol.uppercase(), config)
         synchronized(lock) {
@@ -166,7 +171,7 @@ object LoginVpnEngine {
             message = "Android could not start the VPN service."
             return false
         }
-        val deadline = System.currentTimeMillis() + CONNECT_WAIT_MS
+        val deadline = System.currentTimeMillis() + waitMs
         while (System.currentTimeMillis() < deadline && !AndVpnTunnelService.cancelRequested) {
             if (request.answered.await(250L, TimeUnit.MILLISECONDS)) return state == "connected"
         }
