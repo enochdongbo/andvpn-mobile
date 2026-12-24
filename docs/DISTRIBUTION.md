@@ -13,7 +13,7 @@ Tooling (this machine):
 
 ```powershell
 cd d:\coding_env\web\andvpn\andvpn-mobile
-$env:JAVA_HOME = "D:\Tools\Java17\jdk-17.0.21.1+2"
+$env:JAVA_HOME = "D:\Tools\Java21"   # JDK 21 or newer
 $env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
 $env:PUB_CACHE = "D:\Tools\pub-cache"
 $flutter = "D:\Tools\flutter_3.50.1\flutter\bin\flutter.bat"
