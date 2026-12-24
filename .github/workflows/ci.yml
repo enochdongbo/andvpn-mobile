@@ -73,3 +73,65 @@ jobs:
         run: flutter pub get
       - name: Build iOS app and Packet Tunnel extension
         run: flutter build ios --no-codesign
+
+  # Switches on by itself once the Apple secrets exist: docs/APPLE_AFTER_RENEWAL.md.
+  # It makes a signed package; it uploads nothing to Apple.
+  ios-signed:
+    needs: ios-unsigned
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-latest
+    env:
+      KEY_ID: ${{ secrets.APPLE_API_KEY }}
+      ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+      KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+      TEAM: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - name: Are the Apple secrets there?
+        id: apple
+        run: |
+          if [ -n "$KEY_ID" ] && [ -n "$ISSUER" ] && [ -n "$KEY_P8" ] && [ -n "$TEAM" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice title=iOS not signed::The Apple secrets are not set yet (docs/APPLE_AFTER_RENEWAL.md)."
+          fi
+      - uses: actions/checkout@v7.0.1
+        if: steps.apple.outputs.ready == 'true'
+      - uses: actions/setup-go@v5
+        if: steps.apple.outputs.ready == 'true'
+        with:
+          go-version: "1.27.x"
+          cache-dependency-path: ios/TunnelEngine/Sources/WireGuardKitGo/go.sum
+      - uses: subosito/flutter-action@v2
+        if: steps.apple.outputs.ready == 'true'
+        with:
+          flutter-version: "3.50.1"
+          channel: stable
+          cache: true
+      - name: Build a signed package
+        if: steps.apple.outputs.ready == 'true'
+        run: |
+          printf '%s\n' "$KEY_P8" > "$RUNNER_TEMP/apple.p8"
+          login=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/apple.p8"
+            -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER")
+          flutter pub get
+          flutter build ios --release --no-codesign
+          xcodebuild archive -workspace ios/Runner.xcworkspace -scheme Runner \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/AndVPN.xcarchive" DEVELOPMENT_TEAM="$TEAM" "${login[@]}"
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>export</string>
+            <key>teamID</key><string>$TEAM</string>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/AndVPN.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" \
+            -exportPath "$RUNNER_TEMP/ipa" "${login[@]}"
+      - uses: actions/upload-artifact@v4
+        if: steps.apple.outputs.ready == 'true'
+        with:
+          name: andvpn-ios-ipa
+          path: ${{ runner.temp }}/ipa/*.ipa
+          retention-days: 30

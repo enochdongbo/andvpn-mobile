@@ -1,5 +1,6 @@
-import 'dart:io';
+import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
@@ -98,6 +99,7 @@ class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
     if (state == AppLifecycleState.paused) _usage.save();
     if (state == AppLifecycleState.resumed) {
       _incoming.consumePending();
+      unawaited(_updates.checkIfStale());
     }
   }
 
@@ -145,18 +147,16 @@ class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
     );
     if (raw == null || raw.trim().isEmpty) return;
     try {
-      final cfg =
-          await ProfileImporter(_api).importText(raw, fileName: 'qr-code');
-      await _store.upsert(cfg);
-      await _store.select(cfg.deviceId);
-      _onImported(cfg);
+      final cfg = await ProfileImporter(_api).importText(raw);
+      _onImported(await _store.upsert(cfg));
     } catch (e) {
       _onImportError(e);
     }
   }
 
   Future<void> _onMarqueeOpen() async {
-    if (Platform.isAndroid && AppVersion.playStoreUrl.trim().isEmpty) {
+    if (defaultTargetPlatform == TargetPlatform.android &&
+        AppVersion.playStoreUrl.trim().isEmpty) {
       final phase = await _updateInstaller.downloadAndInstall(
         version: _updates.remoteVersion,
         assets: _updates.apkAssets,
@@ -168,8 +168,7 @@ class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
       final message = switch (phase) {
         UpdateInstallPhase.permissionRequired => t.updateInstallPermission,
         UpdateInstallPhase.installerOpened => t.updateInstallerOpened,
-        UpdateInstallPhase.error =>
-          t.updateInstallFailed(_updateInstaller.lastError ?? ''),
+        UpdateInstallPhase.error => t.updateInstallFailed,
         UpdateInstallPhase.idle || UpdateInstallPhase.downloading => null,
       };
       if (message != null) {

@@ -30,15 +30,18 @@ class UpdateChecker extends ChangeNotifier {
     String? installedVersion,
     String? feedUrl,
     Duration startupDelay = const Duration(seconds: 4),
+    DateTime Function() now = DateTime.now,
   })  : _http = httpClient ?? HttpClient(),
         installedVersion = installedVersion ?? AppVersion.current,
         feedUrl = feedUrl ?? AppVersion.releaseApiUrl,
+        _now = now,
         _startupDelay = startupDelay;
 
   final HttpClient _http;
   final String installedVersion;
   final String feedUrl;
   final Duration _startupDelay;
+  final DateTime Function() _now;
 
   UpdatePhase phase = UpdatePhase.idle;
   String remoteVersion = '';
@@ -48,6 +51,8 @@ class UpdateChecker extends ChangeNotifier {
   String? dismissedVersion;
   bool _ownsHttp = true;
   Timer? _startupTimer;
+  Timer? _periodicTimer;
+  DateTime? _lastCheckAt;
 
   bool get marqueeVisible {
     if (phase != UpdatePhase.available) return false;
@@ -71,12 +76,29 @@ class UpdateChecker extends ChangeNotifier {
     _startupTimer = Timer(_startupDelay, () {
       unawaited(check(userInitiated: false));
     });
+    _periodicTimer?.cancel();
+    _periodicTimer = Timer.periodic(
+      const Duration(hours: 3),
+      (_) => unawaited(checkIfStale()),
+    );
+  }
+
+  /// A quiet look for a release published while the app stayed open. Does
+  /// nothing when one is already on offer or the last look was recent.
+  Future<void> checkIfStale() async {
+    final last = _lastCheckAt;
+    if (phase == UpdatePhase.available) return;
+    if (last != null && _now().difference(last) < const Duration(minutes: 15)) {
+      return;
+    }
+    await check(userInitiated: false);
   }
 
   /// Manual Settings action — always runs and surfaces snackbar-friendly phase.
   Future<UpdatePhase> check({bool userInitiated = true}) async {
     if (phase == UpdatePhase.checking) return phase;
     phase = UpdatePhase.checking;
+    _lastCheckAt = _now();
     lastError = null;
     releasePageUrl = null;
     apkAssets = [];
@@ -159,6 +181,7 @@ class UpdateChecker extends ChangeNotifier {
   @override
   void dispose() {
     _startupTimer?.cancel();
+    _periodicTimer?.cancel();
     if (_ownsHttp) {
       _http.close(force: true);
     }

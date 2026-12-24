@@ -34,15 +34,18 @@ class SubscriptionCard extends StatelessWidget {
     }
   }
 
-  String _glyph(ExpiryInfo info) {
+  // Icons, not text characters: some phones have no font for those.
+  IconData _icon(ExpiryInfo info) {
     switch (info.kind) {
       case ExpiryKind.none:
-        return '∞';
+        return Icons.all_inclusive;
       case ExpiryKind.expired:
       case ExpiryKind.today:
-        return '!';
+        return Icons.priority_high;
       case ExpiryKind.days:
-        return info.tone == ExpiryTone.warn ? '!' : '◷';
+        return info.tone == ExpiryTone.warn
+            ? Icons.priority_high
+            : Icons.schedule;
     }
   }
 
@@ -131,10 +134,7 @@ class SubscriptionCard extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: tone.withValues(alpha: 0.18),
                 ),
-                child: Text(
-                  _glyph(info),
-                  style: TextStyle(color: tone, fontSize: 12, height: 1),
-                ),
+                child: Icon(_icon(info), color: tone, size: 14),
               ),
               const SizedBox(width: 8),
               Expanded(

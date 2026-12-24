@@ -101,5 +101,8 @@ String protocolName(String id) =>
       'IPSEC': 'IKEv2',
       'OPENCONNECT': 'OpenConnect',
       'SOFTETHER': 'SoftEther',
+      'SHADOWSOCKS': 'Shadowsocks',
+      'TROJAN': 'Trojan',
+      'HYSTERIA2': 'Hysteria2',
     }[id.trim().toUpperCase()] ??
     id;

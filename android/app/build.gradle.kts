@@ -57,15 +57,35 @@ android {
         }
     }
 
+    // Releases are signed with the key the workflow takes from GitHub secrets
+    // (scripts/set-android-signing-secrets.sh), so any computer can release.
+    val releaseKey = System.getenv("ANDVPN_KEYSTORE_PATH")
+    signingConfigs {
+        if (!releaseKey.isNullOrEmpty()) {
+            create("release") {
+                storeFile = file(releaseKey)
+                storePassword = System.getenv("ANDVPN_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ANDVPN_KEY_ALIAS")
+                keyPassword = System.getenv("ANDVPN_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             // A test build installs beside the released app and keeps its profiles.
             applicationIdSuffix = ".test"
         }
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without a key (a local try-out) the debug key is used; phones with
+            // the released app will not accept that build as an update.
+            signingConfig = signingConfigs.findByName("release")
+                ?: signingConfigs.getByName("debug")
+            // The connection engines are called from native code by name.
+            // Shrinking would rename them and break only the released app, so
+            // release keeps the same Java code as the tested debug build.
+            isMinifyEnabled = false
+            isShrinkResources = false
         }
     }
 }

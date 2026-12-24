@@ -172,8 +172,8 @@ class _UsageCardState extends State<UsageCard> {
           if (live != null && live.available) ...[
             const Divider(height: 20),
             Text(
-              '${t.connectSession}: ↓ ${formatDataBytes(live.rxBytes)}'
-              ' · ↑ ${formatDataBytes(live.txBytes)}'
+              '${t.connectSession}: ${t.connectReceived} ${formatDataBytes(live.rxBytes)}'
+              ' · ${t.connectSent} ${formatDataBytes(live.txBytes)}'
               '${widget.duration == null ? '' : ' · ${widget.duration}'}',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall?.copyWith(color: muted),

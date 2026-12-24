@@ -104,8 +104,8 @@ Future<PingResult> httpPing(
     req.followRedirects = true;
     req.headers.set(HttpHeaders.userAgentHeader, 'AndVPN-Mobile-Ping/0.1');
     final res = await req.close().timeout(
-      Duration(milliseconds: _clampTimeoutMs(timeoutMs)),
-    );
+          Duration(milliseconds: _clampTimeoutMs(timeoutMs)),
+        );
     await res.drain<void>();
     sw.stop();
     final ms = sw.elapsedMilliseconds;
@@ -126,16 +126,27 @@ Future<PingResult> httpPing(
   }
 }
 
+/// "example.com:443" as its two parts. A bare IPv6 address is left alone.
+({String host, int? port}) splitHostPort(String address) {
+  final m =
+      RegExp(r'^(\[[^\]]*\]|[^:]*):(\d{1,5})$').firstMatch(address.trim());
+  if (m == null) return (host: address.trim(), port: null);
+  return (host: m.group(1)!, port: int.parse(m.group(2)!));
+}
+
 /// Prefer preferred-protocol endpoint:port from a config-like map of fields.
 ({String host, int port})? probeTarget({
   required String? endpoint,
   required int? port,
   String? fallbackEndpoint,
 }) {
-  final host = (endpoint ?? '').trim().isNotEmpty
+  var host = (endpoint ?? '').trim().isNotEmpty
       ? endpoint!.trim()
       : (fallbackEndpoint ?? '').trim();
   if (host.isEmpty) return null;
-  final p = (port != null && port > 0) ? port : 443;
+  // Some files write the port into the address as well ("example.com:443").
+  final inline = splitHostPort(host);
+  host = inline.host;
+  final p = (port != null && port > 0) ? port : (inline.port ?? 443);
   return (host: host, port: p);
 }

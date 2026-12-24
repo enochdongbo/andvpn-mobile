@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../models/andvpn_models.dart';
 import 'endpoint_ping.dart';
 import 'profile_disk.dart';
+import 'profile_names.dart';
 
 enum ProfileSort { nameAsc, nameDesc, protocol, recent, ping }
 
@@ -15,6 +16,7 @@ class ProfileStore extends ChangeNotifier {
   final List<AndVpnConfig> _profiles = [];
   ProfileSort sort = ProfileSort.nameAsc;
   bool _loaded = false;
+
   /// Live / connecting tunnel owned by Connect — Profiles uses for rename/switch guards.
   bool tunnelUp = false;
 
@@ -49,12 +51,54 @@ class ProfileStore extends ChangeNotifier {
       ..clear()
       ..addAll(data.profiles);
     _activeId = data.activeId;
-    if (_activeId != null &&
-        !_profiles.any((p) => p.deviceId == _activeId)) {
+    if (_activeId != null && !_profiles.any((p) => p.deviceId == _activeId)) {
       _activeId = _profiles.isEmpty ? null : _profiles.first.deviceId;
     }
     _loaded = true;
+    var renamed = false;
+    for (var i = 0; i < _profiles.length; i++) {
+      if (!isOldAutoName(_profiles[i].deviceName)) continue;
+      _profiles[i] = _profiles[i].copyWith(
+        deviceName: _freeName(typeName(_profiles[i]), except: i),
+      );
+      renamed = true;
+    }
     notifyListeners();
+    if (renamed) await _persist();
+  }
+
+  String _freeName(String name, {int except = -1}) => uniqueName(name, [
+        for (var i = 0; i < _profiles.length; i++)
+          if (i != except) _profiles[i].deviceName,
+      ]);
+
+  /// Extra copies of a profile that is already in the list. The one in use, or
+  /// else the first, is the one kept.
+  List<AndVpnConfig> get duplicates {
+    final kept = <String, AndVpnConfig>{};
+    final extra = <AndVpnConfig>[];
+    for (final p in [
+      ..._profiles.where((p) => p.deviceId == _activeId),
+      ..._profiles.where((p) => p.deviceId != _activeId),
+    ]) {
+      final key = contentKey(p);
+      if (key == null) continue;
+      if (kept.containsKey(key)) {
+        extra.add(p);
+      } else {
+        kept[key] = p;
+      }
+    }
+    return extra;
+  }
+
+  Future<void> removeDuplicates() async {
+    for (final p in duplicates) {
+      _profiles.removeWhere((other) => other.deviceId == p.deviceId);
+      pingMs.remove(p.deviceId);
+    }
+    notifyListeners();
+    await _persist();
   }
 
   Future<void> _persist() => _disk.save(
@@ -101,16 +145,35 @@ class ProfileStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> upsert(AndVpnConfig config, {bool makeActive = true}) async {
-    final i = _profiles.indexWhere((p) => p.deviceId == config.deviceId);
-    if (i >= 0) {
-      _profiles[i] = config;
-    } else {
-      _profiles.add(config);
+  /// Adds [config], or updates the profile that already is this one (same id,
+  /// or exactly the same settings). A name already given is never replaced.
+  Future<AndVpnConfig> upsert(
+    AndVpnConfig config, {
+    bool makeActive = true,
+  }) async {
+    var i = _profiles.indexWhere((p) => p.deviceId == config.deviceId);
+    var next = config;
+    final key = contentKey(config);
+    if (i < 0 && key != null) {
+      i = _profiles.indexWhere((p) => contentKey(p) == key);
+      // The same settings again: keep the profile as it is.
+      if (i >= 0) next = _profiles[i];
     }
-    if (makeActive) _activeId = config.deviceId;
+    if (i >= 0) {
+      final name = _profiles[i].deviceName;
+      if (name.trim().isNotEmpty) next = next.copyWith(deviceName: name);
+      _profiles[i] = next;
+    } else {
+      final name = next.deviceName.trim();
+      next = next.copyWith(
+        deviceName: _freeName(name.isEmpty ? typeName(next) : name),
+      );
+      _profiles.add(next);
+    }
+    if (makeActive) _activeId = next.deviceId;
     notifyListeners();
     await _persist();
+    return next;
   }
 
   Future<void> select(String id) async {
@@ -186,9 +249,23 @@ class ProfileStore extends ChangeNotifier {
     await _persist();
   }
 
-  /// Real TCP connect probe to preferred protocol endpoint (dart:io).
-  Future<void> pingAll() async {
-    for (final p in _profiles) {
+  /// True when a profile's connection only speaks UDP, which a TCP ping
+  /// cannot measure.
+  static bool isUdpOnly(AndVpnConfig p) {
+    final entry = p.preferredProtocol;
+    return switch ((entry?.protocol ?? p.activeProtocol).toUpperCase()) {
+      'WIREGUARD' || 'AMNEZIAWG' || 'IPSEC' || 'HYSTERIA2' || 'TUIC' => true,
+      'OPENVPN' => RegExp(r'^\s*proto\s+udp', multiLine: true)
+          .hasMatch(entry?.config ?? ''),
+      _ => false,
+    };
+  }
+
+  /// Real TCP connect probe to preferred protocol endpoint (dart:io). Returns
+  /// how many answered, of those that can be asked.
+  Future<({int answered, int asked})> pingAll() async {
+    var answered = 0, asked = 0;
+    for (final p in List.of(_profiles)) {
       final entry = p.preferredProtocol;
       String? fallback;
       for (final s in p.servers) {
@@ -198,21 +275,26 @@ class ProfileStore extends ChangeNotifier {
         }
       }
       fallback ??= p.servers.isNotEmpty ? p.servers.first.endpoint : null;
-      final target = probeTarget(
-        endpoint: entry?.endpoint,
-        port: entry?.port,
-        fallbackEndpoint: fallback,
-      );
+      final target = isUdpOnly(p)
+          ? null
+          : probeTarget(
+              endpoint: entry?.endpoint,
+              port: entry?.port,
+              fallbackEndpoint: fallback,
+            );
       if (target == null) {
         pingMs[p.deviceId] = null;
         continue;
       }
+      asked++;
       final result = await tcpPing(target.host, target.port);
+      if (result.ok) answered++;
       pingMs[p.deviceId] = result.ok ? result.latencyMs : null;
     }
     notifyListeners();
+    return (answered: answered, asked: asked);
   }
 
   /// @deprecated Use [pingAll].
-  Future<void> pingAllPlaceholder() => pingAll();
+  Future<void> pingAllPlaceholder() async => pingAll();
 }

@@ -6,6 +6,7 @@ import '../../l10n/app_localizations.dart';
 import '../../services/update_checker.dart';
 import '../../vpn/vpn_service.dart';
 import '../../widgets/update_prompt.dart';
+import 'releases_page.dart';
 
 /// About — desktop Settings → About parity (company, privileges stub, updates).
 class AboutPage extends StatelessWidget {
@@ -34,7 +35,7 @@ class AboutPage extends StatelessWidget {
       case UpdatePhase.upToDate:
         msg = t.updateUpToDate;
       case UpdatePhase.error:
-        msg = '${t.updateFailed} ${updates.lastError ?? ''}'.trim();
+        msg = t.updateFailed;
       case UpdatePhase.checking:
       case UpdatePhase.idle:
         msg = t.updateChecking;
@@ -153,6 +154,20 @@ class AboutPage extends StatelessWidget {
                     : () => _checkUpdates(context),
               );
             },
+          ),
+          ListTile(
+            leading: const Icon(Icons.history),
+            title: Text(t.releasesTitle),
+            subtitle: Text(t.releasesHint),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => ReleasesPage(
+                  openUrl: vpn.platform.openExternal,
+                  onInstallLatest: onInstallUpdate,
+                ),
+              ),
+            ),
           ),
           ListTile(
             leading: const Icon(Icons.privacy_tip_outlined),
