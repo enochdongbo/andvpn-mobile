@@ -13,7 +13,6 @@ import java.net.Socket
 import java.net.SocketTimeoutException
 import java.nio.ByteBuffer
 import javax.net.ssl.SSLSocket
-import javax.net.ssl.SSLSocketFactory
 
 
 internal const val TCP_SOFTETHER_HEADER_SIZE = 8 + 4 // for first frame; 8 == SoftEther header, 4 == Frame Header
@@ -31,7 +30,7 @@ internal class TCPTerminal(private val bridge: SharedBridge) {
     private val mutex = Mutex()
 
     init {
-        val socketFactory = SSLSocketFactory.getDefault() as SSLSocketFactory
+        val socketFactory = bridge.socketFactory
 
         // Keep our own connection out of the tunnel, and never wait for ever.
         val plain = Socket()

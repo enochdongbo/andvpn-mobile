@@ -19,6 +19,7 @@ import java.security.SecureRandom
 import java.util.concurrent.atomic.AtomicLong
 import javax.crypto.SecretKey
 import javax.net.ssl.SSLSocket
+import javax.net.ssl.SSLSocketFactory
 
 
 internal enum class Where {
@@ -111,6 +112,10 @@ internal class UDPAccelerationConfig(random: SecureRandom) {
 internal class SharedBridge(internal val scope: CoroutineScope, internal val handler: CoroutineExceptionHandler) {
     internal lateinit var service: VpnService
     internal var onConnected: () -> Unit = {}
+    /** The phone's own trusted authorities; a test passes its throwaway one. */
+    internal var socketFactory = SSLSocketFactory.getDefault() as SSLSocketFactory
+    /** What ended the connection, for tests. */
+    internal var failureCause: Throwable? = null
     internal var onClosed: (String?) -> Unit = {}
     internal val receivedBytes = AtomicLong()
     internal val sentBytes = AtomicLong()

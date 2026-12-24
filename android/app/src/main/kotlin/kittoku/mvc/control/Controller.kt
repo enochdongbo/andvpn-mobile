@@ -149,6 +149,7 @@ internal class Controller(private val bridge: SharedBridge) {
             mutex.withLock {
                 if (!isClosing) {
                     isClosing = true
+                    bridge.failureCause = throwable
 
                     cancelClients()
                     closeTerminals()

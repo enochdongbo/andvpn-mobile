@@ -1,7 +1,12 @@
 package com.andgroupco.andvpn_mobile
 
+import java.io.File
+import java.security.KeyStore
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLSocketFactory
+import javax.net.ssl.TrustManagerFactory
 import kittoku.mvc.SharedBridge
 import kittoku.mvc.control.Controller
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -31,10 +36,19 @@ class SoftEtherServerTest {
     private val folder: String? = System.getenv("SOFTETHER_TEST_DIR")
 
     @Before
-    fun trustTheTestServer() {
+    fun needsATestServer() {
         assumeTrue("no test server", folder != null)
-        System.setProperty("javax.net.ssl.trustStore", "$folder/trust.p12")
-        System.setProperty("javax.net.ssl.trustStorePassword", "testing")
+    }
+
+    /** Trusts only the test server's authority, in place of the phone's list. */
+    private fun testTrust(): SSLSocketFactory {
+        val store = KeyStore.getInstance("PKCS12")
+        File("$folder/trust.p12").inputStream().use { store.load(it, "testing".toCharArray()) }
+        val trust = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm())
+        trust.init(store)
+        val context = SSLContext.getInstance("TLS")
+        context.init(null, trust.trustManagers, null)
+        return context.socketFactory
     }
 
     private fun connect(server: String, password: String): Pair<SharedBridge, String?> {
@@ -46,6 +60,7 @@ class SoftEtherServerTest {
         val finished = CountDownLatch(1)
         var reason: String? = null
         bridge.service = Robolectric.buildService(LoginVpnService::class.java).get()
+        bridge.socketFactory = testTrust()
         bridge.onConnected = { finished.countDown() }
         bridge.onClosed = {
             reason = it
@@ -56,7 +71,8 @@ class SoftEtherServerTest {
         controller.run()
         assertTrue("no result in time", finished.await(60, TimeUnit.SECONDS))
         controller.kill(null)
-        return bridge to reason
+        val cause = bridge.failureCause?.stackTraceToString()?.take(2000)
+        return bridge to reason?.let { "$it\n$cause" }
     }
 
     @Test
