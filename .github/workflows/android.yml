@@ -65,7 +65,8 @@ jobs:
         run: flutter build apk --debug --target-platform ${{ matrix.flutter }}
       - name: Check for features old phones lack
         if: matrix.arch == 'arm64'
-        run: cd android && ./gradlew :app:lintDebug
+        # Lint needs Java 21: on 17 it crashes while reading library sources.
+        run: cd android && JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew :app:lintDebug
       - name: Start a SoftEther server to test against
         if: matrix.arch == 'arm64'
         run: |
