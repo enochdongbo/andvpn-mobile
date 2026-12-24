@@ -44,8 +44,12 @@ jobs:
             ~/.cache/go-build
           key: android-${{ hashFiles('android/**/*.gradle.kts', 'scripts/build-libv2ray.sh') }}
           restore-keys: android-
-      - name: Install swig
-        run: sudo apt-get update && sudo apt-get install -y swig
+      - uses: actions/cache@v4
+        with:
+          path: android/app/libs/openconnect
+          key: openconnect-${{ env.ANDVPN_ANDROID_ARCH }}-${{ hashFiles('scripts/build-libopenconnect.sh') }}
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y swig autoconf automake libtool pkg-config gettext
       - name: Pub get
         run: flutter pub get
       - name: Build debug APK

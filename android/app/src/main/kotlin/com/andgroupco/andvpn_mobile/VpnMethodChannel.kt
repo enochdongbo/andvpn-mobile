@@ -58,6 +58,8 @@ object VpnMethodChannel {
                             if (Ikev2ProtocolEngine.shouldHandle()) {
                                 // Android owns this tunnel and gives no byte counts.
                                 mapOf("available" to false)
+                            } else if (LoginVpnEngine.shouldHandle()) {
+                                LoginVpnEngine.trafficStats()
                             } else if (OpenVpnProtocolEngine.shouldHandle(context)) {
                                 OpenVpnProtocolEngine.trafficStats(context)
                             } else if (V2RayProtocolEngine.shouldHandle()) {
@@ -178,7 +180,20 @@ object VpnMethodChannel {
         tunnelStartExecutor.execute {
             val status = try {
                 if (!isIkev2) Ikev2ProtocolEngine.stopIfRunning(appContext)
-                if (isIkev2) {
+                LoginVpnEngine.stopIfRunning(appContext)
+                if (LoginVpnEngine.handles(protocol)) {
+                    OpenVpnProtocolEngine.stopIfRunning(appContext)
+                    OpenVpnProtocolEngine.markOtherProtocolSelected(appContext)
+                    V2RayProtocolEngine.stopIfRunning(appContext)
+                    V2RayProtocolEngine.markOtherProtocolSelected()
+                    check(AndVpnTunnelService.stopAndWait(appContext, 15_000L)) {
+                        "Timed out stopping the previous VPN tunnel."
+                    }
+                    check(LoginVpnEngine.start(appContext, protocol, config)) {
+                        LoginVpnEngine.status()["message"].toString()
+                    }
+                    LoginVpnEngine.status()
+                } else if (isIkev2) {
                     OpenVpnProtocolEngine.stopIfRunning(appContext)
                     OpenVpnProtocolEngine.markOtherProtocolSelected(appContext)
                     V2RayProtocolEngine.stopIfRunning(appContext)
@@ -283,6 +298,7 @@ object VpnMethodChannel {
         tunnelStartExecutor.execute {
             try {
                 Ikev2ProtocolEngine.stopIfRunning(context)
+                LoginVpnEngine.stopIfRunning(context)
                 OpenVpnProtocolEngine.stopIfRunning(context)
                 V2RayProtocolEngine.stopIfRunning(context)
                 if (!AndVpnTunnelService.stopAndWait(context, 15_000L)) {
@@ -309,6 +325,8 @@ object VpnMethodChannel {
     private fun currentStatus(context: android.content.Context): Map<String, Any> {
         return if (Ikev2ProtocolEngine.shouldHandle()) {
             Ikev2ProtocolEngine.status()
+        } else if (LoginVpnEngine.shouldHandle()) {
+            LoginVpnEngine.status()
         } else if (OpenVpnProtocolEngine.shouldHandle(context)) {
             OpenVpnProtocolEngine.status(context)
         } else if (V2RayProtocolEngine.shouldHandle()) {

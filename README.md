@@ -54,17 +54,9 @@ Full distribution notes: [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md) · relea
 
 ## Connection types (0.3.0)
 
-| Type | Android | iPhone / iPad |
-|---|---|---|
-| V2Ray | Works | Not yet |
-| OpenVPN | Works on some networks | Not yet |
-| WireGuard | Built in; reports connected only after the server answers | Not yet |
-| IKEv2 | Built in (Android 11+), not yet tested against a server | Not yet |
-| OpenConnect | Not supported | Not yet |
-| SoftEther | Not supported | Not yet |
-
-iOS connections need an Apple Developer account, the Network Extension
-capability and a packet engine in the extension.
+V2Ray, OpenVPN, WireGuard, disguised WireGuard, IKEv2, OpenConnect and
+SoftEther. What is in the app, what has been proven on a real phone and what the
+server still needs is kept in [`docs/PROTOCOLS.md`](docs/PROTOCOLS.md).
 
 ## Status (0.3.0)
 

@@ -17,13 +17,23 @@ const _autoOrder = [
   'V2RAY',
   'AMNEZIAWG',
   'OPENVPN',
+  'OPENCONNECT',
+  'SOFTETHER',
   'WIREGUARD',
   'IPSEC',
 ];
 
 /// Whether this build has an engine for the type.
 bool hasEngine(String id, {bool? isIos}) {
-  const android = {'V2RAY', 'OPENVPN', 'WIREGUARD', 'AMNEZIAWG', 'IPSEC'};
+  const android = {
+    'V2RAY',
+    'AMNEZIAWG',
+    'OPENVPN',
+    'WIREGUARD',
+    'IPSEC',
+    'OPENCONNECT',
+    'SOFTETHER',
+  };
   const ios = {'V2RAY', 'WIREGUARD', 'AMNEZIAWG', 'IPSEC'};
   final engines = (isIos ?? Platform.isIOS) ? ios : android;
   return engines.contains(id.trim().toUpperCase());

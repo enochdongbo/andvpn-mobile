@@ -12,9 +12,8 @@
 - **Data usage** for today, the last 7 days, the last 30 days and all time, with
   a chart. It is counted on this device and starts with this version.
 - A new, simpler design, also for tablets and phones held sideways.
-- Not proven yet, so please do not rely on them: WireGuard, disguised WireGuard
-  and IKEv2. They need changes on the server first.
-- OpenConnect and SoftEther are shown as not supported yet.
+- Not proven yet, so please do not rely on them: WireGuard, disguised WireGuard,
+  IKEv2, OpenConnect and SoftEther. They need changes on the server first.
 - The app only claims `.andvpn` files, not other apps' VPN files.
 
 ## iPhone and iPad

@@ -14,8 +14,8 @@ a website that is otherwise blocked. Nothing is called working before that.
 | WireGuard | Yes | No: the server gave no reply on 24 December | Being fixed |
 | Disguised WireGuard | Yes | No | No. Format agreed; nothing installed, waiting for the owner |
 | IKEv2 | Code written, Android 11+ | No | No accounts yet |
-| OpenConnect | No, planned | No | No accounts yet |
-| SoftEther | No, planned | No | No users yet |
+| OpenConnect | Code written | No | No accounts yet |
+| SoftEther | Code written | No | No users yet |
 
 ## How each one is built
 
@@ -25,8 +25,8 @@ a website that is otherwise blocked. Nothing is called working before that.
 | OpenVPN | ICS OpenVPN 0.7.64 | GPL-2.0 with extra terms | Phone test |
 | WireGuard and disguised WireGuard | amneziawg-android v3.1.20260814, engine only | Apache-2.0; Go engine MIT | Phone test |
 | IKEv2 | Built into Android 11 and later | None needed | Phone test |
-| OpenConnect | libopenconnect with its own Java binding, built from source | LGPL-2.1; GMP and Nettle under their GPL-2.0-or-later option | Build the library, write the engine, read login and certificate from the profile |
-| SoftEther | Client code from kittoku/Minimum-VPN-Client-for-SoftEther-VPN, or SoftEther's SSTP mode with kittoku/Open-SSTP-Client | Apache-2.0, or MIT | Choose one after a server test, write the engine, read the login from the profile |
+| OpenConnect | libopenconnect 9.21 with its own Java binding, built by `scripts/build-libopenconnect.sh` | LGPL-2.1; GMP and Nettle under their GPL-2.0-or-later option | Phone test |
+| SoftEther | Client code from kittoku/Minimum-VPN-Client-for-SoftEther-VPN, in `kittoku/mvc`, with a server identity check added | Apache-2.0 | Phone test |
 
 Licence point for the owner: this app is GPL-2.0-only, but it already uses
 Apache-2.0 (WireGuard) and LGPL-3.0 (V2Ray binding) libraries, which do not
@@ -40,8 +40,8 @@ simplest fix. The owner decides; this is not legal advice.
 |---|---|
 | Disguised WireGuard | A second service on its own UDP port (planned 51830), and a profile entry `AMNEZIAWG`: wg-quick text with Jc, Jmin, Jmax, S1, S2, H1-H4. S3, S4 and I1-I5 also pass through |
 | IKEv2 | One login per device and a public certificate. The profile needs `AuthName` and `AuthPassword`; the app reads both |
-| OpenConnect | One account per device, a certificate phones trust, and the password in the profile. Today the profile has none |
-| SoftEther | One user per device and the password in the profile. SecureNAT is off today, and the simplest client needs it. SSTP is on, which is the other choice |
+| OpenConnect | One account per device and a certificate phones trust, for the name in `server =`. The app reads `server`, `port`, `user` and `password` |
+| SoftEther | One user per device, SecureNAT on, and a certificate phones trust, for the name in `Hostname`. The app reads `Hostname`, `Port`, `HubName`, `Username` and `PlainPassword` |
 
 Networks that block UDP also block WireGuard and IKEv2, whatever the app does.
 OpenConnect and SoftEther need TCP 443 to have a good chance there.

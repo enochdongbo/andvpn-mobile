@@ -31,6 +31,10 @@ android {
         language { enableSplit = true }
     }
 
+    sourceSets {
+        getByName("main") { jniLibs.srcDir("libs/openconnect") }
+    }
+
     packaging {
         jniLibs {
             useLegacyPackaging = true
@@ -67,6 +71,7 @@ flutter {
 dependencies {
     implementation(project(":ics-openvpn"))
     implementation(project(":amneziawg"))
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     constraints {
         implementation("androidx.camera:camera-camera2:1.5.0") {
             because("Use the maintained Android camera stack without raising the iOS minimum.")
@@ -113,6 +118,11 @@ val buildLibv2ray by tasks.registering(Exec::class) {
     commandLine(shell, script.absolutePath)
 }
 
+val buildLibopenconnect by tasks.registering(Exec::class) {
+    // The script does nothing when the pinned library is already there.
+    commandLine("bash", rootProject.file("../scripts/build-libopenconnect.sh").absolutePath)
+}
+
 tasks.named("preBuild") {
-    dependsOn(buildLibv2ray)
+    dependsOn(buildLibv2ray, buildLibopenconnect)
 }
