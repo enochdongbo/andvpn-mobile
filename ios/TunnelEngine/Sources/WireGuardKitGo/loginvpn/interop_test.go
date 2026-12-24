@@ -174,7 +174,13 @@ func check(t *testing.T, cfg Config, gateway string) (*Tunnel, *phone) {
 	if cfg.Protocol == "OPENVPN" && len(tunnel.Info.DNS) != 1 {
 		t.Errorf("the server's DNS was not read: %+v", tunnel.Info)
 	}
-	if s := tunnel.Status(); !s.Running || s.Received == 0 || s.Sent == 0 {
+	// The reply can arrive here a moment before it is counted.
+	s := tunnel.Status()
+	for i := 0; i < 100 && s.Received == 0; i++ {
+		time.Sleep(20 * time.Millisecond)
+		s = tunnel.Status()
+	}
+	if !s.Running || s.Received == 0 || s.Sent == 0 {
 		t.Errorf("status %+v", s)
 	}
 	t.Logf("%s works: %+v", cfg.Protocol, tunnel.Info)
