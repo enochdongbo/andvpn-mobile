@@ -15,7 +15,7 @@ a website that is otherwise blocked. Nothing is called working before that.
 | Disguised WireGuard | Yes, shown as "WireGuard Plus" | No | On since 24 December (UDP 51830) |
 | IKEv2 | Yes, Android 11+ | No | On since 24 December, one login per device |
 | OpenConnect | Yes | No | On since 24 December (TCP 8443) |
-| SoftEther | Yes | No | Off. Needs its admin password and an RSA 2048 public certificate |
+| SoftEther | Yes | No | 4.44 with a public certificate since 25 December (TCP 5555 and 5443) |
 
 ## How each one is built
 
@@ -58,7 +58,7 @@ active Apple Developer account.
 | IKEv2 | Yes | No | No | Built into iOS |
 | OpenVPN | Yes | Yes, OpenVPN server | No | veepin, MIT |
 | OpenConnect | Yes | Yes, ocserv | No | veepin, MIT |
-| SoftEther | Yes, through its SSTP mode | Yes, SoftEther 4.43, and 4.38 as our server runs. Fails with 5.01 | No | veepin, MIT |
+| SoftEther | Yes, through its SSTP mode | Yes, SoftEther 4.38 and 4.44 (our server). Fails with 5.01 | No | veepin, MIT |
 
 The last three run in GitHub's `login-engines` job on every push: sign in, send
 a ping through the tunnel, refuse an untrusted certificate and, for OpenConnect
