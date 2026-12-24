@@ -7,9 +7,8 @@ package loginvpn
 // servers installed; see .github/workflows/ci.yml.
 
 import (
-	"crypto/ecdsa"
-	"crypto/elliptic"
 	"crypto/rand"
+	"crypto/rsa"
 	"crypto/x509"
 	"crypto/x509/pkix"
 	"encoding/pem"
@@ -27,13 +26,13 @@ import (
 
 type authority struct {
 	cert *x509.Certificate
-	key  *ecdsa.PrivateKey
+	key  *rsa.PrivateKey
 	pem  string
 }
 
 func issue(t *testing.T, ca *authority, name string, usage x509.ExtKeyUsage) (string, string, *authority) {
 	t.Helper()
-	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	key, _ := rsa.GenerateKey(rand.Reader, 2048) // SoftEther takes only RSA
 	serial, _ := rand.Int(rand.Reader, big.NewInt(1<<62))
 	c := &x509.Certificate{
 		SerialNumber: serial, Subject: pkix.Name{CommonName: name},
@@ -272,7 +271,7 @@ tcp-port = 24443
 udp-port = 24443
 run-as-user = nobody
 run-as-group = nogroup
-socket-file = %s/ocserv.sock
+socket-file = /run/andvpn-test.sock
 tls-priorities = "NORMAL:%%SERVER_PRECEDENCE:%%COMPAT:-VERS-SSL3.0:-VERS-TLS1.0:-VERS-TLS1.1"
 log-level = 3
 auth-timeout = 40
@@ -291,7 +290,7 @@ ipv4-network = 10.92.0.0
 ipv4-netmask = 255.255.255.0
 dns = 10.92.0.1
 max-ban-score = 0
-`, users, dir, write(t, dir, "cert", cert), write(t, dir, "key", key)))
+`, users, write(t, dir, "cert", cert), write(t, dir, "key", key)))
 	serve(t, "ocserv", "-f", "-c", conf)
 	profile := func(password string) Config {
 		return Config{Protocol: "OPENCONNECT", Profile: "server = localhost\nport = 24443\nuser = device-1\npassword = " + password}
@@ -307,8 +306,7 @@ func TestSoftEther(t *testing.T) {
 	dir := t.TempDir()
 	_, _, ca := issue(t, nil, "test ca", 0)
 	cert, _, a := issue(t, ca, "localhost", x509.ExtKeyUsageServerAuth)
-	raw, _ := x509.MarshalECPrivateKey(a.key)
-	key := string(pem.EncodeToMemory(&pem.Block{Type: "EC PRIVATE KEY", Bytes: raw}))
+	key := string(pem.EncodeToMemory(&pem.Block{Type: "RSA PRIVATE KEY", Bytes: x509.MarshalPKCS1PrivateKey(a.key)}))
 	admin := func(args ...string) {
 		t.Helper()
 		out, err := exec.Command("vpncmd", append([]string{"localhost:5555", "/SERVER", "/PASSWORD:", "/CMD"}, args...)...).CombinedOutput()
