@@ -63,9 +63,6 @@ jobs:
         run: flutter pub get
       - name: Build debug APK
         run: flutter build apk --debug --target-platform ${{ matrix.flutter }}
-      - name: Check for features old phones lack
-        if: matrix.arch == 'arm64'
-        run: cd android && ./gradlew :app:lintDebug
       - name: Start a SoftEther server to test against
         if: matrix.arch == 'arm64'
         run: |
@@ -83,6 +80,10 @@ jobs:
           print(re.search(r'<testsuite [^>]*>', text).group(0))
           assert 'skipped="0"' in text, 'the SoftEther server test did not run'
           PY
+      - name: Check for features old phones lack
+        if: matrix.arch == 'arm64'
+        # The library server sometimes refuses downloads for a minute or two.
+        run: cd android && (./gradlew :app:lintDebug || (sleep 180 && ./gradlew :app:lintDebug))
       - name: Allow the emulator to use the processor directly
         if: matrix.arch == 'amd64'
         run: sudo chmod 666 /dev/kvm
