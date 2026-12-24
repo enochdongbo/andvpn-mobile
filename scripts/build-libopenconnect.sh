@@ -39,6 +39,9 @@ git clone --quiet --depth 1 --branch "$TAG" https://gitlab.com/openconnect/openc
 [ "$(git -C "$WORK/oc" rev-parse HEAD)" = "$COMMIT" ] || { echo "Unexpected OpenConnect commit." >&2; exit 1; }
 (cd "$WORK/oc" && ./autogen.sh >/dev/null)
 
+# lz4 also creates its bin folder; keep that out of /usr/local.
+export PREFIX="$WORK/unused"
+
 for arch in $missing; do
   # 16 KB pages: newer phones refuse libraries built for 4 KB only.
   make -C "$WORK/oc/android" -j"$(nproc)" NDK="$NDK" ARCH="$arch" \
