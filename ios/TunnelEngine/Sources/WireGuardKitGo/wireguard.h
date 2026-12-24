@@ -31,6 +31,10 @@ extern char *LibXrayRunXray(const char *datDir, const char *configPath, int64_t 
 extern char *LibXrayStopXray();
 extern char *LibXrayXrayVersion();
 extern void AndVpnSetXrayTunnel(int32_t fd);
+extern char *AndVpnLoginStart(const char *config);
+extern int32_t AndVpnLoginAttach(int32_t fd);
+extern char *AndVpnLoginStatus(void);
+extern void AndVpnLoginStop(void);
 extern char* LibXraySetSockCallback(libxray_sockcallback cb, void* ctx);
 
 #endif

@@ -1,13 +1,16 @@
 module github.com/amnezia-vpn/amneziawg-apple
 
-go 1.26
+go 1.27.0
 
 require (
 	github.com/amnezia-vpn/amnezia-libxray v1.0.2
 	github.com/amnezia-vpn/amneziawg-go/v3 v3.1.20260814
+	github.com/xen0bit/veepin v1.0.0
 	github.com/xtls/xray-core v1.260724.0
 	golang.org/x/sys v0.46.0
 )
+
+replace github.com/xen0bit/veepin => ./veepin
 
 replace github.com/xtls/xray-core => github.com/amnezia-vpn/amnezia-xray-core v1.260724.0
 

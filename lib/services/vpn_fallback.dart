@@ -1,5 +1,3 @@
-import 'dart:io' show Platform;
-
 /// How long a protocol may stay silent before Automatic tries the next one.
 ///
 /// A blocked network does not refuse OpenVPN, it just never answers, and the
@@ -23,21 +21,18 @@ const _autoOrder = [
   'IPSEC',
 ];
 
-/// Whether this build has an engine for the type.
-bool hasEngine(String id, {bool? isIos}) {
-  const android = {
-    'V2RAY',
-    'AMNEZIAWG',
-    'OPENVPN',
-    'WIREGUARD',
-    'IPSEC',
-    'OPENCONNECT',
-    'SOFTETHER',
-  };
-  const ios = {'V2RAY', 'WIREGUARD', 'AMNEZIAWG', 'IPSEC'};
-  final engines = (isIos ?? Platform.isIOS) ? ios : android;
-  return engines.contains(id.trim().toUpperCase());
-}
+const _engines = {
+  'V2RAY',
+  'AMNEZIAWG',
+  'OPENVPN',
+  'WIREGUARD',
+  'IPSEC',
+  'OPENCONNECT',
+  'SOFTETHER',
+};
+
+/// Whether the app has an engine for the type. Android and iOS have the same.
+bool hasEngine(String id) => _engines.contains(id.trim().toUpperCase());
 
 /// The next type in this profile to try, or null when all have had a turn.
 String? nextAutoProtocol({

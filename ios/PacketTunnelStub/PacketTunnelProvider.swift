@@ -5,7 +5,8 @@ import WireGuardKit
 import WireGuardKitC
 import WireGuardKitGo
 
-/// Runs WireGuard, disguised WireGuard (AmneziaWG) and V2Ray (Xray) on iOS.
+/// Runs every type except IKEv2, which iOS runs itself: WireGuard, disguised
+/// WireGuard (AmneziaWG), V2Ray (Xray), OpenVPN, OpenConnect and SoftEther.
 ///
 /// The app passes the profile in the start options, so its keys are not saved
 /// in the system VPN settings. "Connected" is reported only after the server
@@ -14,9 +15,11 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
   private enum Engine {
     case wireGuard(WireGuardAdapter)
     case xray
+    case login
   }
 
   private var engine: Engine?
+  private var watch: DispatchSourceTimer?
 
   private static let handshakeWait: TimeInterval = 14
   private static let serverWait: TimeInterval = 10
@@ -38,6 +41,8 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
       startWireGuard(options?["config"] as? String ?? "", completionHandler)
     case "V2RAY":
       startXray(options ?? [:], completionHandler)
+    case "OPENVPN", "OPENCONNECT", "SOFTETHER":
+      startLogin(type.uppercased(), options ?? [:], completionHandler)
     default:
       completionHandler(Self.failure("\(type) engine is not installed."))
     }
@@ -51,6 +56,8 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
   }
 
   private func stopEngine(_ done: @escaping () -> Void) {
+    watch?.cancel()
+    watch = nil
     let running = engine
     engine = nil
     switch running {
@@ -59,12 +66,19 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
     case .xray:
       _ = Self.goError(LibXrayStopXray())
       done()
+    case .login:
+      AndVpnLoginStop()
+      done()
     case nil:
       done()
     }
   }
 
   override func handleAppMessage(_ messageData: Data, completionHandler: ((Data?) -> Void)?) {
+    if case .login = engine {
+      completionHandler?(Self.goText(AndVpnLoginStatus()).map { Data($0.utf8) })
+      return
+    }
     guard case .wireGuard(let adapter) = engine else {
       completionHandler?(nil)
       return
@@ -133,6 +147,78 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
     return stats
   }
 
+  // MARK: - OpenVPN, OpenConnect and SoftEther
+
+  private struct LoginInfo: Decodable {
+    var error: String?
+    var address: String?
+    var netmask: String?
+    var dns: [String]?
+    var mtu: Int?
+  }
+
+  private struct LoginStatus: Decodable {
+    var running: Bool
+    var error: String?
+  }
+
+  private func startLogin(
+    _ type: String, _ options: [String: NSObject], _ done: @escaping (Error?) -> Void
+  ) {
+    let profile = options["config"] as? String ?? ""
+    let dns = options["dnsServer"] as? String ?? ""
+    // Signing in waits for the server, so keep it off the system's thread.
+    DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+      guard let request = try? JSONEncoder().encode(["protocol": type, "profile": profile]),
+        let reply = Self.goText(AndVpnLoginStart(String(decoding: request, as: UTF8.self))),
+        let info = try? JSONDecoder().decode(LoginInfo.self, from: Data(reply.utf8))
+      else {
+        done(Self.failure("The connection could not start."))
+        return
+      }
+      guard let self, let address = info.address, let netmask = info.netmask else {
+        AndVpnLoginStop()
+        done(Self.failure(info.error ?? "The server gave no address."))
+        return
+      }
+      self.engine = .login
+      let settings = Self.fullTunnel(
+        address: address, mask: netmask, mtu: info.mtu ?? 1400,
+        dns: info.dns?.isEmpty == false ? info.dns! : [dns.isEmpty ? "1.1.1.1" : dns])
+      self.setTunnelNetworkSettings(settings) { error in
+        if let error {
+          self.stopEngine { done(error) }
+          return
+        }
+        guard let descriptor = Self.tunnelFileDescriptor(),
+          AndVpnLoginAttach(descriptor) == 0
+        else {
+          self.stopEngine { done(Self.failure("The tunnel could not be opened.")) }
+          return
+        }
+        self.watchLogin()
+        done(nil)
+      }
+    }
+  }
+
+  /// Tells iOS when the connection is lost for good.
+  private func watchLogin() {
+    let timer = DispatchSource.makeTimerSource(queue: .global())
+    timer.schedule(deadline: .now() + 3, repeating: 3)
+    timer.setEventHandler { [weak self] in
+      guard let text = Self.goText(AndVpnLoginStatus()),
+        let status = try? JSONDecoder().decode(LoginStatus.self, from: Data(text.utf8)),
+        !status.running
+      else { return }
+      self?.watch?.cancel()
+      self?.cancelTunnelWithError(
+        Self.failure(status.error ?? "The server closed the connection."))
+    }
+    watch = timer
+    timer.resume()
+  }
+
   // MARK: - V2Ray
 
   private func startXray(_ options: [String: NSObject], _ done: @escaping (Error?) -> Void) {
@@ -151,7 +237,10 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         return
       }
       let dns = options["dnsServer"] as? String ?? ""
-      self.setTunnelNetworkSettings(Self.xraySettings(dns: dns)) { error in
+      let settings = Self.fullTunnel(
+        address: "10.7.0.2", mask: "255.255.255.0", mtu: 1500,
+        dns: [dns.isEmpty ? "1.1.1.1" : dns])
+      self.setTunnelNetworkSettings(settings) { error in
         if let error {
           done(error)
           return
@@ -207,17 +296,20 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
     return nil
   }
 
-  private static func xraySettings(dns: String) -> NEPacketTunnelNetworkSettings {
+  /// Sends everything through the tunnel. IPv6 is included even where the
+  /// server has none, or it would leave outside the tunnel.
+  private static func fullTunnel(
+    address: String, mask: String, mtu: Int, dns: [String]
+  ) -> NEPacketTunnelNetworkSettings {
     let settings = NEPacketTunnelNetworkSettings(tunnelRemoteAddress: "127.0.0.1")
-    settings.mtu = 1500
-    let ipv4 = NEIPv4Settings(addresses: ["10.7.0.2"], subnetMasks: ["255.255.255.0"])
+    settings.mtu = NSNumber(value: mtu)
+    let ipv4 = NEIPv4Settings(addresses: [address], subnetMasks: [mask])
     ipv4.includedRoutes = [.default()]
     settings.ipv4Settings = ipv4
-    // Without this, IPv6 traffic would leave outside the tunnel.
     let ipv6 = NEIPv6Settings(addresses: ["fd00:7::2"], networkPrefixLengths: [64])
     ipv6.includedRoutes = [.default()]
     settings.ipv6Settings = ipv6
-    let resolver = NEDNSSettings(servers: [dns.isEmpty ? "1.1.1.1" : dns])
+    let resolver = NEDNSSettings(servers: dns)
     resolver.matchDomains = [""]
     settings.dnsSettings = resolver
     return settings
@@ -231,12 +323,16 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
       userInfo: [NSLocalizedDescriptionKey: message])
   }
 
-  /// Takes ownership of a string returned by Go. Empty means success.
-  private static func goError(_ pointer: UnsafeMutablePointer<CChar>?) -> String? {
+  /// Takes ownership of a string returned by Go.
+  private static func goText(_ pointer: UnsafeMutablePointer<CChar>?) -> String? {
     guard let pointer else { return nil }
     defer { free(pointer) }
-    let text = String(cString: pointer)
-    return text.isEmpty ? nil : text
+    return String(cString: pointer)
+  }
+
+  /// For calls that answer with an error. Empty means success.
+  private static func goError(_ pointer: UnsafeMutablePointer<CChar>?) -> String? {
+    goText(pointer).flatMap { $0.isEmpty ? nil : $0 }
   }
 
   /// The system does not hand out the tunnel's descriptor, so find it, as

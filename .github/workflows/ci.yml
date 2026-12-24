@@ -30,13 +30,35 @@ jobs:
       - name: No committed engine binaries
         run: bash scripts/check_no_engine_binaries.sh
 
+  login-engines:
+    # The iPhone OpenVPN, OpenConnect and SoftEther clients against real servers.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.x"
+          cache-dependency-path: ios/TunnelEngine/Sources/WireGuardKitGo/go.sum
+      - name: Install servers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openvpn ocserv softether-vpnserver softether-vpncmd
+          sudo systemctl stop ocserv || true
+          sudo systemctl start softether-vpnserver || sudo vpnserver start
+      - name: Unit and interop tests
+        working-directory: ios/TunnelEngine/Sources/WireGuardKitGo
+        run: |
+          go test -tags interop -c -o /tmp/interop ./loginvpn
+          sudo /tmp/interop -test.v -test.timeout 5m
+
   ios-unsigned:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-go@v5
         with:
-          go-version: "1.26.x"
+          go-version: "1.27.x"
           cache-dependency-path: ios/TunnelEngine/Sources/WireGuardKitGo/go.sum
       - uses: subosito/flutter-action@v2
         with:
