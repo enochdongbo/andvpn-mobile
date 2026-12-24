@@ -13,9 +13,9 @@ a website that is otherwise blocked. Nothing is called working before that.
 | OpenVPN | Yes | Not yet (0.2.10 works on some networks) | Yes |
 | WireGuard | Yes | No: the server gave no reply on 24 December | Being fixed |
 | Disguised WireGuard | Yes, shown as "WireGuard Plus" | No | On since 24 December (UDP 51830) |
-| IKEv2 | Code written, Android 11+ | No | No accounts yet |
-| OpenConnect | Yes | No | No accounts yet |
-| SoftEther | Yes, but the app refuses the server's self-signed certificate | No | No users yet; needs its public certificate |
+| IKEv2 | Yes, Android 11+ | No | On since 24 December, one login per device |
+| OpenConnect | Yes | No | On since 24 December (TCP 8443) |
+| SoftEther | Yes | No | Off. Needs its admin password and an RSA 2048 public certificate |
 
 ## How each one is built
 
@@ -48,17 +48,24 @@ OpenConnect and SoftEther need TCP 443 to have a good chance there.
 
 ## iPhone and iPad
 
-The tunnel compiles for iPhone but has never run on one. Installing it needs an
+The app compiles for iPhone but has never run on one. Installing it needs an
 active Apple Developer account.
 
-| Type | In the app | Real iPhone | How |
-|---|---|---|---|
-| V2Ray | Yes | No | Xray, in `ios/TunnelEngine` |
-| WireGuard, disguised WireGuard | Yes | No | AmneziaWG, in `ios/TunnelEngine` |
-| IKEv2 | Yes | No | Built into iOS |
-| OpenVPN | No | No | The old app used OpenVPNAdapter, AGPL-3.0: check against our licence and App Store terms first |
-| OpenConnect | No | No | libopenconnect, LGPL-2.1: same check |
-| SoftEther | No | No | No ready iOS library found |
+| Type | In the app | Tested against real server software | Real iPhone | Engine |
+|---|---|---|---|---|
+| V2Ray | Yes | No | No | Xray |
+| WireGuard, disguised WireGuard | Yes | No | No | AmneziaWG |
+| IKEv2 | Yes | No | No | Built into iOS |
+| OpenVPN | Yes | Yes, OpenVPN server | No | veepin, MIT |
+| OpenConnect | Yes | Yes, ocserv | No | veepin, MIT |
+| SoftEther | Yes, through its SSTP mode | Yes, SoftEther 4.43. Fails with 5.01 | No | veepin, MIT |
+
+The last three run in GitHub's `login-engines` job on every push: sign in, send
+a ping through the tunnel, refuse an untrusted certificate and, for OpenConnect
+and SoftEther, a wrong password. OpenVPN also proves it can renew a session.
+
+veepin is young and mostly one person's work. Review it, or replace it, before
+many people depend on it. OpenVPN over TCP is not supported on iPhone.
 
 An iOS tunnel may use about 50 MB of memory. V2Ray is limited to 30 MB; whether
 it stays inside that must be measured on a real iPhone.
