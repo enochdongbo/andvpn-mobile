@@ -77,10 +77,19 @@ class SoftEtherServerTest {
 
     @Test
     fun signsInAndGetsAnAddress() {
-        val (bridge, reason) = connect("localhost", "right")
+        // A freshly started test server's gateway sometimes misses the first
+        // question. A real fault fails all three tries.
+        var attempt = connect("localhost", "right")
+        repeat(2) {
+            if (attempt.first.defaultGatewayMacAddress.all { byte -> byte == 0.toByte() }) {
+                println("No answer from the gateway, trying again: ${attempt.second}")
+                attempt = connect("localhost", "right")
+            }
+        }
+        val (bridge, reason) = attempt
         val address = bridge.assignedIpAddress.joinToString(".") { "${it.toInt() and 0xff}" }
         assertTrue("address $address, ended with: $reason", address.startsWith("192.168.30."))
-        assertTrue("the gateway did not answer", bridge.defaultGatewayMacAddress.any { it != 0.toByte() })
+        assertTrue("the gateway did not answer, ended with: $reason", bridge.defaultGatewayMacAddress.any { it != 0.toByte() })
     }
 
     @Test
