@@ -7,11 +7,17 @@ on:
     branches: [main, "feat/**", "fix/**"]
   workflow_dispatch:
 
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     env:
       ANDVPN_ANDROID_ARCH: arm64
+      GOPROXY: https://proxy.golang.org,direct
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -29,6 +35,15 @@ jobs:
           flutter-version: "3.50.1"
           channel: stable
           cache: true
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: android-${{ hashFiles('android/**/*.gradle.kts', 'scripts/build-libv2ray.sh') }}
+          restore-keys: android-
       - name: Install swig
         run: sudo apt-get update && sudo apt-get install -y swig
       - name: Pub get

@@ -20,6 +20,16 @@ android {
     defaultConfig {
         minSdk = 21
         buildConfigField("boolean", "openvpn3", "false")
+        // Test builds compile OpenVPN for one phone type only, as libv2ray does.
+        val abi = mapOf(
+            "arm" to "armeabi-v7a",
+            "arm64" to "arm64-v8a",
+            "386" to "x86",
+            "amd64" to "x86_64",
+        )[System.getenv("ANDVPN_ANDROID_ARCH")]
+        if (abi != null) {
+            ndk { abiFilters += abi }
+        }
         externalNativeBuild {
             cmake {
                 arguments += listOf("-DOPENVPN3OSSL=ON", "-DOPENVPN2MBED=OFF")
