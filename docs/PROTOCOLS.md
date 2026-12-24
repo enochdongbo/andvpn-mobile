@@ -14,8 +14,8 @@ a website that is otherwise blocked. Nothing is called working before that.
 | WireGuard | Yes | No: the server gave no reply on 24 December | Being fixed |
 | Disguised WireGuard | Yes, shown as "WireGuard Plus" | **Yes** (owner, 25 December) | On since 24 December (UDP 51830) |
 | IKEv2 | Yes, Android 11+ | No | On since 24 December, one login per device |
-| OpenConnect | Yes | No | On since 24 December (TCP 8443) |
-| SoftEther | Yes | No | 4.44 with a public certificate since 25 December (TCP 5555 and 5443) |
+| OpenConnect | Yes | **Yes** (owner, 25 December) | On since 24 December (TCP 8443) |
+| SoftEther | Yes | **Yes** (owner, 25 December) | 4.44 with a public certificate since 25 December (TCP 5555 and 5443) |
 
 ## How each one is built
 

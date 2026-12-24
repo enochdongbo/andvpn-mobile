@@ -24,7 +24,7 @@ const _autoOrder = [
 /// Types that do not connect to AndVPN's own servers yet (owner's phone,
 /// 25 December 2026). Take one out once it has really connected. A profile from
 /// elsewhere, such as an imported WireGuard file, is not affected.
-const notYetOnAndVpn = {'IPSEC', 'OPENCONNECT', 'SOFTETHER', 'WIREGUARD'};
+const notYetOnAndVpn = {'IPSEC', 'WIREGUARD'};
 
 /// True when the type is one AndVPN's servers cannot serve yet.
 bool isNotYet(String id, {required bool fromAndVpn}) =>
