@@ -128,9 +128,9 @@ jobs:
         run: |
           flutter build apk --release --split-per-abi --target-platform ${{ matrix.flutter }}
           case "${{ matrix.arch }}" in
-            arm64) abi=arm64-v8a last=4017 ;;
-            arm) abi=armeabi-v7a last=3017 ;;
-            *) abi=x86_64 last=6017 ;;
+            arm64) abi=arm64-v8a last=4018 ;;
+            arm) abi=armeabi-v7a last=3018 ;;
+            *) abi=x86_64 last=6018 ;;
           esac
           apk=build/app/outputs/flutter-apk/app-$abi-release.apk
           scripts/check-release-apk.sh $apk $last "$ANDVPN_CERT"
@@ -192,7 +192,11 @@ jobs:
       - name: Build a newer test package
         if: matrix.arch == 'amd64'
         continue-on-error: true
+        # Both are built here, one after the other, so they carry the same key:
+        # an update is refused otherwise.
         run: |
+          flutter build apk --debug --target-platform android-x64
+          cp build/app/outputs/flutter-apk/app-debug.apk older-app.apk
           flutter build apk --debug --target-platform android-x64 --build-number=9999
           cp build/app/outputs/flutter-apk/app-debug.apk newer-app.apk
       - name: Update with no tap on Android 14
@@ -206,7 +210,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disk-size: 8G
-          script: scripts/check-self-update.sh flutter-app.apk newer-app.apk 9999
+          script: scripts/check-self-update.sh older-app.apk newer-app.apk 9999
       - name: Say if the quiet update did not work
         if: matrix.arch == 'amd64' && steps.quiet.outcome == 'failure'
         run: echo "::warning title=No quiet update::The app did not replace itself on Android 14."
