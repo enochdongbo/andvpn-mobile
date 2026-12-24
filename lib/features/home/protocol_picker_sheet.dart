@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../models/andvpn_models.dart';
+import '../../services/vpn_fallback.dart';
 
 const _protocolOrder = [
   'V2RAY',
@@ -14,9 +15,6 @@ const _protocolOrder = [
 
 /// Returned by the picker when the person chooses Automatic.
 const automaticChoice = 'AUTO';
-
-/// Protocols no build of this app has an engine for.
-const _noEngine = {'OPENCONNECT', 'SOFTETHER'};
 
 Color _accent(String id) {
   switch (id.toUpperCase()) {
@@ -92,7 +90,7 @@ Future<String?> showProtocolPickerSheet(
                     ),
                     title: Text(id),
                     subtitle: Text(
-                      _noEngine.contains(id)
+                      !hasEngine(id)
                           ? t.protocolUnsupported
                           : configured.contains(id)
                               ? t.protocolConfigured
@@ -102,9 +100,9 @@ Future<String?> showProtocolPickerSheet(
                         ? Icon(Icons.check,
                             color: Theme.of(ctx).colorScheme.primary)
                         : null,
-                    enabled: !_noEngine.contains(id) &&
+                    enabled: hasEngine(id) &&
                         (configured.contains(id) || configured.isEmpty),
-                    onTap: !_noEngine.contains(id) &&
+                    onTap: hasEngine(id) &&
                             (configured.contains(id) || configured.isEmpty)
                         ? () => Navigator.pop(ctx, id)
                         : null,

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AndVPN app family</title>
+<meta name="claude:search" content="Design preview of the AndVPN app on Android, iPhone, Windows and Mac, side by side. Switch between ready, connecting, connected and the connection type list, in light or dark, and compare what changes in each app. An interactive mock-up of a VPN app.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070d1b);--ink:light-dark(#0b1220,#f3f6fc);--soft:light-dark(#475569,#aebbd0);--rule:light-dark(#d5dce8,#26334b);--blue:light-dark(#1d4ed8,#8fb4ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.band>*{max-width:1240px;margin-inline:auto}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;letter-spacing:-.03em;margin-block:0 12px;font-weight:800;text-wrap:balance}
+h2{font-size:28px;line-height:1.15;letter-spacing:-.02em;margin-block:0 16px}
+.lead{color:var(--soft);padding-right:max(0px,calc(100% - 62ch));margin-block:0}
+.stage{background:linear-gradient(135deg,#0a1530,#1d4ed8 140%);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:10px 24px;margin-bottom:28px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:#ffffff1f;border-radius:14px;padding:4px}
+.seg button{font:600 15px Inter,system-ui,sans-serif;color:#fff;background:none;border:0;border-radius:10px;min-height:44px;padding:0 15px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:#0f2a78}
+button:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;align-items:end}
+@media(max-width:1050px){.row{grid-template-columns:repeat(2,minmax(0,320px));justify-content:center}}
+@media(max-width:640px){.row{grid-template-columns:minmax(0,330px)}}
+figure{margin:0}
+figcaption{text-align:center;font-weight:600;margin-top:12px}
+
+/* the app: one set of tokens for every platform */
+.app{--p:#2563eb;--pd:#1d4ed8;--a:#0f172a;--s:#1e293b;--l:#33435c;--f:#f8fafc;--m:#b8c5d6;--ok:#86efac;--w:#fcd34d;background:var(--a);color:var(--f);font-size:14px;line-height:1.35;height:590px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.app.light{--a:#eef2f7;--s:#fff;--l:#c3cede;--f:#0f172a;--m:#475569;--ok:#15803d;--w:#92400e}
+.android,.iphone{border:9px solid #05080f;border-radius:38px;box-shadow:0 24px 50px #0006}
+.iphone{border-radius:46px}
+.windows,.mac{border:1px solid #ffffff40;border-radius:9px;box-shadow:0 24px 50px #0006}
+.mac{border-radius:13px}
+.chrome{display:flex;align-items:center;justify-content:space-between;padding:0 14px;height:32px;flex:none;font-size:13px;font-weight:600}
+.iphone .chrome{padding:4px 20px 0;height:38px}
+.island{width:76px;height:20px;border-radius:12px;background:#000}
+.cam{width:12px;height:12px;border-radius:50%;background:#000}
+.dots{display:flex;gap:7px}.dots i{width:12px;height:12px;border-radius:50%;background:#ff5f57}.dots i+i{background:#febc2e}.dots i+i+i{background:#28c840}
+.win{display:flex;gap:16px}.win svg{width:11px;height:11px}
+.main{padding:8px 16px 0;flex:1;display:flex;flex-direction:column;gap:11px}
+.head{display:flex;align-items:center;gap:8px}
+.head b{font-size:20px;letter-spacing:-.02em;flex:1}
+.ic{width:34px;height:34px;border-radius:10px;border:1px solid var(--l);display:grid;place-items:center;background:var(--s)}
+.ic svg,nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.state{text-align:center;font-weight:700;font-size:17px}
+.hint{text-align:center;color:var(--m);font-size:13px;margin-top:-8px}
+.go{width:132px;height:132px;border-radius:50%;margin:6px auto;display:grid;place-items:center;color:#fff;font-weight:700;font-size:17px;background:linear-gradient(135deg,var(--p),var(--pd));box-shadow:0 0 0 10px #2563eb2e;flex:none}
+.on .go{background:linear-gradient(135deg,#15803d,#166534);box-shadow:0 0 0 10px #22c55e38}
+.busy .go{box-shadow:0 0 0 10px #f59e0b40}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.box{background:var(--s);border:1px solid var(--l);border-radius:12px;padding:8px 11px}
+.box small{display:block;color:var(--m);font-size:13px}
+.box strong{font-size:14px}
+.plan{display:flex;justify-content:space-between;color:var(--ok);font-weight:700}
+.plan span+span{color:var(--f);font-weight:600}
+nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--l);background:var(--s);padding:7px 4px 9px;font-size:13px;font-weight:600;color:var(--m);text-align:center;flex:none}
+nav svg{display:block;margin:0 auto 2px}
+nav span:first-child{color:var(--p)}
+.app:not(.light) nav span:first-child{color:#93c5fd}
+.sheet{position:absolute;inset:auto 0 0;background:var(--s);border-top:1px solid var(--l);border-radius:20px 20px 0 0;padding:14px 16px 16px}
+.shade{position:absolute;inset:0;background:#02081799}
+.sheet h3{margin:0 0 6px;font-size:17px}
+.type{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--l)}
+.type div{flex:1}.type b{display:block;font-size:14px}.type small{color:var(--m);font-size:13px}
+.type i{width:20px;height:20px;border-radius:50%;border:2px solid var(--l);flex:none}
+.type.sel i{border:6px solid var(--p)}
+.note{color:#dbe6ff;margin-top:26px;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:start;padding:11px 14px 11px 0;border-top:1px solid var(--rule);vertical-align:top}
+thead th{border:0;color:var(--soft);font-weight:600}
+td:last-child{font-weight:600}
+@media(max-width:640px){thead{display:none}tr{display:grid;padding-block:10px;border-top:1px solid var(--rule)}th,td{border:0;padding:3px 0}td::before{content:attr(data-l);display:block;color:var(--soft);font-weight:400;font-size:13px}}
+</style>
+</head>
+<body>
+<section class="band">
+<h1>One AndVPN, on every device</h1>
+<p class="lead">The proposed screens for Android, iPhone, Windows and Mac. They share the same layout, words, colours and connect button. Linux looks like Windows. Only the window frame and the phone’s own status bar differ.</p>
+</section>
+<section class="band stage">
+<div class="bar">
+<div class="seg" id="states" role="group" aria-label="Screen"></div>
+<div class="seg" id="modes" role="group" aria-label="App colours"></div>
+</div>
+<div class="row" id="apps"></div>
+<p class="note">Sample names and numbers. Which types appear depends on what has passed a real phone test.</p>
+</section>
+<section class="band">
+<h2>What changes from today</h2>
+<table><thead><tr><th>Part</th><th>Phone app today</th><th>Desktop app today</th><th>Everywhere</th></tr></thead><tbody id="diff"></tbody></table>
+</section>
+<script>
+{
+const $=i=>document.getElementById(i);
+const states=[['ready','Ready'],['busy','Connecting'],['on','Connected'],['pick','Choose a type']],modes=[['dark','Dark'],['light','Light']];
+let state='on',mode='dark';
+const svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const scan=svg('<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/>'),
+plus=svg('<path d="M12 5v14M5 12h14"/>'),
+shield='<svg width="26" height="26" viewBox="0 0 256 256" aria-hidden="true"><path d="M128 16L32 64v56c0 60 41 111 96 120 55-9 96-60 96-120V64z" fill="#2563eb"/></svg>',
+tabs=[['Connect','<path d="M12 3l7 3v6c0 4.500-3 7.500-7 9-4-1.500-7-4.500-7-9V6z"/>'],['Profiles','<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'],['Servers','<rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/>'],['Settings','<path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/>']];
+const chrome={
+android:'<span>9:41</span><i class="cam"></i><span>86%</span>',
+iphone:'<span>9:41</span><i class="island"></i><span>86%</span>',
+windows:'<span>AndVPN</span><span class="win"><svg viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor"/></svg><svg viewBox="0 0 10 10"><path d="M.5.5h9v9h-9z" fill="none" stroke="currentColor"/></svg><svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor"/></svg></span>',
+mac:'<span class="dots"><i></i><i></i><i></i></span>'};
+const names={android:'Android',iphone:'iPhone and iPad',windows:'Windows and Linux',mac:'Mac'};
+const text={ready:['Ready to connect','Press Connect to start','Connect'],busy:['Connecting with V2Ray','This can take up to a minute','Cancel'],on:['Connected with V2Ray','Your traffic is going through AndVPN','Disconnect']};
+const types=[['Automatic','Finds the type that works here',1],['V2Ray','For strict networks'],['WireGuard Plus','Fast, disguised'],['WireGuard','Fast'],['OpenVPN','Widely supported'],['IKEv2','Built into the device'],['OpenConnect','For office networks'],['SoftEther','Another way through']];
+const app=p=>{
+const s=state==='pick'?'ready':state,[a,b,c]=text[s];
+return `<figure><div class="app ${p} ${mode} ${s}"><div class="chrome">${chrome[p]}</div>
+<div class="main"><div class="head">${shield}<b>AndVPN</b><span class="ic">${scan}</span><span class="ic">${plus}</span></div>
+<div class="state">${a}</div><div class="hint">${b}</div><div class="go">${c}</div>
+<div class="pair"><div class="box"><small>Connection</small><strong>Automatic</strong></div><div class="box"><small>Server</small><strong>Singapore</strong></div></div>
+${s==='on'?'<div class="pair"><div class="box"><small>Received</small><strong>46 MB</strong></div><div class="box"><small>Sent</small><strong>5.7 MB</strong></div></div>':''}
+<div class="box plan"><span>29 days left</span><span>Alex’s device</span></div></div>
+<nav>${tabs.map(([n,d])=>`<span>${svg(d)}${n}</span>`).join('')}</nav>
+${state==='pick'?`<div class="shade"></div><div class="sheet"><h3>Connection type</h3>${types.map(([n,d,x])=>`<div class="type ${x?'sel':''}"><div><b>${n}</b><small>${d}</small></div><i></i></div>`).join('')}</div>`:''}
+</div><figcaption>${names[p]}</figcaption></figure>`};
+const seg=(id,list,cur)=>$(id).innerHTML=list.map(([k,n])=>`<button type="button" id="${id}-${k}" data-k="${k}" aria-pressed="${k===cur}">${n}</button>`).join('');
+const draw=()=>{seg('states',states,state);seg('modes',modes,mode);$('apps').innerHTML=Object.keys(names).map(app).join('')};
+$('states').addEventListener('click',e=>{const k=e.target.dataset.k;if(k){state=k;draw();$('states-'+k).focus()}});
+$('modes').addEventListener('click',e=>{const k=e.target.dataset.k;if(k){mode=k;draw();$('modes-'+k).focus()}});
+draw();
+const diff=[['Status line','“Connected”, then developer text (removed in the new build)','“Connected”','“Connected with V2Ray”, then one plain sentence'],
+['While connecting','Spinner, no way to stop (Cancel added in the new build)','Amber pulse','Amber ring and Cancel on the button'],
+['Type and server','Two boxes side by side','Two pills, one above the other','Two boxes side by side'],
+['Name of the choice','Protocol','Protocol, with a READY tag','Connection type, as on the website'],
+['Type names','V2RAY, IPSEC','V2Ray, IKEv2','V2Ray, IKEv2'],
+['Small tags','“Heartbeat active”, DNS','DNS','None on this screen; shown in Settings'],
+['Bottom menu','Icons and words','Words only','The same icons and words'],
+['Green and red','Darker shades','Brighter shades','One set, for light and dark'],
+['Pin on top','Not needed','In the header','Computers only, in Settings']];
+$('diff').innerHTML=diff.map(r=>`<tr><th scope="row">${r[0]}</th><td data-l="Phone app today">${r[1]}</td><td data-l="Desktop app today">${r[2]}</td><td data-l="Everywhere">${r[3]}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>

@@ -43,8 +43,6 @@ class AppLocalizations {
       'homeSessionFail': 'Connect failed',
       'homeVpnPermissionDenied':
           'VPN permission denied — allow the system VPN dialog.',
-      'homeIosNePending':
-          'iOS Packet Tunnel setup is incomplete — Apple entitlement approval and a packet engine are still required. Profiles and Settings still work.',
       'homeHeartbeatOn': 'Heartbeat active',
       'homeTraffic': 'Data usage',
       'homeTrafficStub': 'Counters appear when the tunnel reports traffic.',
@@ -70,7 +68,6 @@ class AppLocalizations {
       'homeProtected': 'Your traffic is going through AndVPN.',
       'homeTapToConnect': 'Tap Connect to start.',
       'homeConnectingHint': 'This can take up to a minute.',
-      'homeIosUnavailable': 'Connecting is not available on iPhone and iPad yet. You can still manage your profiles.',
       'connectCancelled': 'Connection cancelled',
       'errorNoHandshake': 'The server did not answer. Try V2Ray or mobile data. If it keeps failing, contact support.',
       'errorTimedOut': 'No answer in time. Try another protocol or another network.',
@@ -362,8 +359,6 @@ class AppLocalizations {
       'homeSessionOk': '已连接',
       'homeSessionFail': '连接失败',
       'homeVpnPermissionDenied': '未授予 VPN 权限 — 请在系统对话框中允许。',
-      'homeIosNePending':
-          'iOS Packet Tunnel 尚未完成 — 仍需 Apple 批准 Network Extension 权限并接入数据包引擎。配置与设置仍可用。',
       'homeHeartbeatOn': '心跳运行中',
       'homeTraffic': '流量使用',
       'homeTrafficStub': '隧道上报计数后显示流量。',
@@ -388,7 +383,6 @@ class AppLocalizations {
       'homeProtected': '您的网络流量正通过 AndVPN。',
       'homeTapToConnect': '点按“连接”开始。',
       'homeConnectingHint': '最长可能需要一分钟。',
-      'homeIosUnavailable': 'iPhone 和 iPad 暂不支持连接。您仍可管理配置。',
       'connectCancelled': '已取消连接',
       'errorNoHandshake': '服务器没有响应。请尝试 V2Ray 或移动数据。若仍失败，请联系客服。',
       'errorTimedOut': '长时间没有响应。请尝试其他协议或网络。',
@@ -655,8 +649,6 @@ class AppLocalizations {
       'homeSessionFail': 'Échec de connexion',
       'homeVpnPermissionDenied':
           'Permission VPN refusée — acceptez la boîte système.',
-      'homeIosNePending':
-          'Packet Tunnel iOS incomplet — l’approbation Apple Network Extension et un moteur de paquets restent nécessaires. Profils et Réglages restent utilisables.',
       'homeHeartbeatOn': 'Heartbeat actif',
       'homeTraffic': 'Utilisation des données',
       'homeTrafficStub': 'Compteurs visibles quand le tunnel les rapporte.',
@@ -682,7 +674,6 @@ class AppLocalizations {
       'homeProtected': 'Votre trafic passe par AndVPN.',
       'homeTapToConnect': 'Touchez Connecter pour commencer.',
       'homeConnectingHint': 'Cela peut prendre jusqu’à une minute.',
-      'homeIosUnavailable': 'La connexion n’est pas encore disponible sur iPhone et iPad. Vous pouvez toujours gérer vos profils.',
       'connectCancelled': 'Connexion annulée',
       'errorNoHandshake': 'Le serveur n’a pas répondu. Essayez V2Ray ou les données mobiles. Si cela persiste, contactez l’assistance.',
       'errorTimedOut': 'Pas de réponse à temps. Essayez un autre protocole ou réseau.',
@@ -984,7 +975,6 @@ class AppLocalizations {
   String get homeSessionOk => _t('homeSessionOk');
   String get homeSessionFail => _t('homeSessionFail');
   String get homeVpnPermissionDenied => _t('homeVpnPermissionDenied');
-  String get homeIosNePending => _t('homeIosNePending');
   String get homeHeartbeatOn => _t('homeHeartbeatOn');
   String get homeTraffic => _t('homeTraffic');
   String get homeTrafficStub => _t('homeTrafficStub');
@@ -1010,7 +1000,6 @@ class AppLocalizations {
   String get homeProtected => _t('homeProtected');
   String get homeTapToConnect => _t('homeTapToConnect');
   String get homeConnectingHint => _t('homeConnectingHint');
-  String get homeIosUnavailable => _t('homeIosUnavailable');
   String get connectCancelled => _t('connectCancelled');
   String get errorNoHandshake => _t('errorNoHandshake');
   String get errorTimedOut => _t('errorTimedOut');

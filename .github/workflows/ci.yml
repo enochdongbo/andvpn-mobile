@@ -3,9 +3,13 @@ name: ci
 
 on:
   push:
-    branches: [main]
+    branches: [main, "feat/**", "fix/**"]
   pull_request:
     branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   flutter-test:
@@ -30,6 +34,10 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.x"
+          cache-dependency-path: ios/TunnelEngine/Sources/WireGuardKitGo/go.sum
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: "3.50.1"
@@ -38,4 +46,4 @@ jobs:
       - name: Pub get
         run: flutter pub get
       - name: Build iOS app and Packet Tunnel extension
-        run: flutter build ios --no-codesign --dart-define=ANDVPN_APP_VERSION=0.2.7
+        run: flutter build ios --no-codesign

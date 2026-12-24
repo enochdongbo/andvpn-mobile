@@ -1,7 +1,5 @@
 import 'dart:async';
-import 'dart:io' show Platform;
 
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../../api/andvpn_api_client.dart';
@@ -231,10 +229,7 @@ class _HomePageState extends State<HomePage> {
     } catch (_) {/* keep last */}
   }
 
-  bool get _isIos => !kIsWeb && Platform.isIOS;
-
   String _statusHint(AppLocalizations t, bool connected) {
-    if (_isIos) return t.homeIosUnavailable;
     if (connected) return t.homeProtected;
     return _busy ? t.homeConnectingHint : t.homeTapToConnect;
   }
@@ -610,7 +605,7 @@ class _HomePageState extends State<HomePage> {
       ScaffoldMessenger.of(this.context).showSnackBar(
         SnackBar(
           content: Text(
-            _isIos ? t.homeIosNePending : t.homeVpnPermissionDenied,
+            t.homeVpnPermissionDenied,
           ),
         ),
       );

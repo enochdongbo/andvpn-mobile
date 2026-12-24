@@ -5,7 +5,7 @@ import UIKit
 
 /// MethodChannel bridge for iOS VPN manager and tunnel lifecycle.
 ///
-/// Does **not** claim Network Extension entitlement approval or App Store readiness.
+/// WireGuard and V2Ray run in the Packet Tunnel extension, IKEv2 in iOS itself.
 /// See `docs/APPLE_NETWORK_EXTENSION.md`, `docs/IOS_XCODE_SETUP.md`, and
 /// `ios/PacketTunnelStub/`.
 enum VpnMethodChannel {
@@ -38,25 +38,33 @@ enum VpnMethodChannel {
           )
           return
         }
-        Self.loadOrCreateManager(
-          providerConfiguration: Self.providerConfiguration(from: args)
-        ) { manager, error in
-          guard let manager, error == nil else {
-            Self.respond(
-              result,
-              FlutterError(
-                code: "vpn_manager_setup_failed",
-                message: error?.localizedDescription ?? "Could not configure the VPN manager.",
-                details: nil
-              )
-            )
-            return
+        if (args["protocol"] as? String)?.uppercased() == "IPSEC" {
+          Self.stopPacketTunnel {
+            Ikev2Vpn.prepare(config: args["config"] as? String ?? "") { error in
+              DispatchQueue.main.async {
+                if let error {
+                  result(Self.startError(error))
+                } else {
+                  Self.startTunnel(Ikev2Vpn.connection, options: nil, result: result)
+                }
+              }
+            }
           }
+          return
+        }
+        Ikev2Vpn.connection.stopVPNTunnel()
+        Self.loadOrCreateManager { manager, error in
           DispatchQueue.main.async {
-            Self.startTunnel(manager, result: result)
+            guard let manager, error == nil else {
+              result(Self.startError(error))
+              return
+            }
+            Self.startTunnel(
+              manager.connection, options: Self.startOptions(from: args), result: result)
           }
         }
       case "stopTunnel":
+        Ikev2Vpn.connection.stopVPNTunnel()
         Self.loadManager { manager, error in
           if let error {
             Self.respond(
@@ -77,6 +85,10 @@ enum VpnMethodChannel {
           Self.respond(result, Self.statusPayload(for: manager.connection))
         }
       case "tunnelStatus":
+        if [.connected, .connecting, .reasserting].contains(Ikev2Vpn.connection.status) {
+          result(Self.statusPayload(for: Ikev2Vpn.connection))
+          return
+        }
         Self.loadManager { manager, error in
           if let error {
             Self.respond(
@@ -102,14 +114,9 @@ enum VpnMethodChannel {
       case "getDataDir":
         result(Self.applicationSupportPath())
       case "getTrafficStats":
-        // The provider has no packet engine, so no tunnel counters are available.
-        result([
-          "rxBytes": 0,
-          "txBytes": 0,
-          "rxRateBps": 0,
-          "txRateBps": 0,
-          "available": false,
-        ])
+        Self.loadManager { manager, _ in
+          Self.trafficStats(manager, result: result)
+        }
       case "openExternal":
         guard
           let args = call.arguments as? [String: Any],
@@ -131,7 +138,6 @@ enum VpnMethodChannel {
   }
 
   static func loadOrCreateManager(
-    providerConfiguration: [String: Any]? = nil,
     completion: @escaping (NETunnelProviderManager?, Error?) -> Void
   ) {
     NETunnelProviderManager.loadAllFromPreferences { managers, error in
@@ -144,9 +150,8 @@ enum VpnMethodChannel {
         ?? NETunnelProviderProtocol()
       proto.providerBundleIdentifier = providerBundleId
       proto.serverAddress = "AndVPN"
-      if let providerConfiguration {
-        proto.providerConfiguration = providerConfiguration
-      }
+      // Nothing about the profile is saved here; see startOptions.
+      proto.providerConfiguration = nil
       manager.protocolConfiguration = proto
       manager.localizedDescription = "AndVPN"
       manager.isEnabled = true
@@ -183,31 +188,57 @@ enum VpnMethodChannel {
       .providerBundleIdentifier == providerBundleId
   }
 
-  private static func providerConfiguration(from args: [String: Any]) -> [String: Any] {
-    var configuration: [String: Any] = [:]
-    if let dnsServer = args["dnsServer"] as? String {
-      configuration["dnsServer"] = dnsServer
+  /// The profile goes to the extension with the start request only.
+  private static func startOptions(from args: [String: Any]) -> [String: NSObject] {
+    var options: [String: NSObject] = [:]
+    for key in ["protocol", "config", "xrayConfig", "endpoint", "dnsServer"] {
+      if let value = args[key] as? String { options[key] = value as NSString }
     }
-    if let enforceRoutes = args["enforceRoutes"] as? Bool {
-      configuration["enforceRoutes"] = enforceRoutes
+    if let port = args["port"] as? Int { options["port"] = port as NSNumber }
+    return options
+  }
+
+  private static func startError(_ error: Error?) -> FlutterError {
+    FlutterError(
+      code: "vpn_start_failed",
+      message: error?.localizedDescription ?? "Could not configure the VPN manager.",
+      details: nil)
+  }
+
+  private static func stopPacketTunnel(_ done: @escaping () -> Void) {
+    loadManager { manager, _ in
+      manager?.connection.stopVPNTunnel()
+      done()
     }
-    if let protocolName = args["protocol"] as? String {
-      configuration["protocol"] = protocolName
+  }
+
+  private static func trafficStats(
+    _ manager: NETunnelProviderManager?, result: @escaping FlutterResult
+  ) {
+    guard let session = manager?.connection as? NETunnelProviderSession,
+      session.status == .connected
+    else {
+      respond(result, ["available": false])
+      return
     }
-    if let endpoint = args["endpoint"] as? String {
-      configuration["endpoint"] = endpoint
+    do {
+      try session.sendProviderMessage(Data("traffic".utf8)) { data in
+        let stats =
+          data.flatMap { try? JSONSerialization.jsonObject(with: $0) } as? [String: Any]
+        respond(
+          result,
+          stats.map { $0.merging(["available": true]) { old, _ in old } } ?? ["available": false])
+      }
+    } catch {
+      respond(result, ["available": false])
     }
-    if let port = args["port"] as? Int {
-      configuration["port"] = port
-    }
-    return configuration
   }
 
   private static func startTunnel(
-    _ manager: NETunnelProviderManager,
+    _ connection: NEVPNConnection,
+    options: [String: NSObject]?,
     result: @escaping FlutterResult
   ) {
-    let connection = manager.connection
     var observer: NSObjectProtocol?
     var timeout: DispatchWorkItem?
     var completed = false
@@ -222,11 +253,6 @@ enum VpnMethodChannel {
       DispatchQueue.main.async { result(value) }
     }
 
-    if connection.status == .connected {
-      finish(statusPayload(for: connection))
-      return
-    }
-
     observer = NotificationCenter.default.addObserver(
       forName: .NEVPNStatusDidChange,
       object: connection,
@@ -238,10 +264,16 @@ enum VpnMethodChannel {
       case .disconnected, .invalid:
         var payload = statusPayload(for: connection)
         payload["state"] = "failed"
-        if payload["message"] == nil {
-          payload["message"] = "Packet Tunnel stopped before connecting."
+        payload["message"] = "The connection stopped before it was ready."
+        // iOS 16 and later can say why.
+        if #available(iOS 16.0, *) {
+          connection.fetchLastDisconnectError { error in
+            if let error { payload["message"] = error.localizedDescription }
+            finish(payload)
+          }
+        } else {
+          finish(payload)
         }
-        finish(payload)
       default:
         break
       }
@@ -251,7 +283,7 @@ enum VpnMethodChannel {
       connection.stopVPNTunnel()
       finish([
         "state": "failed",
-        "message": "Timed out waiting for the Packet Tunnel to connect.",
+        "message": "Timed out waiting for the server.",
         "mode": "ne_packet_tunnel",
         "providerBundleId": providerBundleId,
       ])
@@ -260,7 +292,7 @@ enum VpnMethodChannel {
     DispatchQueue.main.asyncAfter(deadline: .now() + 30, execute: timeoutWork)
 
     do {
-      try connection.startVPNTunnel(options: nil)
+      try connection.startVPNTunnel(options: options)
     } catch {
       finish(
         FlutterError(

@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 /// How long a protocol may stay silent before Automatic tries the next one.
 ///
 /// A blocked network does not refuse OpenVPN, it just never answers, and the
@@ -13,6 +15,14 @@ const Duration kConnectLimit = Duration(seconds: 75);
 /// pass a restricted network come first.
 const _autoOrder = ['V2RAY', 'OPENVPN', 'WIREGUARD', 'IPSEC'];
 
+/// Whether this build has an engine for the type.
+bool hasEngine(String id, {bool? isIos}) {
+  const android = {'V2RAY', 'OPENVPN', 'WIREGUARD', 'IPSEC'};
+  const ios = {'V2RAY', 'WIREGUARD', 'IPSEC'};
+  final engines = (isIos ?? Platform.isIOS) ? ios : android;
+  return engines.contains(id.trim().toUpperCase());
+}
+
 /// The next type in this profile to try, or null when all have had a turn.
 String? nextAutoProtocol({
   required List<String> configuredProtocols,
@@ -22,7 +32,9 @@ String? nextAutoProtocol({
       configuredProtocols.map((id) => id.trim().toUpperCase()).toSet();
   final done = tried.map((id) => id.trim().toUpperCase()).toSet();
   for (final id in _autoOrder) {
-    if (configured.contains(id) && !done.contains(id)) return id;
+    if (configured.contains(id) && !done.contains(id) && hasEngine(id)) {
+      return id;
+    }
   }
   return null;
 }
