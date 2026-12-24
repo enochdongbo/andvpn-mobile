@@ -66,6 +66,11 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
+            // The connection engines are called from native code by name.
+            // Shrinking would rename them and break only the released app, so
+            // release keeps the same Java code as the tested debug build.
+            isMinifyEnabled = false
+            isShrinkResources = false
         }
     }
 }

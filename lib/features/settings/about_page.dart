@@ -34,7 +34,7 @@ class AboutPage extends StatelessWidget {
       case UpdatePhase.upToDate:
         msg = t.updateUpToDate;
       case UpdatePhase.error:
-        msg = '${t.updateFailed} ${updates.lastError ?? ''}'.trim();
+        msg = t.updateFailed;
       case UpdatePhase.checking:
       case UpdatePhase.idle:
         msg = t.updateChecking;

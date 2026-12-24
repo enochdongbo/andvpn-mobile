@@ -331,7 +331,7 @@ class AppLocalizations {
       'updateInstallPermission':
           'Allow AndVPN to install apps in Settings, then tap update again.',
       'updateInstallerOpened': 'Confirm the update in Android’s installer.',
-      'updateInstallFailed': 'Could not install update: {error}',
+      'updateInstallFailed': 'Could not install the update. Check your internet and try again.',
       'languageSystem': 'System default',
       'languageHint': 'The language of this app.',
       'appearanceSystem': 'System',
@@ -625,7 +625,7 @@ class AppLocalizations {
       'updateDownloadingProgress': '正在下载更新：{progress}%',
       'updateInstallPermission': '请在设置中允许 AndVPN 安装应用，然后再次点击更新。',
       'updateInstallerOpened': '请在 Android 安装程序中确认更新。',
-      'updateInstallFailed': '无法安装更新：{error}',
+      'updateInstallFailed': '无法安装更新。请检查网络后重试。',
       'languageSystem': '跟随系统',
       'languageHint': '本应用的语言。',
       'appearanceSystem': '系统',
@@ -951,7 +951,7 @@ class AppLocalizations {
           'Autorisez AndVPN à installer des applications dans les paramètres, puis touchez à nouveau la mise à jour.',
       'updateInstallerOpened':
           'Confirmez la mise à jour dans l’installateur Android.',
-      'updateInstallFailed': 'Impossible d’installer la mise à jour : {error}',
+      'updateInstallFailed': 'Impossible d’installer la mise à jour. Vérifiez la connexion et réessayez.',
       'languageSystem': 'Système',
       'languageHint': 'La langue de cette application.',
       'appearanceSystem': 'Système',
@@ -1264,8 +1264,7 @@ class AppLocalizations {
 
   String get updateInstallPermission => _t('updateInstallPermission');
   String get updateInstallerOpened => _t('updateInstallerOpened');
-  String updateInstallFailed(String error) =>
-      _t('updateInstallFailed').replaceAll('{error}', error);
+  String get updateInstallFailed => _t('updateInstallFailed');
   String get languageSystem => _t('languageSystem');
   String get languageHint => _t('languageHint');
   String get appearanceSystem => _t('appearanceSystem');

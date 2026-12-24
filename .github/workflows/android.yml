@@ -84,6 +84,12 @@ jobs:
         if: matrix.arch == 'arm64' && !cancelled()
         # The library server sometimes refuses downloads for a minute or two.
         run: cd android && (./gradlew :app:lintDebug || (sleep 180 && ./gradlew :app:lintDebug))
+      - name: Build as released and check it can install as an update
+        if: matrix.arch != 'amd64'
+        run: |
+          flutter build apk --release --split-per-abi --target-platform ${{ matrix.flutter }}
+          if [ "${{ matrix.arch }}" = arm64 ]; then abi=arm64-v8a last=4015; else abi=armeabi-v7a last=3015; fi
+          scripts/check-release-apk.sh build/app/outputs/flutter-apk/app-$abi-release.apk $last
       - name: Allow the emulator to use the processor directly
         if: matrix.arch == 'amd64'
         run: sudo chmod 666 /dev/kvm
