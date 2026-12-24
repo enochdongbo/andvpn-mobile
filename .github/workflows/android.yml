@@ -92,10 +92,15 @@ jobs:
         with:
           api-level: 24
           arch: x86_64
+          # The default emulator is too small to install a test build of this size.
+          cores: 3
+          ram-size: 4096M
+          heap-size: 576M
+          disk-size: 8G
           disable-animations: true
           script: |
             scripts/check-app-starts.sh build/app/outputs/flutter-apk/app-debug.apk android7.png
-            cd android && ./gradlew :app:connectedDebugAndroidTest
+            cd android && timeout 900 ./gradlew :app:connectedDebugAndroidTest
       - uses: actions/upload-artifact@v4
         if: always() && matrix.arch == 'amd64'
         with:

@@ -121,7 +121,7 @@ class EngineRunner(private val vpn: VpnService) {
         while (System.currentTimeMillis() < deadline) {
             if (ready.get()) return true
             val proc = process
-            if (proc != null && !proc.isAlive) return false
+            if (proc != null && !isRunning(proc)) return false
             try {
                 Thread.sleep(50)
             } catch (_: InterruptedException) {
@@ -137,12 +137,18 @@ class EngineRunner(private val vpn: VpnService) {
         ready.set(false)
         if (proc == null) return
         try {
+            // On Android this ends the process at once.
             proc.destroy()
-            if (proc.isAlive) {
-                proc.destroyForcibly()
-            }
         } catch (_: Exception) {
         }
+    }
+
+    /** `Process.isAlive` needs Android 8. */
+    private fun isRunning(proc: Process): Boolean = try {
+        proc.exitValue()
+        false
+    } catch (_: IllegalThreadStateException) {
+        true
     }
 
     private fun watchReady(proc: Process) {
