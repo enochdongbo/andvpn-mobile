@@ -1,5 +1,7 @@
 # AndVPN Mobile
 
+![Preview of andvpn-mobile](docs/preview.webp)
+
 **One Flutter codebase** for **Android + iOS**. Native client only.
 
 > **Native shell + existing web API; no new backend in this repo.**  
