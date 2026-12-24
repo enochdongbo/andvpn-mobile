@@ -34,6 +34,10 @@ jobs:
     # The iPhone OpenVPN, OpenConnect and SoftEther clients against real servers.
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        softether: ["4.38", "4.44"]
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-go@v5
@@ -45,7 +49,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y openvpn ocserv
           sudo systemctl stop ocserv || true
-          docker run -d --name softether --cap-add NET_ADMIN -e SPW=testadmin -p 5555:5555/tcp siomiz/softethervpn:4.38
+          scripts/start-softether-test-server.sh ${{ matrix.softether }}
       - name: Unit and interop tests
         working-directory: ios/TunnelEngine/Sources/WireGuardKitGo
         run: |

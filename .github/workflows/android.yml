@@ -54,8 +54,21 @@ jobs:
         run: flutter pub get
       - name: Build debug APK
         run: flutter build apk --debug --target-platform android-arm64
+      - name: Start a SoftEther server to test against
+        run: |
+          scripts/start-softether-test-server.sh 4.44
+          scripts/prepare-softether-android-test.sh "$RUNNER_TEMP/softether"
       - name: Kotlin unit tests
-        run: cd android && ./gradlew :app:testDebugUnitTest
+        env:
+          SOFTETHER_TEST_DIR: ${{ runner.temp }}/softether
+        run: |
+          cd android && ./gradlew :app:testDebugUnitTest
+          python3 - <<'PY'
+          import glob, re
+          text = open(glob.glob('../build/app/test-results/testDebugUnitTest/*SoftEtherServerTest.xml')[0]).read()
+          print(re.search(r'<testsuite [^>]*>', text).group(0))
+          assert 'skipped="0"' in text, 'the SoftEther server test did not run'
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: andvpn-debug-arm64
