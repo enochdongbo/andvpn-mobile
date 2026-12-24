@@ -12,6 +12,9 @@ const _protocolOrder = [
   'SOFTETHER',
 ];
 
+/// Returned by the picker when the person chooses Automatic.
+const automaticChoice = 'AUTO';
+
 /// Protocols no build of this app has an engine for.
 const _noEngine = {'OPENCONNECT', 'SOFTETHER'};
 
@@ -37,6 +40,7 @@ Color _accent(String id) {
 Future<String?> showProtocolPickerSheet(
   BuildContext context, {
   required AndVpnConfig profile,
+  bool automatic = false,
 }) {
   final configured = profile.protocolIds.map((e) => e.toUpperCase()).toSet();
   final selected = profile.activeProtocol.trim().toUpperCase();
@@ -64,6 +68,17 @@ Future<String?> showProtocolPickerSheet(
                       ),
                 ),
                 const SizedBox(height: 8),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.autorenew),
+                  title: Text(t.protocolAuto),
+                  subtitle: Text(t.protocolAutoHint),
+                  trailing: automatic
+                      ? Icon(Icons.check,
+                          color: Theme.of(ctx).colorScheme.primary)
+                      : null,
+                  onTap: () => Navigator.pop(ctx, automaticChoice),
+                ),
                 for (final id in _protocolOrder)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
@@ -83,7 +98,7 @@ Future<String?> showProtocolPickerSheet(
                               ? t.protocolConfigured
                               : t.protocolPlanned,
                     ),
-                    trailing: selected == id
+                    trailing: !automatic && selected == id
                         ? Icon(Icons.check,
                             color: Theme.of(ctx).colorScheme.primary)
                         : null,

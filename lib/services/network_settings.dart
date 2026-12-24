@@ -201,12 +201,16 @@ class TunnelPrefs {
     required this.enforceRoutes,
     required this.includeAllNetworks,
     required this.includeLocalNetworks,
+    this.autoSwitch = true,
   });
 
   final bool killSwitch;
   final bool enforceRoutes;
   final bool includeAllNetworks;
   final bool includeLocalNetworks;
+
+  /// Try the profile's other connection types when one gets no answer.
+  final bool autoSwitch;
 
   factory TunnelPrefs.defaults() => const TunnelPrefs(
         killSwitch: false,
@@ -223,6 +227,7 @@ class TunnelPrefs {
           json['includeAllNetworks'] as bool? ?? fallback.includeAllNetworks,
       includeLocalNetworks: json['includeLocalNetworks'] as bool? ??
           fallback.includeLocalNetworks,
+      autoSwitch: json['autoSwitch'] as bool? ?? fallback.autoSwitch,
     );
   }
 
@@ -231,6 +236,7 @@ class TunnelPrefs {
         'enforceRoutes': enforceRoutes,
         'includeAllNetworks': includeAllNetworks,
         'includeLocalNetworks': includeLocalNetworks,
+        'autoSwitch': autoSwitch,
       };
 
   TunnelPrefs copyWith({
@@ -238,12 +244,14 @@ class TunnelPrefs {
     bool? enforceRoutes,
     bool? includeAllNetworks,
     bool? includeLocalNetworks,
+    bool? autoSwitch,
   }) =>
       TunnelPrefs(
         killSwitch: killSwitch ?? this.killSwitch,
         enforceRoutes: enforceRoutes ?? this.enforceRoutes,
         includeAllNetworks: includeAllNetworks ?? this.includeAllNetworks,
         includeLocalNetworks: includeLocalNetworks ?? this.includeLocalNetworks,
+        autoSwitch: autoSwitch ?? this.autoSwitch,
       );
 }
 

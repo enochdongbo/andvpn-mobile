@@ -206,4 +206,30 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsNothing);
     await _close(tester);
   });
+
+  testWidgets('Automatic tries each type in turn until one answers', (
+    tester,
+  ) async {
+    final network = _Network({
+      'OPENVPN': _failed('unreachable'),
+      'V2RAY': _failed('unreachable'),
+      'WIREGUARD': _connected,
+    });
+    final store = await _tapConnect(
+      tester,
+      network,
+      protocols: const ['OPENVPN', 'WIREGUARD', 'V2RAY'],
+    );
+    await tester.pump(const Duration(seconds: 1));
+    expect(network.log, [
+      'try OPENVPN',
+      'stop OPENVPN',
+      'try V2RAY',
+      'stop V2RAY',
+      'try WIREGUARD',
+    ]);
+    expect(store.active!.activeProtocol, 'WIREGUARD');
+    expect(find.text('Connected · WireGuard'), findsOneWidget);
+    await _close(tester);
+  });
 }

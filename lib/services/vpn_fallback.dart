@@ -1,4 +1,4 @@
-/// How long a protocol may stay silent before the app tries V2Ray instead.
+/// How long a protocol may stay silent before Automatic tries the next one.
 ///
 /// A blocked network does not refuse OpenVPN, it just never answers, and the
 /// native engine alone would wait a full minute. OpenVPN tries its second port
@@ -9,19 +9,27 @@ const Duration kFallbackPatience = Duration(seconds: 20);
 /// minute, so this only catches an engine that never answers at all.
 const Duration kConnectLimit = Duration(seconds: 75);
 
+/// The order Automatic tries after the current choice: the types most likely to
+/// pass a restricted network come first.
+const _autoOrder = ['V2RAY', 'OPENVPN', 'WIREGUARD', 'IPSEC'];
+
+/// The next type in this profile to try, or null when all have had a turn.
+String? nextAutoProtocol({
+  required List<String> configuredProtocols,
+  required Set<String> tried,
+}) {
+  final configured =
+      configuredProtocols.map((id) => id.trim().toUpperCase()).toSet();
+  final done = tried.map((id) => id.trim().toUpperCase()).toSet();
+  for (final id in _autoOrder) {
+    if (configured.contains(id) && !done.contains(id)) return id;
+  }
+  return null;
+}
+
 /// Whether a failure means "this network blocks it", so another protocol may
 /// work. False when the person must act: permission, login or setup problems.
-bool shouldOfferV2RayFallback({
-  required String protocol,
-  required String message,
-  required List<String> configuredProtocols,
-}) {
-  final active = protocol.trim().toUpperCase();
-  if (active.isEmpty || active == 'V2RAY') return false;
-  if (!configuredProtocols.any((id) => id.trim().toUpperCase() == 'V2RAY')) {
-    return false;
-  }
-
+bool isBlockedFailure(String message) {
   final lowerMessage = message.toLowerCase();
   const excludedMessages = [
     'one-time permission',
@@ -39,3 +47,29 @@ bool shouldOfferV2RayFallback({
   ];
   return !excludedMessages.any(lowerMessage.contains);
 }
+
+/// Whether to offer the "Switch to V2Ray" button after a failure.
+bool shouldOfferV2RayFallback({
+  required String protocol,
+  required String message,
+  required List<String> configuredProtocols,
+}) {
+  final active = protocol.trim().toUpperCase();
+  if (active.isEmpty || active == 'V2RAY') return false;
+  if (!configuredProtocols.any((id) => id.trim().toUpperCase() == 'V2RAY')) {
+    return false;
+  }
+  return isBlockedFailure(message);
+}
+
+/// The name people know a connection type by.
+String protocolName(String id) =>
+    const {
+      'V2RAY': 'V2Ray',
+      'OPENVPN': 'OpenVPN',
+      'WIREGUARD': 'WireGuard',
+      'IPSEC': 'IKEv2',
+      'OPENCONNECT': 'OpenConnect',
+      'SOFTETHER': 'SoftEther',
+    }[id.trim().toUpperCase()] ??
+    id;

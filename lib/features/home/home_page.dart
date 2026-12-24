@@ -165,9 +165,26 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _pickProtocol(BuildContext context, AndVpnConfig active) async {
-    final next = await showProtocolPickerSheet(context, profile: active);
-    if (next == null) return;
+    final auto = widget.networkSettings.current.tunnel.autoSwitch;
+    final next = await showProtocolPickerSheet(
+      context,
+      profile: active,
+      automatic: auto,
+    );
+    if (next == null || !mounted) return;
+    final wantAuto = next == automaticChoice;
+    await widget.networkSettings.patch(
+      (s) => s.copyWith(tunnel: s.tunnel.copyWith(autoSwitch: wantAuto)),
+    );
+    if (!mounted) return;
+    setState(() {});
+    if (wantAuto) return;
+    if (next == _protocolOf(active).toUpperCase()) return;
+    final reconnect = _tunnelConnected;
+    if (reconnect) await _onConnect(this.context); // disconnects
+    if (!mounted) return;
     await widget.store.setActiveProtocol(active.deviceId, next);
+    if (reconnect && mounted) await _onConnect(this.context);
   }
 
   Future<void> _pickServer(BuildContext context, AndVpnConfig active) async {
@@ -243,9 +260,12 @@ class _HomePageState extends State<HomePage> {
       builder: (context, _) {
         final active = widget.store.active;
         final blocked = active == null && !connected;
+        final using = active == null ? '' : protocolName(_protocolOf(active));
         final statusLabel = connected
-            ? t.homeConnected
-            : (_busy ? t.homeConnecting : t.homeReady);
+            ? '${t.homeConnected} · $using'
+            : _busy
+                ? '${t.homeConnecting} $using'
+                : t.homeReady;
         final v2rayWithoutDefaultRoute = connected &&
             active != null &&
             _protocolOf(active).toUpperCase() == 'V2RAY' &&
@@ -399,7 +419,9 @@ class _HomePageState extends State<HomePage> {
                                 label: t.connectProtocol,
                                 value: active == null
                                     ? '—'
-                                    : _protocolOf(active),
+                                    : net.tunnel.autoSwitch
+                                        ? '${t.protocolAutoShort} · ${protocolName(_protocolOf(active))}'
+                                        : protocolName(_protocolOf(active)),
                                 onTap: active == null
                                     ? () => widget.onAddProfile?.call(context)
                                     : () => _pickProtocol(context, active),
@@ -527,11 +549,12 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  /// [blockedProtocol] is set when the app switched to V2Ray by itself because
-  /// that protocol got no answer on this network.
+  /// In Automatic, [tried] holds the types that already got no answer and
+  /// [firstChoice] the one to restore if none of them works.
   Future<void> _onConnect(
     BuildContext context, {
-    String? blockedProtocol,
+    Set<String> tried = const {},
+    String? firstChoice,
   }) async {
     final t = AppLocalizations.of(context);
     final active = widget.store.active;
@@ -594,13 +617,15 @@ class _HomePageState extends State<HomePage> {
       return;
     }
 
-    final canSwitch = blockedProtocol == null &&
-        shouldOfferV2RayFallback(
-          protocol: protocol,
-          message: '',
-          configuredProtocols: active.protocolIds,
-        );
-    var switchToV2Ray = false;
+    final triedNow = {...tried, protocol.toUpperCase()};
+    final nextProtocol = widget.networkSettings.current.tunnel.autoSwitch
+        ? nextAutoProtocol(
+            configuredProtocols: active.protocolIds,
+            tried: triedNow,
+          )
+        : null;
+    final canSwitch = nextProtocol != null;
+    var switching = false;
     var cancelled = false;
     final cancel = Completer<VpnStatus>();
     setState(() => _cancelConnect = cancel);
@@ -641,9 +666,9 @@ class _HomePageState extends State<HomePage> {
       ScaffoldMessenger.of(this.context).showSnackBar(
         SnackBar(
           content: Text(
-            blockedProtocol == null
+            firstChoice == null
                 ? t.homeSessionOk
-                : t.connectSwitchedToV2Ray,
+                : t.connectSwitched.replaceAll('{name}', protocolName(protocol)),
           ),
         ),
       );
@@ -659,14 +684,8 @@ class _HomePageState extends State<HomePage> {
       if (!mounted) return;
       final rawMessage = e is StateError ? e.message : e.toString();
       final errorMessage = friendlyConnectError(rawMessage, t);
-      switchToV2Ray = !cancelled &&
-          canSwitch &&
-          shouldOfferV2RayFallback(
-            protocol: protocol,
-            message: rawMessage,
-            configuredProtocols: active.protocolIds,
-          );
-      if (_tunnelConnectAttempted && !switchToV2Ray && !cancelled) {
+      switching = !cancelled && canSwitch && isBlockedFailure(rawMessage);
+      if (_tunnelConnectAttempted && !switching && !cancelled) {
         setState(() {
           _connectFailure = errorMessage;
           _connectFailureDeviceId = active.deviceId;
@@ -679,9 +698,9 @@ class _HomePageState extends State<HomePage> {
           content: Text(
             cancelled
                 ? t.connectCancelled
-                : switchToV2Ray
+                : switching
                     ? t.connectTryingAnotherWay
-                    : blockedProtocol != null
+                    : firstChoice != null
                         ? t.connectAllBlocked
                         : '${t.homeSessionFail}: $errorMessage',
           ),
@@ -690,16 +709,20 @@ class _HomePageState extends State<HomePage> {
     } finally {
       _cancelConnect = null;
       // Stay busy while switching, so a tap cannot start a second connection.
-      if (mounted && !switchToV2Ray) setState(() => _busy = false);
+      if (mounted && !switching) setState(() => _busy = false);
     }
 
-    if (switchToV2Ray) {
-      await widget.store.setActiveProtocol(active.deviceId, 'V2RAY');
+    if (switching) {
+      await widget.store.setActiveProtocol(active.deviceId, nextProtocol!);
       if (!mounted) return;
-      await _onConnect(this.context, blockedProtocol: protocol);
-    } else if (blockedProtocol != null && !_tunnelConnected) {
-      // V2Ray failed too, so the choice was not the problem: put it back.
-      await widget.store.setActiveProtocol(active.deviceId, blockedProtocol);
+      await _onConnect(
+        this.context,
+        tried: triedNow,
+        firstChoice: firstChoice ?? protocol,
+      );
+    } else if (firstChoice != null && !_tunnelConnected) {
+      // Nothing worked, so the choice was not the problem: put it back.
+      await widget.store.setActiveProtocol(active.deviceId, firstChoice);
     }
   }
 

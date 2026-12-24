@@ -76,12 +76,14 @@ class AppLocalizations {
       'errorTimedOut': 'No answer in time. Try another protocol or another network.',
       'errorNotSupported': 'This app cannot use this protocol yet. Please choose another one.',
       'protocolUnsupported': 'Not supported in this app yet',
+      'protocolAuto': 'Automatic',
+      'protocolAutoShort': 'Auto',
+      'protocolAutoHint': 'Tries the next type when one gets no answer',
+      'connectSwitched': 'Connected with {name}. This network blocked your first choice.',
       'connectNoAnswer':
           'No answer on this network',
       'connectTryingAnotherWay':
           'This network is slow to answer. Trying another way…',
-      'connectSwitchedToV2Ray':
-          'Connected with V2Ray. This network blocked your first choice.',
       'connectAllBlocked':
           'Could not connect on this network. Try mobile data or another Wi-Fi.',
       'protocolChoose': 'Choose protocol',
@@ -392,12 +394,14 @@ class AppLocalizations {
       'errorTimedOut': '长时间没有响应。请尝试其他协议或网络。',
       'errorNotSupported': '本应用暂不支持此协议，请选择其他协议。',
       'protocolUnsupported': '本应用暂不支持',
+      'protocolAuto': '自动',
+      'protocolAutoShort': '自动',
+      'protocolAutoHint': '当某种方式没有响应时尝试下一种',
+      'connectSwitched': '已通过 {name} 连接。此网络阻止了您首选的方式。',
       'connectNoAnswer':
           '此网络没有响应',
       'connectTryingAnotherWay':
           '此网络响应较慢，正在尝试其他方式…',
-      'connectSwitchedToV2Ray':
-          '已通过 V2Ray 连接。此网络阻止了您首选的方式。',
       'connectAllBlocked':
           '无法在此网络上连接。请尝试移动数据或其他 Wi-Fi。',
       'protocolChoose': '选择协议',
@@ -684,12 +688,14 @@ class AppLocalizations {
       'errorTimedOut': 'Pas de réponse à temps. Essayez un autre protocole ou réseau.',
       'errorNotSupported': 'Cette application ne prend pas encore en charge ce protocole. Choisissez-en un autre.',
       'protocolUnsupported': 'Pas encore pris en charge',
+      'protocolAuto': 'Automatique',
+      'protocolAutoShort': 'Auto',
+      'protocolAutoHint': 'Essaie le type suivant quand l’un ne répond pas',
+      'connectSwitched': 'Connecté avec {name}. Ce réseau a bloqué votre premier choix.',
       'connectNoAnswer':
           'Aucune réponse sur ce réseau',
       'connectTryingAnotherWay':
           'Ce réseau répond lentement. Essai d’une autre méthode…',
-      'connectSwitchedToV2Ray':
-          'Connecté avec V2Ray. Ce réseau a bloqué votre premier choix.',
       'connectAllBlocked':
           'Connexion impossible sur ce réseau. Essayez les données mobiles ou un autre Wi-Fi.',
       'protocolChoose': 'Choisir le protocole',
@@ -1010,9 +1016,12 @@ class AppLocalizations {
   String get errorTimedOut => _t('errorTimedOut');
   String get errorNotSupported => _t('errorNotSupported');
   String get protocolUnsupported => _t('protocolUnsupported');
+  String get protocolAuto => _t('protocolAuto');
+  String get protocolAutoShort => _t('protocolAutoShort');
+  String get protocolAutoHint => _t('protocolAutoHint');
+  String get connectSwitched => _t('connectSwitched');
   String get connectNoAnswer => _t('connectNoAnswer');
   String get connectTryingAnotherWay => _t('connectTryingAnotherWay');
-  String get connectSwitchedToV2Ray => _t('connectSwitchedToV2Ray');
   String get connectAllBlocked => _t('connectAllBlocked');
   String get protocolChoose => _t('protocolChoose');
   String get protocolConfigured => _t('protocolConfigured');
