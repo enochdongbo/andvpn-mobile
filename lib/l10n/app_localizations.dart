@@ -67,6 +67,15 @@ class AppLocalizations {
       'connectPackets': 'Packets',
       'connectPrivacy': 'Privacy Policy',
       'connectSwitchToV2Ray': 'Switch to V2Ray & Connect',
+      'homeProtected': 'Your traffic is going through AndVPN.',
+      'homeTapToConnect': 'Tap Connect to start.',
+      'homeConnectingHint': 'This can take up to a minute.',
+      'homeIosUnavailable': 'Connecting is not available on iPhone and iPad yet. You can still manage your profiles.',
+      'connectCancelled': 'Connection cancelled',
+      'errorNoHandshake': 'The server did not answer. Try V2Ray or mobile data. If it keeps failing, contact support.',
+      'errorTimedOut': 'No answer in time. Try another protocol or another network.',
+      'errorNotSupported': 'This app cannot use this protocol yet. Please choose another one.',
+      'protocolUnsupported': 'Not supported in this app yet',
       'connectNoAnswer':
           'No answer on this network',
       'connectTryingAnotherWay':
@@ -329,12 +338,6 @@ class AppLocalizations {
       'appearanceLight': 'Light',
       'appearanceDark': 'Dark',
       'appearanceHint': 'Theme is separate from language (same as desktop).',
-      'stubVpn':
-          'Android: TUN + packet loop; default route when Enforce routes + engine. iOS: NE stub — entitlement required.',
-      'stubVpnAndroid':
-          'TUN + packet loop ready. Default route only when Enforce routes + engine are on.',
-      'stubVpnIos':
-          'Packet Tunnel is wired but remains inactive until Apple approves the Network Extension entitlement and a packet engine is added.',
     },
     'zh': {
       'appName': 'AndVPN',
@@ -380,6 +383,15 @@ class AppLocalizations {
       'connectPackets': '数据包',
       'connectPrivacy': '隐私政策',
       'connectSwitchToV2Ray': '切换到 V2Ray 并连接',
+      'homeProtected': '您的网络流量正通过 AndVPN。',
+      'homeTapToConnect': '点按“连接”开始。',
+      'homeConnectingHint': '最长可能需要一分钟。',
+      'homeIosUnavailable': 'iPhone 和 iPad 暂不支持连接。您仍可管理配置。',
+      'connectCancelled': '已取消连接',
+      'errorNoHandshake': '服务器没有响应。请尝试 V2Ray 或移动数据。若仍失败，请联系客服。',
+      'errorTimedOut': '长时间没有响应。请尝试其他协议或网络。',
+      'errorNotSupported': '本应用暂不支持此协议，请选择其他协议。',
+      'protocolUnsupported': '本应用暂不支持',
       'connectNoAnswer':
           '此网络没有响应',
       'connectTryingAnotherWay':
@@ -614,10 +626,6 @@ class AppLocalizations {
       'appearanceLight': '浅色',
       'appearanceDark': '深色',
       'appearanceHint': '外观与语言分开设置（与桌面一致）。',
-      'stubVpn': 'Android：TUN + 包循环；强制路由+引擎时默认路由。iOS：NE 占位 — 需 entitlement。',
-      'stubVpnAndroid': 'TUN + 包循环已就绪。仅在强制路由+引擎开启时添加默认路由。',
-      'stubVpnIos':
-          'Packet Tunnel 已接入但尚未启用 — 仍需 Apple 批准 Network Extension 权限并接入数据包引擎。',
     },
     'fr': {
       'appName': 'AndVPN',
@@ -667,6 +675,15 @@ class AppLocalizations {
       'connectPackets': 'Paquets',
       'connectPrivacy': 'Politique de confidentialité',
       'connectSwitchToV2Ray': 'Passer à V2Ray et connecter',
+      'homeProtected': 'Votre trafic passe par AndVPN.',
+      'homeTapToConnect': 'Touchez Connecter pour commencer.',
+      'homeConnectingHint': 'Cela peut prendre jusqu’à une minute.',
+      'homeIosUnavailable': 'La connexion n’est pas encore disponible sur iPhone et iPad. Vous pouvez toujours gérer vos profils.',
+      'connectCancelled': 'Connexion annulée',
+      'errorNoHandshake': 'Le serveur n’a pas répondu. Essayez V2Ray ou les données mobiles. Si cela persiste, contactez l’assistance.',
+      'errorTimedOut': 'Pas de réponse à temps. Essayez un autre protocole ou réseau.',
+      'errorNotSupported': 'Cette application ne prend pas encore en charge ce protocole. Choisissez-en un autre.',
+      'protocolUnsupported': 'Pas encore pris en charge',
       'connectNoAnswer':
           'Aucune réponse sur ce réseau',
       'connectTryingAnotherWay':
@@ -934,12 +951,6 @@ class AppLocalizations {
       'appearanceLight': 'Clair',
       'appearanceDark': 'Sombre',
       'appearanceHint': 'Thème séparé de la langue (comme sur le bureau).',
-      'stubVpn':
-          'Android : TUN + boucle paquets ; route défaut si Enforce + moteur. iOS : stub NE — entitlement requis.',
-      'stubVpnAndroid':
-          'TUN + boucle paquets prêts. Route défaut seulement si Enforce + moteur sont actifs.',
-      'stubVpnIos':
-          'Packet Tunnel est câblé mais reste inactif sans approbation Apple Network Extension et moteur de paquets.',
     },
   };
 
@@ -990,6 +1001,15 @@ class AppLocalizations {
   String get connectPackets => _t('connectPackets');
   String get connectPrivacy => _t('connectPrivacy');
   String get connectSwitchToV2Ray => _t('connectSwitchToV2Ray');
+  String get homeProtected => _t('homeProtected');
+  String get homeTapToConnect => _t('homeTapToConnect');
+  String get homeConnectingHint => _t('homeConnectingHint');
+  String get homeIosUnavailable => _t('homeIosUnavailable');
+  String get connectCancelled => _t('connectCancelled');
+  String get errorNoHandshake => _t('errorNoHandshake');
+  String get errorTimedOut => _t('errorTimedOut');
+  String get errorNotSupported => _t('errorNotSupported');
+  String get protocolUnsupported => _t('protocolUnsupported');
   String get connectNoAnswer => _t('connectNoAnswer');
   String get connectTryingAnotherWay => _t('connectTryingAnotherWay');
   String get connectSwitchedToV2Ray => _t('connectSwitchedToV2Ray');
@@ -1237,9 +1257,6 @@ class AppLocalizations {
   String get appearanceLight => _t('appearanceLight');
   String get appearanceDark => _t('appearanceDark');
   String get appearanceHint => _t('appearanceHint');
-  String get stubVpn => _t('stubVpn');
-  String get stubVpnAndroid => _t('stubVpnAndroid');
-  String get stubVpnIos => _t('stubVpnIos');
 }
 
 class _AppLocalizationsDelegate

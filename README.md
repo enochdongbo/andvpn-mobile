@@ -50,9 +50,23 @@ D:\Tools\flutter_3.50.1\flutter\bin\flutter run -d android
 D:\Tools\flutter_3.50.1\flutter\bin\flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64,android-x64 --dart-define=ANDVPN_APP_VERSION=0.2.10
 ```
 
-Full distribution notes: [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md) · release notes: [`docs/RELEASE_NOTES_0.2.10.md`](docs/RELEASE_NOTES_0.2.10.md)
+Full distribution notes: [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md) · release notes: [`docs/RELEASE_NOTES_0.3.0.md`](docs/RELEASE_NOTES_0.3.0.md)
 
-## Status (0.2.10)
+## Connection types (0.3.0)
+
+| Type | Android | iPhone / iPad |
+|---|---|---|
+| V2Ray | Works | Not yet |
+| OpenVPN | Works on some networks | Not yet |
+| WireGuard | Built in; reports connected only after the server answers | Not yet |
+| IKEv2 | Built in (Android 11+), not yet tested against a server | Not yet |
+| OpenConnect | Not supported | Not yet |
+| SoftEther | Not supported | Not yet |
+
+iOS connections need an Apple Developer account, the Network Extension
+capability and a packet engine in the extension.
+
+## Status (0.3.0)
 
 - [x] Brand tokens + mark aligned with desktop
 - [x] Connect / Profiles / Settings + en/zh/fr

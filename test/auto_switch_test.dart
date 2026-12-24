@@ -183,4 +183,27 @@ void main() {
     expect(network.log, ['try OPENVPN']);
     await _close(tester);
   });
+
+  testWidgets('an engine that never answers does not spin for ever', (
+    tester,
+  ) async {
+    final network = _Network({'OPENVPN': null});
+    await _tapConnect(tester, network, protocols: const ['OPENVPN']);
+    await tester.pump(const Duration(seconds: 76));
+    await tester.pump();
+    expect(network.log, ['try OPENVPN', 'stop OPENVPN']);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    await _close(tester);
+  });
+
+  testWidgets('Cancel stops a connection that is being made', (tester) async {
+    final network = _Network({'OPENVPN': null});
+    await _tapConnect(tester, network, protocols: const ['OPENVPN']);
+    await tester.tap(find.text('Cancel'));
+    await tester.pump();
+    await tester.pump();
+    expect(network.log, ['try OPENVPN', 'stop OPENVPN']);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    await _close(tester);
+  });
 }

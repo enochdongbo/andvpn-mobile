@@ -13,6 +13,7 @@ import '../../services/network_settings.dart';
 import '../../services/profile_store.dart';
 import '../../services/session_heartbeat.dart';
 import '../../services/traffic_format.dart';
+import '../../services/vpn_errors.dart';
 import '../../services/vpn_fallback.dart';
 import '../../theme/andvpn_theme.dart';
 import '../../vpn/vpn_engine.dart';
@@ -60,6 +61,9 @@ class _HomePageState extends State<HomePage> {
   String? _connectFailureProtocol;
   String? _connectFailureServerId;
   bool _tunnelConnectAttempted = false;
+
+  /// Completed by the Cancel button while a connection is being made.
+  Completer<VpnStatus>? _cancelConnect;
   TrafficStats _traffic = TrafficStats.zero;
   Timer? _trafficTimer;
   Timer? _durationTimer;
@@ -75,6 +79,7 @@ class _HomePageState extends State<HomePage> {
 
   @override
   void dispose() {
+    _cancel(); // releases the connect time limit if one is still running
     _sessionGeneration++;
     if (widget.store.onForceDisconnect == _forceDisconnect) {
       widget.store.onForceDisconnect = null;
@@ -211,10 +216,19 @@ class _HomePageState extends State<HomePage> {
 
   bool get _isIos => !kIsWeb && Platform.isIOS;
 
-  String _tunnelFootnote(AppLocalizations t) {
-    if (_isIos) return t.stubVpnIos;
-    if (!kIsWeb && Platform.isAndroid) return t.stubVpnAndroid;
-    return t.stubVpn;
+  String _statusHint(AppLocalizations t, bool connected) {
+    if (_isIos) return t.homeIosUnavailable;
+    if (connected) return t.homeProtected;
+    return _busy ? t.homeConnectingHint : t.homeTapToConnect;
+  }
+
+  void _cancel() {
+    final cancel = _cancelConnect;
+    if (cancel != null && !cancel.isCompleted) {
+      cancel.complete(
+        const VpnStatus(state: VpnConnState.disconnected),
+      );
+    }
   }
 
   @override
@@ -240,7 +254,7 @@ class _HomePageState extends State<HomePage> {
             ? t.homeConnectedNoDefaultRoute
             : active == null && !connected
                 ? t.homeImportHint
-                : _tunnelFootnote(t);
+                : _statusHint(t, connected);
 
         return Scaffold(
           body: SafeArea(
@@ -370,6 +384,13 @@ class _HomePageState extends State<HomePage> {
                                 : () => _onConnect(context),
                           ),
                         ),
+                        if (_busy && _cancelConnect != null)
+                          Center(
+                            child: TextButton(
+                              onPressed: _cancel,
+                              child: Text(t.cancel),
+                            ),
+                          ),
                         const SizedBox(height: 16),
                         Row(
                           children: [
@@ -580,6 +601,9 @@ class _HomePageState extends State<HomePage> {
           configuredProtocols: active.protocolIds,
         );
     var switchToV2Ray = false;
+    var cancelled = false;
+    final cancel = Completer<VpnStatus>();
+    setState(() => _cancelConnect = cancel);
 
     try {
       _tunnelConnectAttempted = true;
@@ -590,12 +614,15 @@ class _HomePageState extends State<HomePage> {
         port: entry?.port ?? 0,
         extras: extras,
       );
-      final status = canSwitch
-          ? await attempt.timeout(
-              kFallbackPatience,
-              onTimeout: () => throw StateError(t.connectNoAnswer),
-            )
-          : await attempt;
+      // Never wait without an end, whatever the native engine does.
+      final status = await Future.any([attempt, cancel.future]).timeout(
+        canSwitch ? kFallbackPatience : kConnectLimit,
+        onTimeout: () => throw StateError(t.connectNoAnswer),
+      );
+      if (cancel.isCompleted) {
+        cancelled = true;
+        throw StateError(t.connectCancelled);
+      }
 
       if (status.state != VpnConnState.connected) {
         throw StateError(status.message ?? 'Native tunnel not connected');
@@ -630,14 +657,16 @@ class _HomePageState extends State<HomePage> {
         await widget.vpn.disconnect(protocol: protocol);
       } catch (_) {/* best-effort */}
       if (!mounted) return;
-      final errorMessage = e is StateError ? e.message : e.toString();
-      switchToV2Ray = canSwitch &&
+      final rawMessage = e is StateError ? e.message : e.toString();
+      final errorMessage = friendlyConnectError(rawMessage, t);
+      switchToV2Ray = !cancelled &&
+          canSwitch &&
           shouldOfferV2RayFallback(
             protocol: protocol,
-            message: errorMessage,
+            message: rawMessage,
             configuredProtocols: active.protocolIds,
           );
-      if (_tunnelConnectAttempted && !switchToV2Ray) {
+      if (_tunnelConnectAttempted && !switchToV2Ray && !cancelled) {
         setState(() {
           _connectFailure = errorMessage;
           _connectFailureDeviceId = active.deviceId;
@@ -648,15 +677,18 @@ class _HomePageState extends State<HomePage> {
       ScaffoldMessenger.of(this.context).showSnackBar(
         SnackBar(
           content: Text(
-            switchToV2Ray
-                ? t.connectTryingAnotherWay
-                : blockedProtocol != null
-                    ? t.connectAllBlocked
-                    : '${t.homeSessionFail}: $errorMessage',
+            cancelled
+                ? t.connectCancelled
+                : switchToV2Ray
+                    ? t.connectTryingAnotherWay
+                    : blockedProtocol != null
+                        ? t.connectAllBlocked
+                        : '${t.homeSessionFail}: $errorMessage',
           ),
         ),
       );
     } finally {
+      _cancelConnect = null;
       // Stay busy while switching, so a tap cannot start a second connection.
       if (mounted && !switchToV2Ray) setState(() => _busy = false);
     }

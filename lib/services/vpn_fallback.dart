@@ -5,6 +5,10 @@
 /// after 8 seconds, so both get a turn.
 const Duration kFallbackPatience = Duration(seconds: 20);
 
+/// The longest any single attempt may take. The native OpenVPN engine allows a
+/// minute, so this only catches an engine that never answers at all.
+const Duration kConnectLimit = Duration(seconds: 75);
+
 /// Whether a failure means "this network blocks it", so another protocol may
 /// work. False when the person must act: permission, login or setup problems.
 bool shouldOfferV2RayFallback({

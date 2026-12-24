@@ -1,0 +1,44 @@
+# Compiles the Android app and runs its Kotlin tests. The APK it uploads is for
+# trying changes only: it is signed with a throwaway debug key, not a release.
+name: android
+
+on:
+  push:
+    branches: [main, "feat/**", "fix/**"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      ANDVPN_ANDROID_ARCH: arm64
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.1"
+          channel: stable
+          cache: true
+      - name: Install swig
+        run: sudo apt-get update && sudo apt-get install -y swig
+      - name: Pub get
+        run: flutter pub get
+      - name: Build debug APK
+        run: flutter build apk --debug --target-platform android-arm64
+      - name: Kotlin unit tests
+        run: cd android && ./gradlew :app:testDebugUnitTest
+      - uses: actions/upload-artifact@v4
+        with:
+          name: andvpn-debug-arm64
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 7

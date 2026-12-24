@@ -118,6 +118,10 @@ class AndVpnTunnelService : VpnService() {
             )
         }
 
+        /** Set by the app so a WireGuard handshake wait ends at once. */
+        @Volatile
+        var cancelRequested = false
+
         fun start(
             context: Context,
             protocol: String,
@@ -477,7 +481,7 @@ class AndVpnTunnelService : VpnService() {
             val msg = if (message.isNotBlank()) {
                 message
             } else {
-                "Engine up (${binary?.name}); packet loop; $routeNote."
+                "Connected ($routeNote)"
             }
 
             currentState = "connected"
@@ -564,6 +568,7 @@ class AndVpnTunnelService : VpnService() {
             if (currentState == "failed") {
                 throw IllegalStateException(currentMessage)
             }
+            check(!cancelRequested) { "Connection cancelled" }
             val statistics = backend.getStatistics(tunnel)
             for (peer in statistics.peers()) {
                 val peerStats = statistics.peer(peer) ?: continue
@@ -676,13 +681,7 @@ class AndVpnTunnelService : VpnService() {
             @Suppress("DEPRECATION")
             Notification.Builder(this)
         }
-        val text = when {
-            !up -> "Starting tunnel ($protocol)…"
-            mode == "engine" && protocol.equals("WIREGUARD", ignoreCase = true) ->
-                "WireGuard GoBackend ($protocol)"
-            mode == "engine" -> "TUN + engine + packet loop ($protocol)"
-            else -> "TUN up ($protocol) — engine stub"
-        }
+        val text = if (up) "Connected" else "Connecting…"
         return builder
             .setContentTitle(getString(R.string.tunnel_notification_title))
             .setContentText(text)

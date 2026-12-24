@@ -12,6 +12,9 @@ const _protocolOrder = [
   'SOFTETHER',
 ];
 
+/// Protocols no build of this app has an engine for.
+const _noEngine = {'OPENCONNECT', 'SOFTETHER'};
+
 Color _accent(String id) {
   switch (id.toUpperCase()) {
     case 'WIREGUARD':
@@ -74,16 +77,20 @@ Future<String?> showProtocolPickerSheet(
                     ),
                     title: Text(id),
                     subtitle: Text(
-                      configured.contains(id)
-                          ? t.protocolConfigured
-                          : t.protocolPlanned,
+                      _noEngine.contains(id)
+                          ? t.protocolUnsupported
+                          : configured.contains(id)
+                              ? t.protocolConfigured
+                              : t.protocolPlanned,
                     ),
                     trailing: selected == id
                         ? Icon(Icons.check,
                             color: Theme.of(ctx).colorScheme.primary)
                         : null,
-                    enabled: configured.contains(id) || configured.isEmpty,
-                    onTap: configured.contains(id) || configured.isEmpty
+                    enabled: !_noEngine.contains(id) &&
+                        (configured.contains(id) || configured.isEmpty),
+                    onTap: !_noEngine.contains(id) &&
+                            (configured.contains(id) || configured.isEmpty)
                         ? () => Navigator.pop(ctx, id)
                         : null,
                   ),
