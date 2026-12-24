@@ -147,11 +147,8 @@ class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
     );
     if (raw == null || raw.trim().isEmpty) return;
     try {
-      final cfg =
-          await ProfileImporter(_api).importText(raw, fileName: 'qr-code');
-      await _store.upsert(cfg);
-      await _store.select(cfg.deviceId);
-      _onImported(cfg);
+      final cfg = await ProfileImporter(_api).importText(raw);
+      _onImported(await _store.upsert(cfg));
     } catch (e) {
       _onImportError(e);
     }

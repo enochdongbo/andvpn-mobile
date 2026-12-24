@@ -3,6 +3,7 @@ import 'dart:convert';
 import '../api/andvpn_api_client.dart';
 import '../config/api_config.dart';
 import '../models/andvpn_models.dart';
+import 'vpn_fallback.dart';
 import 'profile_share.dart';
 
 /// Import pasted QR payloads, share URIs, .andvpn JSON, or WG/OpenVPN conf.
@@ -89,15 +90,17 @@ class ProfileImporter {
     final stamp = DateTime.now().millisecondsSinceEpoch.toRadixString(36);
     var label = (fileName ?? '').trim();
     if (label.isNotEmpty) {
-      label = label.replaceAll(RegExp(r'\.(conf|ovpn|andvpn|json)$', caseSensitive: false), '');
+      label = label.replaceAll(
+          RegExp(r'\.(conf|ovpn|andvpn|json)$', caseSensitive: false), '');
     }
-    if (label.isEmpty) label = 'Imported $displayName';
+    if (label.isEmpty) label = displayName;
 
     String endpoint = '';
     var port = 0;
     if (protocol == 'WIREGUARD') {
-      final m = RegExp(r'Endpoint\s*=\s*([^:\s\]]+):(\d+)', caseSensitive: false)
-          .firstMatch(conf);
+      final m =
+          RegExp(r'Endpoint\s*=\s*([^:\s\]]+):(\d+)', caseSensitive: false)
+              .firstMatch(conf);
       endpoint = m?.group(1) ?? '';
       port = int.tryParse(m?.group(2) ?? '') ?? 0;
     } else {
@@ -152,6 +155,18 @@ class ProfileImporter {
     }
   }
 
+  /// The name after "#" in a share link, when its maker gave one.
+  static String? _linkName(String uri) {
+    final at = uri.indexOf('#');
+    if (at < 0) return null;
+    try {
+      final name = Uri.decodeComponent(uri.substring(at + 1)).trim();
+      return name.isEmpty ? null : name;
+    } catch (_) {
+      return null;
+    }
+  }
+
   AndVpnConfig _fromShareUri(String uri) {
     final scheme = uri.split(':').first.toLowerCase();
     final protocol = switch (scheme) {
@@ -169,7 +184,7 @@ class ProfileImporter {
     return AndVpnConfig(
       version: 1,
       deviceId: 'import-$stamp',
-      deviceName: host.isEmpty ? 'Imported $protocol' : host,
+      deviceName: _linkName(uri) ?? protocolName(protocol),
       ipAddress: host,
       activeProtocol: protocol,
       protocols: [

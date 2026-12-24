@@ -55,10 +55,9 @@ class _AddProfileSheetState extends State<_AddProfileSheet> {
     try {
       final cfg =
           await ProfileImporter(widget.api).importText(raw, fileName: fileName);
-      await widget.store.upsert(cfg);
-      await widget.store.select(cfg.deviceId);
+      final saved = await widget.store.upsert(cfg);
       if (!mounted) return;
-      Navigator.pop(context, cfg);
+      Navigator.pop(context, saved);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -130,7 +129,8 @@ class _AddProfileSheetState extends State<_AddProfileSheet> {
     final text = data?.text?.trim() ?? '';
     if (!mounted) return;
     if (text.isEmpty) {
-      setState(() => _error = AppLocalizations.of(context).configsImportClipboardEmpty);
+      setState(() =>
+          _error = AppLocalizations.of(context).configsImportClipboardEmpty);
       return;
     }
     setState(() {
@@ -291,7 +291,8 @@ class _ImportOption extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.45),
+        color:
+            theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.45),
         borderRadius: BorderRadius.circular(12),
         child: InkWell(
           borderRadius: BorderRadius.circular(12),

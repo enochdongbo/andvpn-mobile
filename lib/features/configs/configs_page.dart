@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import '../../api/andvpn_api_client.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/andvpn_models.dart';
+import '../../services/endpoint_ping.dart';
 import '../../services/expiry.dart';
 import '../../services/host_mask.dart';
 import '../../services/profile_store.dart';
+import '../../services/vpn_fallback.dart';
 import 'add_profile_sheet.dart';
 import 'share_sheet.dart';
 
@@ -95,12 +97,36 @@ class ConfigsPage extends StatelessWidget {
     await store.select(id);
   }
 
+  Future<void> _removeCopies(BuildContext context, int copies) async {
+    final t = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(t.configsRemoveCopies(copies)),
+        content: Text(t.configsRemoveCopiesBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(t.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(t.configsRemove),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) await store.removeDuplicates();
+  }
+
   String _hostLine(AndVpnProtocolEntry? preferred, String ip) {
     final endpoint = preferred?.endpoint;
     final port = preferred?.port ?? 0;
     if (endpoint != null && endpoint.trim().isNotEmpty) {
-      final host = maskHost(endpoint.trim());
-      if (port > 0) return '$host:$port';
+      final parts = splitHostPort(endpoint);
+      final host = maskHost(parts.host);
+      final shown = port > 0 ? port : parts.port;
+      if (shown != null) return '$host:$shown';
       return host;
     }
     if (ip.isNotEmpty) return maskHost(ip);
@@ -154,10 +180,14 @@ class ConfigsPage extends StatelessWidget {
               ),
               TextButton(
                 onPressed: () async {
-                  await store.pingAll();
+                  final result = await store.pingAll();
                   if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(t.configsPingDone)),
+                    SnackBar(
+                      content: Text(
+                        t.configsPingResult(result.answered, result.asked),
+                      ),
+                    ),
                   );
                 },
                 child: Text(t.configsPingAll),
@@ -200,17 +230,31 @@ class ConfigsPage extends StatelessWidget {
                   ),
                 )
               : ListView.separated(
+                  // Room to scroll the last row out from under the add button.
+                  padding: const EdgeInsets.only(bottom: 96),
                   itemCount: profiles.length + 1,
                   separatorBuilder: (_, __) => const Divider(height: 1),
                   itemBuilder: (context, index) {
                     if (index == 0) {
+                      final copies = store.duplicates.length;
                       return Padding(
                         padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                        child: Text(
-                          t.configsSubtitle,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              t.configsSubtitle,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                            if (copies > 0)
+                              TextButton.icon(
+                                onPressed: () => _removeCopies(context, copies),
+                                icon: const Icon(Icons.copy_all_outlined),
+                                label: Text(t.configsRemoveCopies(copies)),
+                              ),
+                          ],
                         ),
                       );
                     }
@@ -243,20 +287,33 @@ class ConfigsPage extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
-                      subtitle: Text(
-                        [
-                          if (proto.isNotEmpty) proto,
-                          if (host.isNotEmpty) host,
-                          expiry.headline,
-                        ].join(' · '),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            [
+                              if (proto.isNotEmpty) protocolName(proto),
+                              if (host.isNotEmpty) host,
+                            ].join(' · '),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          Text(
+                            expiry.headline,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
                       ),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            ping == null ? '—' : '${ping}ms',
+                            ping != null
+                                ? '${ping}ms'
+                                : ProfileStore.isUdpOnly(p)
+                                    ? 'UDP'
+                                    : '—',
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
                             ),

@@ -14,7 +14,8 @@ class IncomingImportService {
     required this.store,
     MethodChannel? channel,
     EventChannel? events,
-  })  : _channel = channel ?? const MethodChannel('com.andgroupco.andvpn/import'),
+  })  : _channel =
+            channel ?? const MethodChannel('com.andgroupco.andvpn/import'),
         _events =
             events ?? const EventChannel('com.andgroupco.andvpn/import_events');
 
@@ -68,9 +69,7 @@ class IncomingImportService {
     _busy = true;
     try {
       final cfg = await ProfileImporter(api).importText(text);
-      await store.upsert(cfg);
-      await store.select(cfg.deviceId);
-      onImported?.call(cfg);
+      onImported?.call(await store.upsert(cfg));
     } catch (e) {
       onError?.call(e);
     } finally {

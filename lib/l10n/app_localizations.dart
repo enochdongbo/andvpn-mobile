@@ -69,14 +69,18 @@ class AppLocalizations {
       'homeTapToConnect': 'Tap Connect to start.',
       'homeConnectingHint': 'This can take up to a minute.',
       'connectCancelled': 'Connection cancelled',
-      'errorNoHandshake': 'The server did not answer. Try V2Ray or mobile data. If it keeps failing, contact support.',
-      'errorTimedOut': 'No answer in time. Try another protocol or another network.',
-      'errorNotSupported': 'This phone cannot use this connection type. Please choose another one.',
+      'errorNoHandshake':
+          'The server did not answer. Try V2Ray or mobile data. If it keeps failing, contact support.',
+      'errorTimedOut':
+          'No answer in time. Try another protocol or another network.',
+      'errorNotSupported':
+          'This phone cannot use this connection type. Please choose another one.',
       'protocolUnsupported': 'Not supported on this phone',
       'protocolAuto': 'Automatic',
       'protocolAutoShort': 'Auto',
       'protocolAutoHint': 'Tries the next type when one gets no answer',
-      'connectSwitched': 'Connected with {name}. This network blocked your first choice.',
+      'connectSwitched':
+          'Connected with {name}. This network blocked your first choice.',
       'homeConnectedWith': 'Connected with {name}',
       'homeConnectingWith': 'Connecting with {name}',
       'usageToday': 'Today',
@@ -84,8 +88,7 @@ class AppLocalizations {
       'usageMonth': 'Last 30 days',
       'usageAll': 'All time',
       'usageEmpty': 'No data used in this period yet.',
-      'connectNoAnswer':
-          'No answer on this network',
+      'connectNoAnswer': 'No answer on this network',
       'connectTryingAnotherWay':
           'This network is slow to answer. Trying another way…',
       'connectAllBlocked':
@@ -98,7 +101,8 @@ class AppLocalizations {
       'serversNeedProfile': 'Import and select a profile to see its servers.',
       'serversEmpty': 'No servers yet — import a config in Profiles.',
       'serversPrimaryPlaceholder': 'Primary Server',
-      'serversFallbackNotice': 'The list of locations could not be loaded. Showing the main server.',
+      'serversFallbackNotice':
+          'The list of locations could not be loaded. Showing the main server.',
       'serversApiOnlyNotice': 'Add a profile to choose a server.',
       'serversLoadError': 'Could not load live locations',
       'serversRefresh': 'Refresh locations',
@@ -121,8 +125,7 @@ class AppLocalizations {
       'subscriptionExpiresOn': 'Expires {date}',
       'subscriptionDayLeft': '1 day left',
       'subscriptionDaysLeft': '{n} days left',
-      'settingsHubHint':
-          'Connection, privacy and app options.',
+      'settingsHubHint': 'Connection, privacy and app options.',
       'settingsNetworkGroup': 'Network',
       'settingsAppGroup': 'App',
       'settingsNavTunnelHint':
@@ -154,7 +157,7 @@ class AppLocalizations {
       'settingsGeoAssets': 'Geo assets',
       'settingsGeoAssetsHint':
           'Import or download geosite.dat and geoip.dat to private storage. '
-          'Mobile tunnel engines do not consume these staged files yet.',
+              'Mobile tunnel engines do not consume these staged files yet.',
       'settingsGeoSource': 'Geosite GitHub repository',
       'settingsGeoSourceHint': 'owner/repository; used for geosite.dat',
       'settingsGeoUrl': 'Import URL',
@@ -182,11 +185,14 @@ class AppLocalizations {
       'settingsProtocolsHint':
           'WireGuard and OpenVPN use bundled Android engines. V2Ray needs an engine package; other protocols are not implemented yet.',
       'configsTitle': 'Profiles',
-      'configsEmpty': 'No profiles yet. Open your AndVPN file, scan its QR code or paste its link.',
+      'configsEmpty':
+          'No profiles yet. Open your AndVPN file, scan its QR code or paste its link.',
       'configsPingAll': 'Ping all',
       'configsPingStub':
           'Ping is a placeholder until the platform probe lands.',
-      'configsPingDone': 'TCP ping finished',
+      'configsPingDone': '{ok} of {n} answered. UDP types cannot be pinged.',
+      'configsRemoveCopies': 'Remove {n} extra copies',
+      'configsRemoveCopiesBody': 'One of each profile is kept, with its name.',
       'configsSort': 'Sort',
       'configsSortName': 'Name',
       'configsSortNameAsc': 'Name A–Z',
@@ -331,7 +337,8 @@ class AppLocalizations {
       'updateInstallPermission':
           'Allow AndVPN to install apps in Settings, then tap update again.',
       'updateInstallerOpened': 'Confirm the update in Android’s installer.',
-      'updateInstallFailed': 'Could not install the update. Check your internet and try again.',
+      'updateInstallFailed':
+          'Could not install the update. Check your internet and try again.',
       'languageSystem': 'System default',
       'languageHint': 'The language of this app.',
       'appearanceSystem': 'System',
@@ -400,12 +407,9 @@ class AppLocalizations {
       'usageMonth': '最近 30 天',
       'usageAll': '全部',
       'usageEmpty': '此时间段内暂无数据使用。',
-      'connectNoAnswer':
-          '此网络没有响应',
-      'connectTryingAnotherWay':
-          '此网络响应较慢，正在尝试其他方式…',
-      'connectAllBlocked':
-          '无法在此网络上连接。请尝试移动数据或其他 Wi-Fi。',
+      'connectNoAnswer': '此网络没有响应',
+      'connectTryingAnotherWay': '此网络响应较慢，正在尝试其他方式…',
+      'connectAllBlocked': '无法在此网络上连接。请尝试移动数据或其他 Wi-Fi。',
       'protocolChoose': '连接方式',
       'protocolConfigured': '此配置已包含',
       'protocolPlanned': '此配置未包含',
@@ -491,7 +495,9 @@ class AppLocalizations {
       'configsEmpty': '暂无配置。请打开 AndVPN 文件、扫描二维码或粘贴链接。',
       'configsPingAll': '全部测速',
       'configsPingStub': '测速为占位，待平台探测接入。',
-      'configsPingDone': 'TCP 测速完成',
+      'configsPingDone': '{n} 个中有 {ok} 个有响应。UDP 类型无法测速。',
+      'configsRemoveCopies': '删除 {n} 个重复项',
+      'configsRemoveCopiesBody': '每个配置保留一份，名称不变。',
       'configsSort': '排序',
       'configsSortName': '名称',
       'configsSortNameAsc': '名称 A–Z',
@@ -683,14 +689,18 @@ class AppLocalizations {
       'homeTapToConnect': 'Touchez Connecter pour commencer.',
       'homeConnectingHint': 'Cela peut prendre jusqu’à une minute.',
       'connectCancelled': 'Connexion annulée',
-      'errorNoHandshake': 'Le serveur n’a pas répondu. Essayez V2Ray ou les données mobiles. Si cela persiste, contactez l’assistance.',
-      'errorTimedOut': 'Pas de réponse à temps. Essayez un autre protocole ou réseau.',
-      'errorNotSupported': 'Ce téléphone ne prend pas en charge ce type de connexion. Choisissez-en un autre.',
+      'errorNoHandshake':
+          'Le serveur n’a pas répondu. Essayez V2Ray ou les données mobiles. Si cela persiste, contactez l’assistance.',
+      'errorTimedOut':
+          'Pas de réponse à temps. Essayez un autre protocole ou réseau.',
+      'errorNotSupported':
+          'Ce téléphone ne prend pas en charge ce type de connexion. Choisissez-en un autre.',
       'protocolUnsupported': 'Non pris en charge sur ce téléphone',
       'protocolAuto': 'Automatique',
       'protocolAutoShort': 'Auto',
       'protocolAutoHint': 'Essaie le type suivant quand l’un ne répond pas',
-      'connectSwitched': 'Connecté avec {name}. Ce réseau a bloqué votre premier choix.',
+      'connectSwitched':
+          'Connecté avec {name}. Ce réseau a bloqué votre premier choix.',
       'homeConnectedWith': 'Connecté avec {name}',
       'homeConnectingWith': 'Connexion avec {name}',
       'usageToday': 'Aujourd’hui',
@@ -698,8 +708,7 @@ class AppLocalizations {
       'usageMonth': '30 derniers jours',
       'usageAll': 'Depuis le début',
       'usageEmpty': 'Aucune donnée utilisée sur cette période.',
-      'connectNoAnswer':
-          'Aucune réponse sur ce réseau',
+      'connectNoAnswer': 'Aucune réponse sur ce réseau',
       'connectTryingAnotherWay':
           'Ce réseau répond lentement. Essai d’une autre méthode…',
       'connectAllBlocked':
@@ -713,13 +722,15 @@ class AppLocalizations {
           'Importez et sélectionnez un profil pour voir ses serveurs.',
       'serversEmpty': 'Aucun serveur — importez un profil.',
       'serversPrimaryPlaceholder': 'Serveur principal',
-      'serversFallbackNotice': 'La liste n’a pas pu être chargée. Voici le serveur principal.',
+      'serversFallbackNotice':
+          'La liste n’a pas pu être chargée. Voici le serveur principal.',
       'serversApiOnlyNotice': 'Ajoutez un profil pour choisir un serveur.',
       'serversLoadError': 'Impossible de charger les emplacements',
       'serversRefresh': 'Actualiser les emplacements',
       'serversCurrent': 'Actuel',
       'serversLoad': 'Charge',
-      'configsSubtitle': 'Les profils sont enregistrés sur cet appareil uniquement.',
+      'configsSubtitle':
+          'Les profils sont enregistrés sur cet appareil uniquement.',
       'subscriptionTitle': 'Abonnement',
       'subscriptionEmpty': 'Aucun profil',
       'subscriptionImportCta': 'Importer',
@@ -769,7 +780,7 @@ class AppLocalizations {
       'settingsGeoAssets': 'Ressources geo',
       'settingsGeoAssetsHint':
           'Importer ou télécharger geosite.dat et geoip.dat dans le stockage privé. '
-          'Les moteurs mobiles ne consomment pas encore ces fichiers.',
+              'Les moteurs mobiles ne consomment pas encore ces fichiers.',
       'settingsGeoSource': 'Dépôt GitHub geosite',
       'settingsGeoSourceHint': 'owner/repository ; utilisé pour geosite.dat',
       'settingsGeoUrl': 'URL d’import',
@@ -777,7 +788,8 @@ class AppLocalizations {
           'URL HTTPS se terminant par geoip.dat, geosite.dat ou dlc.dat',
       'settingsGeoAssetMissing': 'Non téléchargé',
       'settingsGeoAssetStored': 'Stocké localement : {name} ({size})',
-      'settingsGeoAssetProgress': 'Téléchargement de {name} : {received} / {total}',
+      'settingsGeoAssetProgress':
+          'Téléchargement de {name} : {received} / {total}',
       'settingsGeoAssetsDownloaded': '{assets} stockés localement.',
       'settingsGeoAssetError': 'Échec de l’opération Geo : {error}',
       'settingsGeoImportUrl': 'Importer depuis une URL',
@@ -797,10 +809,15 @@ class AppLocalizations {
       'settingsProtocolsHint':
           'WireGuard et OpenVPN utilisent des moteurs Android intégrés. V2Ray nécessite un moteur ajouté ; les autres protocoles ne sont pas encore implémentés.',
       'configsTitle': 'Profils',
-      'configsEmpty': 'Aucun profil. Ouvrez votre fichier AndVPN, scannez son code QR ou collez son lien.',
+      'configsEmpty':
+          'Aucun profil. Ouvrez votre fichier AndVPN, scannez son code QR ou collez son lien.',
       'configsPingAll': 'Ping tout',
       'configsPingStub': 'Le ping est un placeholder jusqu’à la sonde native.',
-      'configsPingDone': 'Ping TCP terminé',
+      'configsPingDone':
+          '{ok} sur {n} ont répondu. Les types UDP ne peuvent pas être testés.',
+      'configsRemoveCopies': 'Supprimer {n} copies',
+      'configsRemoveCopiesBody':
+          'Un exemplaire de chaque profil est conservé, avec son nom.',
       'configsSort': 'Trier',
       'configsSortName': 'Nom',
       'configsSortNameAsc': 'Nom A–Z',
@@ -951,7 +968,8 @@ class AppLocalizations {
           'Autorisez AndVPN à installer des applications dans les paramètres, puis touchez à nouveau la mise à jour.',
       'updateInstallerOpened':
           'Confirmez la mise à jour dans l’installateur Android.',
-      'updateInstallFailed': 'Impossible d’installer la mise à jour. Vérifiez la connexion et réessayez.',
+      'updateInstallFailed':
+          'Impossible d’installer la mise à jour. Vérifiez la connexion et réessayez.',
       'languageSystem': 'Système',
       'languageHint': 'La langue de cette application.',
       'appearanceSystem': 'Système',
@@ -1123,7 +1141,11 @@ class AppLocalizations {
   String get configsEmpty => _t('configsEmpty');
   String get configsPingAll => _t('configsPingAll');
   String get configsPingStub => _t('configsPingStub');
-  String get configsPingDone => _t('configsPingDone');
+  String configsPingResult(int ok, int n) =>
+      _t('configsPingDone').replaceAll('{ok}', '$ok').replaceAll('{n}', '$n');
+  String configsRemoveCopies(int n) =>
+      _t('configsRemoveCopies').replaceAll('{n}', '$n');
+  String get configsRemoveCopiesBody => _t('configsRemoveCopiesBody');
   String get configsSort => _t('configsSort');
   String get configsSortName => _t('configsSortName');
   String get configsSortNameAsc => _t('configsSortNameAsc');
