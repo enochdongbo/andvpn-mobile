@@ -16,6 +16,9 @@
   IKEv2, OpenConnect and SoftEther. They need changes on the server first.
 - The app only claims `.andvpn` files, not other apps' VPN files.
 - Updates: the app also looks for a new version when you come back to it.
+- About → All versions lists earlier releases if you need to go back.
+- Profiles: adding the same file again no longer makes a copy, names are just the
+  type (OpenVPN, WireGuard…), and Ping all says what answered.
 
 ## iPhone and iPad
 

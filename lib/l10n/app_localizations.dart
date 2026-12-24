@@ -21,6 +21,15 @@ class AppLocalizations {
 
   static final Map<String, Map<String, String>> _strings = {
     'en': {
+      'releasesTitle': 'All versions',
+      'releasesHint': 'Go back if a new version does not work',
+      'releasesInstalled': 'Installed',
+      'releasesInstallThis': 'Install this version',
+      'releasesDownload': 'Download',
+      'releasesRetry': 'Try again',
+      'releasesFailed': 'Could not load the list. Check your internet and try again.',
+      'releasesGoBackTitle': 'Go back to {version}',
+      'releasesGoBackSteps': 'Android cannot install an older version over a newer one.\n\n1. Keep your AndVPN file or QR code: removing the app deletes your profiles.\n2. Tap Download and wait for it to finish.\n3. Uninstall AndVPN.\n4. Open the downloaded file to install it, then add your profile again.',
       'appName': 'AndVPN',
       'tagline': 'One client. Every protocol.',
       'navHome': 'Connect',
@@ -347,6 +356,15 @@ class AppLocalizations {
       'appearanceHint': 'Light, dark, or the same as your device.',
     },
     'zh': {
+      'releasesTitle': '所有版本',
+      'releasesHint': '新版本有问题时可退回',
+      'releasesInstalled': '已安装',
+      'releasesInstallThis': '安装此版本',
+      'releasesDownload': '下载',
+      'releasesRetry': '重试',
+      'releasesFailed': '无法加载列表。请检查网络后重试。',
+      'releasesGoBackTitle': '退回到 {version}',
+      'releasesGoBackSteps': 'Android 无法在新版本上直接安装旧版本。\n\n1. 请保留你的 AndVPN 文件或二维码：卸载应用会删除配置。\n2. 点“下载”，等待下载完成。\n3. 卸载 AndVPN。\n4. 打开下载的文件进行安装，然后重新添加配置。',
       'appName': 'AndVPN',
       'tagline': '一个客户端，全部协议。',
       'navHome': '连接',
@@ -640,6 +658,15 @@ class AppLocalizations {
       'appearanceHint': '浅色、深色或跟随系统。',
     },
     'fr': {
+      'releasesTitle': 'Toutes les versions',
+      'releasesHint': 'Revenir en arrière si une version pose problème',
+      'releasesInstalled': 'Installée',
+      'releasesInstallThis': 'Installer cette version',
+      'releasesDownload': 'Télécharger',
+      'releasesRetry': 'Réessayer',
+      'releasesFailed': 'Impossible de charger la liste. Vérifiez la connexion et réessayez.',
+      'releasesGoBackTitle': 'Revenir à la {version}',
+      'releasesGoBackSteps': 'Android ne peut pas installer une version plus ancienne par-dessus une plus récente.\n\n1. Gardez votre fichier ou code QR AndVPN : désinstaller efface vos profils.\n2. Touchez Télécharger et attendez la fin.\n3. Désinstallez AndVPN.\n4. Ouvrez le fichier téléchargé pour l’installer, puis ajoutez de nouveau votre profil.',
       'appName': 'AndVPN',
       'tagline': 'Un client. Tous les protocoles.',
       'navHome': 'Connexion',
@@ -1220,6 +1247,16 @@ class AppLocalizations {
   String get settingsPrivacy => _t('settingsPrivacy');
   String get settingsVersion => _t('settingsVersion');
   String get settingsCheckUpdates => _t('settingsCheckUpdates');
+  String get releasesTitle => _t('releasesTitle');
+  String get releasesHint => _t('releasesHint');
+  String get releasesInstalled => _t('releasesInstalled');
+  String get releasesInstallThis => _t('releasesInstallThis');
+  String get releasesDownload => _t('releasesDownload');
+  String get releasesRetry => _t('releasesRetry');
+  String get releasesFailed => _t('releasesFailed');
+  String get releasesGoBackSteps => _t('releasesGoBackSteps');
+  String releasesGoBackTitle(String version) =>
+      _t('releasesGoBackTitle').replaceAll('{version}', version);
   String get settingsAbout => _t('settingsAbout');
   String get settingsKillSwitch => _t('settingsKillSwitch');
   String get settingsKillSwitchHint => _t('settingsKillSwitchHint');
