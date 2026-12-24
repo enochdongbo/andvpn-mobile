@@ -15,6 +15,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import org.robolectric.annotation.ConscryptMode
 
 /**
@@ -24,6 +25,7 @@ import org.robolectric.annotation.ConscryptMode
  * has answered; moving traffic needs a phone.
  */
 @RunWith(RobolectricTestRunner::class)
+@Config(manifest = Config.NONE, sdk = [35])
 @ConscryptMode(ConscryptMode.Mode.OFF)
 class SoftEtherServerTest {
     private val folder: String? = System.getenv("SOFTETHER_TEST_DIR")
