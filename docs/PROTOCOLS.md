@@ -12,10 +12,10 @@ a website that is otherwise blocked. Nothing is called working before that.
 | V2Ray | Yes | Not yet (0.2.10 works, owner) | Yes |
 | OpenVPN | Yes | Not yet (0.2.10 works on some networks) | Yes |
 | WireGuard | Yes | No: the server gave no reply on 24 December | Being fixed |
-| Disguised WireGuard | Yes | No | No. Format agreed; nothing installed, waiting for the owner |
+| Disguised WireGuard | Yes, shown as "WireGuard Plus" | No | On since 24 December (UDP 51830) |
 | IKEv2 | Code written, Android 11+ | No | No accounts yet |
-| OpenConnect | Code written | No | No accounts yet |
-| SoftEther | Code written | No | No users yet |
+| OpenConnect | Yes | No | No accounts yet |
+| SoftEther | Yes, but the app refuses the server's self-signed certificate | No | No users yet; needs its public certificate |
 
 ## How each one is built
 
@@ -71,3 +71,10 @@ What only the owner can do:
 
 Apple reviews VPN apps, asks for a company account and removes VPN apps from the
 China App Store. People there need TestFlight or an account from another region.
+
+## Release signing (Android)
+
+Versions 0.2.7, 0.2.9 and 0.2.10 are all signed with one debug key, SHA-256
+`61763bf6b06fcd5089faa9f61fed6abf2377e7739bec3e795ee887a83bb77f9c`. It is the
+`debug.keystore` of the computer that built them. Android refuses an update signed
+with any other key. Sign 0.3.0 with that key, keep a safe copy, and never commit it.
