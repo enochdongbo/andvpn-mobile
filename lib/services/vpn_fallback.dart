@@ -31,8 +31,14 @@ const _engines = {
   'SOFTETHER',
 };
 
-/// Whether the app has an engine for the type. Android and iOS have the same.
-bool hasEngine(String id) => _engines.contains(id.trim().toUpperCase());
+/// Types this phone's system is too old for, asked once when the app starts.
+Set<String> unsupportedByPhone = const {};
+
+/// Whether the app can use the type on this phone.
+bool hasEngine(String id) {
+  final type = id.trim().toUpperCase();
+  return _engines.contains(type) && !unsupportedByPhone.contains(type);
+}
 
 /// The next type in this profile to try, or null when all have had a turn.
 String? nextAutoProtocol({

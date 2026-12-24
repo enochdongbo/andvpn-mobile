@@ -14,6 +14,13 @@ import android.annotation.TargetApi
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
+/** Connection types this phone's system cannot run. */
+internal fun unsupportedTypes(context: Context): List<String> {
+    val ikev2 = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+        context.packageManager.hasSystemFeature(PackageManager.FEATURE_IPSEC_TUNNELS)
+    return if (ikev2) emptyList() else listOf("IPSEC")
+}
+
 /**
  * IKEv2 through the VPN client built into Android 11 and later, so no extra
  * engine or licence is needed. The system owns the tunnel; this object only
@@ -35,9 +42,7 @@ object Ikev2ProtocolEngine {
     /** Returns true only once Android reports a working VPN network. */
     fun start(activity: Activity, config: String): Boolean {
         selected = true
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R ||
-            !activity.packageManager.hasSystemFeature(PackageManager.FEATURE_IPSEC_TUNNELS)
-        ) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || "IPSEC" in unsupportedTypes(activity)) {
             return fail("IKEv2 is not implemented on Android before version 11.")
         }
         return startOnSupportedDevice(activity, config)

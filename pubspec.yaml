@@ -29,3 +29,4 @@ flutter:
   # Heavy engine binaries (xray / openvpn) land under platform-specific ABI folders — never fat-universal.
   assets:
     - assets/branding/
+    - assets/certs/

@@ -15,8 +15,15 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: arm64, flutter: android-arm64 } # most phones
+          - { arch: arm, flutter: android-arm } # older 32-bit phones
+          - { arch: amd64, flutter: android-x64 } # the emulator
     env:
-      ANDVPN_ANDROID_ARCH: arm64
+      ANDVPN_ANDROID_ARCH: ${{ matrix.arch }}
       GOPROXY: https://proxy.golang.org,direct
     steps:
       - uses: actions/checkout@v7.0.1
@@ -42,8 +49,10 @@ jobs:
             ~/.gradle/wrapper
             ~/go/pkg/mod
             ~/.cache/go-build
-          key: android-${{ hashFiles('android/**/*.gradle.kts', 'scripts/build-libv2ray.sh') }}
-          restore-keys: android-
+          key: android-${{ matrix.arch }}-${{ hashFiles('android/**/*.gradle.kts', 'scripts/build-libv2ray.sh') }}
+          restore-keys: |
+            android-${{ matrix.arch }}-
+            android-
       - uses: actions/cache@v4
         with:
           path: android/app/libs/openconnect
@@ -53,12 +62,17 @@ jobs:
       - name: Pub get
         run: flutter pub get
       - name: Build debug APK
-        run: flutter build apk --debug --target-platform android-arm64
+        run: flutter build apk --debug --target-platform ${{ matrix.flutter }}
+      - name: Check for features old phones lack
+        if: matrix.arch == 'arm64'
+        run: cd android && ./gradlew :app:lintDebug
       - name: Start a SoftEther server to test against
+        if: matrix.arch == 'arm64'
         run: |
           scripts/start-softether-test-server.sh 4.44
           scripts/prepare-softether-android-test.sh "$RUNNER_TEMP/softether"
       - name: Kotlin unit tests
+        if: matrix.arch == 'arm64'
         env:
           SOFTETHER_TEST_DIR: ${{ runner.temp }}/softether
         run: |
@@ -69,8 +83,27 @@ jobs:
           print(re.search(r'<testsuite [^>]*>', text).group(0))
           assert 'skipped="0"' in text, 'the SoftEther server test did not run'
           PY
+      - name: Allow the emulator to use the processor directly
+        if: matrix.arch == 'amd64'
+        run: sudo chmod 666 /dev/kvm
+      - name: Run the app on Android 7.0
+        if: matrix.arch == 'amd64'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 24
+          arch: x86_64
+          disable-animations: true
+          script: |
+            scripts/check-app-starts.sh build/app/outputs/flutter-apk/app-debug.apk android7.png
+            cd android && ./gradlew :app:connectedDebugAndroidTest
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.arch == 'amd64'
+        with:
+          name: android7-screen
+          path: android7.png
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
-          name: andvpn-debug-arm64
+          name: andvpn-debug-${{ matrix.arch }}
           path: build/app/outputs/flutter-apk/app-debug.apk
           retention-days: 7

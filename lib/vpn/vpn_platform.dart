@@ -83,6 +83,18 @@ class VpnPlatform {
     }
   }
 
+  /// Connection types this phone's system cannot run.
+  Future<Set<String>> unsupportedTypes() async {
+    try {
+      final raw = await _channel.invokeListMethod<String>('unsupportedTypes');
+      return {...?raw};
+    } on MissingPluginException {
+      return const {};
+    } on PlatformException {
+      return const {};
+    }
+  }
+
   /// App-private files directory (Android filesDir / iOS Application Support).
   Future<String?> getDataDir() async {
     try {

@@ -12,6 +12,7 @@ internal object XrayConfigBuilder {
         domainStrategy: String = "AsIs",
         manageRules: Boolean = false,
         routingRulesJson: String = "[]",
+        extraRootsPem: String? = null,
     ): String {
         require(domainStrategy in domainStrategies) {
             "Unsupported V2Ray domain strategy."
@@ -36,7 +37,7 @@ internal object XrayConfigBuilder {
                 ),
         )
         val outbounds = JSONArray()
-            .put(buildProxyOutbound(profile))
+            .put(buildProxyOutbound(profile, extraRootsPem))
             .put(
                 JSONObject()
                     .put("tag", "direct")
@@ -105,7 +106,10 @@ internal object XrayConfigBuilder {
         return required
     }
 
-    private fun buildProxyOutbound(profile: XrayServerProfile): JSONObject {
+    private fun buildProxyOutbound(
+        profile: XrayServerProfile,
+        extraRootsPem: String?,
+    ): JSONObject {
         val user = JSONObject()
             .put("id", profile.id)
             .put("level", 8)
@@ -147,6 +151,16 @@ internal object XrayConfigBuilder {
                     .put("allowInsecure", false)
                 if (profile.fingerprint.isNotBlank()) {
                     tls.put("fingerprint", profile.fingerprint)
+                }
+                if (extraRootsPem != null) {
+                    tls.put(
+                        "certificates",
+                        JSONArray().put(
+                            JSONObject()
+                                .put("usage", "verify")
+                                .put("certificate", JSONArray(extraRootsPem.trim().lines())),
+                        ),
+                    )
                 }
                 streamSettings
                     .put("security", "tls")

@@ -22,6 +22,7 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         missingDimensionStrategy("implementation", "skeleton")
     }
 
@@ -39,6 +40,13 @@ android {
         jniLibs {
             useLegacyPackaging = true
         }
+    }
+
+    // Fails the build when code needs a newer Android than the oldest we support.
+    lint {
+        checkOnly += "NewApi"
+        abortOnError = true
+        textReport = true
     }
 
     testOptions {
@@ -87,6 +95,8 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
 }
 
 val buildLibv2ray by tasks.registering(Exec::class) {

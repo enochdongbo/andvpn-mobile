@@ -186,6 +186,12 @@ class V2RayTunnelService : VpnService() {
         val xrayConfig = XrayConfigBuilder.build(
             profile = profile.copy(address = serverAddress),
             dnsServer = dnsServer,
+            // Android 7.0 does not know the authority behind our certificates.
+            extraRootsPem = if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.N) {
+                resources.openRawResource(R.raw.isrg_roots).bufferedReader().use { it.readText() }
+            } else {
+                null
+            },
             domainStrategy = extras.getString("domainStrategy").orEmpty().ifBlank { "AsIs" },
             manageRules = manageRules,
             routingRulesJson = routingRulesJson,

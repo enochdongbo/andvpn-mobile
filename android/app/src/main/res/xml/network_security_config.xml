@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 7.0 does not know Let's Encrypt, which signs our servers'
+     certificates. These are its two public roots, valid until 2035 and 2040. -->
+<network-security-config>
+    <base-config>
+        <trust-anchors>
+            <certificates src="system"/>
+            <certificates src="@raw/isrg_roots"/>
+        </trust-anchors>
+    </base-config>
+</network-security-config>

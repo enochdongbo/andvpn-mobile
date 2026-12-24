@@ -49,6 +49,9 @@ object VpnMethodChannel {
                     "tunnelStatus" -> {
                         result.success(currentStatus(activity.applicationContext))
                     }
+                    "unsupportedTypes" -> {
+                        result.success(unsupportedTypes(activity.applicationContext))
+                    }
                     "getDataDir" -> {
                         result.success(activity.applicationContext.filesDir.absolutePath)
                     }

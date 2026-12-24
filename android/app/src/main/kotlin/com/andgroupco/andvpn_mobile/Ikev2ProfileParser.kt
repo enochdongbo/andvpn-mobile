@@ -1,5 +1,7 @@
 package com.andgroupco.andvpn_mobile
 
+import android.annotation.TargetApi
+import android.os.Build
 import java.util.Base64
 
 /** The parts of an AndVPN IKEv2 profile that Android needs: a login or a key. */
@@ -17,6 +19,7 @@ private val PEM = Regex("-----BEGIN [A-Z0-9 ]+-----([A-Za-z0-9+/=\\s]+)-----END 
  * Reads the Apple `.mobileconfig` the AndVPN site makes for IKEv2. The site may
  * sign it, which wraps the same XML in a PKCS#7 envelope.
  */
+@TargetApi(Build.VERSION_CODES.R) // only used where IKEv2 exists
 internal fun parseIkev2Profile(content: String): Ikev2Profile {
     var text = if (!content.contains('\n') && content.contains("\\n")) {
         content.replace("\\n", "\n")
