@@ -103,6 +103,13 @@ class _ReleasesPageState extends State<ReleasesPage> {
                       }),
                       child: Text(t.releasesRetry),
                     ),
+                    TextButton(
+                      onPressed: () => widget.openUrl(
+                        AppVersion.updatePageUrl
+                            .replaceFirst(RegExp(r'/latest$'), ''),
+                      ),
+                      child: Text(t.releasesOpenPage),
+                    ),
                   ],
                 ),
               ),

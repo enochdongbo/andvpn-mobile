@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# On a running emulator with root (not a Play Store image): installs the released
-# 0.2.10, gives it a V2Ray profile through its own link handler, installs the
+# On a running emulator with root (not a Play Store image): installs the latest
+# release, gives it a V2Ray profile through its own link handler, installs the
 # new package over it, checks the profile is still there, then connects with it
 # to a private V2Ray server on this computer and loads a page through it.
 # Usage: check-upgrade.sh <new.apk>
 set -euo pipefail
-old=https://github.com/enochdongbo/andvpn-mobile/releases/download/v0.2.10/app-x86_64-release.apk
+old=https://github.com/enochdongbo/andvpn-mobile/releases/latest/download/app-x86_64-release.apk
 app=com.andgroupco.andvpn_mobile
 saved=/data/data/$app/files/profiles.json
 work="${RUNNER_TEMP:-/tmp}"
-curl -sSfL --retry 3 -o "$work/andvpn-0.2.10.apk" "$old"
+curl -sSfL --retry 3 -o "$work/andvpn-released.apk" "$old"
 
 # A V2Ray server only this virtual phone can use. 10.0.2.2 is this computer.
 id=8a1d5c2e-4b7f-4c19-9a3e-1f6b2d8c7e40
@@ -25,7 +25,7 @@ JSON
 "$work/xray/xray" run -c "$work/xray/server.json" >"$work/xray/server.log" 2>&1 &
 server=$!
 trap 'kill $server 2>/dev/null || true' EXIT
-adb install "$work/andvpn-0.2.10.apk"
+adb install "$work/andvpn-released.apk"
 adb root >/dev/null
 adb wait-for-device
 
@@ -37,8 +37,8 @@ for _ in $(seq 30); do
   sleep 2
 done
 adb shell cat "$saved" | grep -q UpgradeTest ||
-  { echo "0.2.10 did not save the test profile." >&2; exit 1; }
-echo "0.2.10 saved the profile."
+  { echo "The released app did not save the test profile." >&2; exit 1; }
+echo "The released app saved the profile."
 
 adb shell am force-stop "$app"
 adb install -r "$1"

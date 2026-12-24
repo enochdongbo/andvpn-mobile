@@ -21,6 +21,7 @@ class AppLocalizations {
 
   static final Map<String, Map<String, String>> _strings = {
     'en': {
+      'releasesOpenPage': 'Open the release page',
       'releasesTitle': 'All versions',
       'releasesHint': 'Go back if a new version does not work',
       'releasesInstalled': 'Installed',
@@ -356,6 +357,7 @@ class AppLocalizations {
       'appearanceHint': 'Light, dark, or the same as your device.',
     },
     'zh': {
+      'releasesOpenPage': '打开发布页面',
       'releasesTitle': '所有版本',
       'releasesHint': '新版本有问题时可退回',
       'releasesInstalled': '已安装',
@@ -658,6 +660,7 @@ class AppLocalizations {
       'appearanceHint': '浅色、深色或跟随系统。',
     },
     'fr': {
+      'releasesOpenPage': 'Ouvrir la page des versions',
       'releasesTitle': 'Toutes les versions',
       'releasesHint': 'Revenir en arrière si une version pose problème',
       'releasesInstalled': 'Installée',
@@ -1248,6 +1251,7 @@ class AppLocalizations {
   String get settingsVersion => _t('settingsVersion');
   String get settingsCheckUpdates => _t('settingsCheckUpdates');
   String get releasesTitle => _t('releasesTitle');
+  String get releasesOpenPage => _t('releasesOpenPage');
   String get releasesHint => _t('releasesHint');
   String get releasesInstalled => _t('releasesInstalled');
   String get releasesInstallThis => _t('releasesInstallThis');

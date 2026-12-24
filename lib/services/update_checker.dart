@@ -29,17 +29,21 @@ class UpdateChecker extends ChangeNotifier {
     HttpClient? httpClient,
     String? installedVersion,
     String? feedUrl,
+    String? fileUrl,
     Duration startupDelay = const Duration(seconds: 4),
     DateTime Function() now = DateTime.now,
   })  : _http = httpClient ?? HttpClient(),
         installedVersion = installedVersion ?? AppVersion.current,
         feedUrl = feedUrl ?? AppVersion.releaseApiUrl,
+        // Someone who names a feed means that one only.
+        fileUrl = fileUrl ?? (feedUrl == null ? AppVersion.updateFileUrl : null),
         _now = now,
         _startupDelay = startupDelay;
 
   final HttpClient _http;
   final String installedVersion;
   final String feedUrl;
+  final String? fileUrl;
   final Duration _startupDelay;
   final DateTime Function() _now;
 
@@ -106,23 +110,18 @@ class UpdateChecker extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final uri = Uri.parse(feedUrl);
-      final req = await _http.getUrl(uri);
-      req.headers.set(HttpHeaders.acceptHeader, 'application/vnd.github+json');
-      req.headers.set('X-GitHub-Api-Version', '2022-11-28');
-      req.headers
-          .set(HttpHeaders.userAgentHeader, 'AndVPN-Mobile/$installedVersion');
-      final res = await req.close().timeout(const Duration(seconds: 12));
-      final body = await res.transform(utf8.decoder).join();
-      if (res.statusCode == 404) {
+      var answer = fileUrl == null ? null : await _tryGet(fileUrl!);
+      answer ??= await _get(feedUrl);
+      final (status, body) = answer;
+      if (status == 404) {
         // No releases yet — treat as up to date, not an error for startup.
         phase = UpdatePhase.upToDate;
         remoteVersion = '';
         notifyListeners();
         return phase;
       }
-      if (res.statusCode < 200 || res.statusCode >= 300) {
-        throw StateError('Release feed HTTP ${res.statusCode}');
+      if (status < 200 || status >= 300) {
+        throw StateError('Release feed HTTP $status');
       }
       final json = jsonDecode(body);
       if (json is! Map) throw StateError('Unexpected release payload');
@@ -169,6 +168,29 @@ class UpdateChecker extends ChangeNotifier {
       phase = UpdatePhase.error;
       notifyListeners();
       return phase;
+    }
+  }
+
+  Future<(int, String)> _get(String url) async {
+    final req = await _http.getUrl(Uri.parse(url));
+    req.headers.set(HttpHeaders.acceptHeader, 'application/vnd.github+json');
+    req.headers.set('X-GitHub-Api-Version', '2022-11-28');
+    req.headers
+        .set(HttpHeaders.userAgentHeader, 'AndVPN-Mobile/$installedVersion');
+    final res = await req.close().timeout(const Duration(seconds: 12));
+    return (res.statusCode, await res.transform(utf8.decoder).join());
+  }
+
+  /// The release file, or null so that the API is asked instead.
+  Future<(int, String)?> _tryGet(String url) async {
+    try {
+      final answer = await _get(url);
+      if (answer.$1 != HttpStatus.ok || jsonDecode(answer.$2) is! Map) {
+        return null;
+      }
+      return answer;
+    } catch (_) {
+      return null;
     }
   }
 

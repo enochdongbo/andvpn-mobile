@@ -128,9 +128,9 @@ jobs:
         run: |
           flutter build apk --release --split-per-abi --target-platform ${{ matrix.flutter }}
           case "${{ matrix.arch }}" in
-            arm64) abi=arm64-v8a last=4015 ;;
-            arm) abi=armeabi-v7a last=3015 ;;
-            *) abi=x86_64 last=6015 ;;
+            arm64) abi=arm64-v8a last=4016 ;;
+            arm) abi=armeabi-v7a last=3016 ;;
+            *) abi=x86_64 last=6016 ;;
           esac
           apk=build/app/outputs/flutter-apk/app-$abi-release.apk
           scripts/check-release-apk.sh $apk $last "$ANDVPN_CERT"
@@ -213,11 +213,12 @@ jobs:
           name: andvpn-release-amd64
       - name: Allow the emulator to use the processor directly
         run: sudo chmod 666 /dev/kvm
-      - name: Install the released 0.2.10, then this build over it
+      - name: Install the latest release, then this build over it
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
           arch: x86_64
+          profile: pixel_6
           script: scripts/check-upgrade.sh app-x86_64-release.apk
 
   draft-release:
@@ -239,5 +240,8 @@ jobs:
           version="${GITHUB_REF_NAME#v}"
           grep -q "^version: $version+" pubspec.yaml ||
             { echo "::error::Tag $GITHUB_REF_NAME does not match pubspec.yaml."; exit 1; }
-          gh release create "$GITHUB_REF_NAME" app-*-release.apk --draft --verify-tag \
+          # Installed apps read update.json to learn about this release.
+          python3 scripts/make-update-feed.py "$GITHUB_REF_NAME" "$GITHUB_REPOSITORY" \
+            app-*-release.apk >update.json
+          gh release create "$GITHUB_REF_NAME" app-*-release.apk update.json --draft --verify-tag \
             --title "AndVPN $version" --notes-file "docs/RELEASE_NOTES_$version.md"
