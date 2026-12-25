@@ -6,6 +6,7 @@ import '../../models/andvpn_models.dart';
 import '../../services/endpoint_ping.dart';
 import '../../services/expiry.dart';
 import '../../services/host_mask.dart';
+import '../../services/profile_names.dart';
 import '../../services/profile_store.dart';
 import '../../services/vpn_fallback.dart';
 import 'add_profile_sheet.dart';
@@ -274,13 +275,7 @@ class ConfigsPage extends StatelessWidget {
                     return ListTile(
                       dense: true,
                       selected: active,
-                      leading: Icon(
-                        active
-                            ? Icons.radio_button_checked
-                            : Icons.radio_button_off,
-                        color: active ? theme.colorScheme.primary : null,
-                        size: 20,
-                      ),
+                      leading: _TypeTag(typeTag(p), active: active),
                       title: Text(
                         p.displayLabel,
                         maxLines: 1,
@@ -387,6 +382,46 @@ class ConfigsPage extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// The side tag that says what a profile is, as on desktop.
+class _TypeTag extends StatelessWidget {
+  const _TypeTag(this.tag, {required this.active});
+
+  final String tag;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Semantics(
+      label: tag,
+      selected: active,
+      excludeSemantics: true,
+      child: Container(
+        width: 26,
+        height: 48,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: colors.primary.withValues(alpha: active ? 1 : 0.18),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: RotatedBox(
+          quarterTurns: 3,
+          child: Text(
+            tag,
+            textScaler: TextScaler.noScaling,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.8,
+              color: active ? colors.onPrimary : colors.primary,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

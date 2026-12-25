@@ -4,6 +4,7 @@ import 'package:andvpn_mobile/api/andvpn_api_client.dart';
 import 'package:andvpn_mobile/services/endpoint_ping.dart';
 import 'package:andvpn_mobile/services/profile_disk.dart';
 import 'package:andvpn_mobile/services/profile_import.dart';
+import 'package:andvpn_mobile/services/profile_names.dart';
 import 'package:andvpn_mobile/services/profile_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -62,6 +63,14 @@ void main() {
     expect(probeTarget(endpoint: 'vs.example.com:10086', port: 10086),
         (host: 'vs.example.com', port: 10086));
     expect(splitHostPort('2001:db8::1'), (host: '2001:db8::1', port: null));
+  });
+
+  test('a server pool name becomes the type, with a side tag', () async {
+    final made = await importer.importText(_wg);
+    await store.upsert(made.copyWith(deviceName: 'pool_1787419511855_g'));
+    expect(names(), ['WireGuard']);
+    expect(typeTag(store.profiles.single), 'WG');
+    expect(isOldAutoName('pool party laptop'), isFalse);
   });
 
   test('UDP types are not reported as unanswered', () async {

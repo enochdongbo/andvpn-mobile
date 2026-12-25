@@ -18,10 +18,28 @@ String uniqueName(String name, Iterable<String> taken) {
   return next;
 }
 
-/// Older versions named profiles "Imported OpenVPN"; nobody typed that.
+/// "Imported OpenVPN" from older versions, or the server's "pool_1787…":
+/// nobody typed these.
 bool isOldAutoName(String name) => RegExp(
-      r'^Imported (OpenVPN|WireGuard|V2RAY|SHADOWSOCKS|TROJAN|HYSTERIA2|TUIC|SOCKS|HTTPS?)$',
+      r'^(Imported (OpenVPN|WireGuard|V2RAY|SHADOWSOCKS|TROJAN|HYSTERIA2|TUIC|SOCKS|HTTPS?)$|pool_\d)',
     ).hasMatch(name.trim());
+
+/// The short tag beside a profile, the same as on desktop: "AND" for an AndVPN
+/// account, else the type.
+String typeTag(AndVpnConfig config) {
+  final types = config.protocolIds.toSet();
+  if (types.length > 1 || types.contains('V2RAY')) return 'AND';
+  final id = types.isEmpty ? config.activeProtocol.toUpperCase() : types.first;
+  return const {
+        'WIREGUARD': 'WG',
+        'AMNEZIAWG': 'WG+',
+        'OPENVPN': 'OVPN',
+        'IPSEC': 'IKE',
+        'OPENCONNECT': 'OC',
+        'SOFTETHER': 'SE',
+      }[id] ??
+      (id.length > 4 ? id.substring(0, 4) : id);
+}
 
 /// Equal for two profiles that connect with exactly the same settings.
 String? contentKey(AndVpnConfig config) {

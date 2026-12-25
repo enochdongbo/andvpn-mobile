@@ -164,7 +164,8 @@ class ProfileStore extends ChangeNotifier {
       if (name.trim().isNotEmpty) next = next.copyWith(deviceName: name);
       _profiles[i] = next;
     } else {
-      final name = next.deviceName.trim();
+      final given = next.deviceName.trim();
+      final name = isOldAutoName(given) ? '' : given;
       next = next.copyWith(
         deviceName: _freeName(name.isEmpty ? typeName(next) : name),
       );

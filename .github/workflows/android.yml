@@ -128,9 +128,9 @@ jobs:
         run: |
           flutter build apk --release --split-per-abi --target-platform ${{ matrix.flutter }}
           case "${{ matrix.arch }}" in
-            arm64) abi=arm64-v8a last=4018 ;;
-            arm) abi=armeabi-v7a last=3018 ;;
-            *) abi=x86_64 last=6018 ;;
+            arm64) abi=arm64-v8a last=4019 ;;
+            arm) abi=armeabi-v7a last=3019 ;;
+            *) abi=x86_64 last=6019 ;;
           esac
           apk=build/app/outputs/flutter-apk/app-$abi-release.apk
           scripts/check-release-apk.sh $apk $last "$ANDVPN_CERT"
