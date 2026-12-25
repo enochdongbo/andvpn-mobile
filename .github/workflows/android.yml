@@ -52,6 +52,7 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
+            ~/.m2/repository
             ~/go/pkg/mod
             ~/.cache/go-build
           key: android-${{ matrix.arch }}-${{ hashFiles('android/**/*.gradle.kts', 'scripts/build-libv2ray.sh') }}
@@ -78,7 +79,9 @@ jobs:
         env:
           SOFTETHER_TEST_DIR: ${{ runner.temp }}/softether
         run: |
-          cd android && ./gradlew :app:testDebugUnitTest
+          # A test library is downloaded while the tests run, and that server
+          # sometimes refuses for a minute or two.
+          cd android && (./gradlew :app:testDebugUnitTest || (sleep 180 && ./gradlew :app:testDebugUnitTest))
           python3 - <<'PY'
           import glob, re
           text = open(glob.glob('../build/app/test-results/testDebugUnitTest/*SoftEtherServerTest.xml')[0]).read()
