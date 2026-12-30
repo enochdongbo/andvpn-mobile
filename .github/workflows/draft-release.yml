@@ -1,0 +1,57 @@
+# One-off: puts the signature made on the release computer back onto the build
+# from main, proves the update works, and leaves a DRAFT release.
+name: draft-release
+
+on:
+  push:
+    branches: ["release/draft-*"]
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: andvpn-unsigned-*
+          merge-multiple: true
+          path: unsigned
+          run-id: 52678274483
+          github-token: ${{ github.token }}
+      - name: Attach the signatures and check each package
+        run: |
+          for pair in arm64-v8a:4020 armeabi-v7a:3020 x86_64:6020; do
+            abi=${pair%:*}
+            python3 scripts/apk-signature.py attach unsigned/app-$abi-release.apk \
+              release-sig/$abi.sig app-$abi-release.apk
+            scripts/check-release-apk.sh app-$abi-release.apk ${pair#*:} \
+              61763bf6b06fcd5089faa9f61fed6abf2377e7739bec3e795ee887a83bb77f9c
+          done
+          sha256sum app-*-release.apk
+      - name: Allow the emulator to use the processor directly
+        run: sudo chmod 666 /dev/kvm
+      - name: Update over the released app, keep the profile, connect with V2Ray
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          profile: pixel_6
+          script: scripts/check-upgrade.sh app-x86_64-release.apk
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: upgrade-screen
+          path: upgrade.png
+          if-no-files-found: ignore
+      - name: Leave a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/make-update-feed.py v0.3.5 "$GITHUB_REPOSITORY" app-*-release.apk >update.json
+          cat update.json
+          gh release create v0.3.5 app-*-release.apk update.json --draft --target 9aa786b8270552998862783f387fba7bfa476877 \
+            --title "AndVPN 0.3.5" --notes-file docs/RELEASE_NOTES_0.3.5.md
