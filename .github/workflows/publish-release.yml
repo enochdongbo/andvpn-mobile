@@ -1,0 +1,32 @@
+# One-off: publishes the tested 0.3.5 draft as the latest release, under the owner's
+# release rule. It refuses if any file differs from the ones that passed.
+name: publish-release
+
+on:
+  push:
+    branches: ["release/publish-*"]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Check the draft holds the tested files
+        run: |
+          gh release download v0.3.5 --pattern 'app-*-release.apk' --pattern update.json
+          sha256sum -c <<'SUMS'
+          d6889c4d75dabde1bbcb775518e7f243a61dd27db459245ebf26054dc9929742  app-arm64-v8a-release.apk
+          94544c759d71382d558302d3ad838d7b8560dfccefbd19b48fc60daee2cf8778  app-armeabi-v7a-release.apk
+          6ed49dfacbff12b9d7814f0415a47017e918676d242fa355b50ef1af3dc57c1e  app-x86_64-release.apk
+          SUMS
+          python3 scripts/make-update-feed.py v0.3.5 "$GH_REPO" \
+            app-arm64-v8a-release.apk app-armeabi-v7a-release.apk app-x86_64-release.apk >expected.json
+          diff <(jq -S . expected.json) <(jq -S . update.json)
+      - name: Publish as latest
+        run: gh release edit v0.3.5 --target 9aa786b8270552998862783f387fba7bfa476877 --draft=false --latest
