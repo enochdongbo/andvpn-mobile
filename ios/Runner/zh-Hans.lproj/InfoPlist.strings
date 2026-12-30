@@ -1,0 +1,2 @@
+"NSCameraUsageDescription" = "AndVPN 仅使用摄像头扫描控制面板的二维码，不会上传任何内容。";
+"NSPhotoLibraryUsageDescription" = "AndVPN 读取您选择的二维码图片，无需摄像头即可导入配置。";

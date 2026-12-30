@@ -1052,9 +1052,10 @@ class _SpeedTestPageState extends State<_SpeedTestPage> {
             title: Text(t.settingsSpeedMethod),
             trailing: DropdownButton<String>(
               value: _prefs.method,
-              items: const [
+              items: [
                 DropdownMenuItem(value: 'tcp', child: Text('TCP')),
-                DropdownMenuItem(value: 'connection', child: Text('Connection')),
+                DropdownMenuItem(
+                    value: 'connection', child: Text(t.connectProtocol)),
                 DropdownMenuItem(value: 'icmp', child: Text('ICMP')),
               ],
               onChanged: (v) {

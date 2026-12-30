@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../l10n/languages.dart';
 
-/// Language settings stub — OS default + en / zh / fr (desktop split).
+/// The device's language, or one chosen here.
 class LanguagePage extends StatelessWidget {
   const LanguagePage({
     super.key,
@@ -19,9 +20,8 @@ class LanguagePage extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final options = <(Locale?, String)>[
       (null, t.languageSystem),
-      (const Locale('en'), 'English'),
-      (const Locale('zh'), '中文'),
-      (const Locale('fr'), 'Français'),
+      for (final language in appLanguages)
+        (Locale(language.code), language.nativeName),
     ];
 
     return Scaffold(

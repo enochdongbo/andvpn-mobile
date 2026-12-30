@@ -79,7 +79,7 @@ class _UpdateMarqueeState extends State<UpdateMarquee>
                                     horizontal: 10,
                                   ),
                                   child: Align(
-                                    alignment: Alignment.centerLeft,
+                                    alignment: AlignmentDirectional.centerStart,
                                     child: Text(
                                       text,
                                       maxLines: 1,
@@ -93,7 +93,7 @@ class _UpdateMarqueeState extends State<UpdateMarquee>
                                   builder: (context, _) {
                                     return OverflowBox(
                                       maxWidth: double.infinity,
-                                      alignment: Alignment.centerLeft,
+                                      alignment: AlignmentDirectional.centerStart,
                                       child: Transform.translate(
                                         offset: Offset(-_scroll.value * 280, 0),
                                         child: Row(

@@ -1,3 +1,4 @@
+import '../l10n/languages.dart';
 /// Subscription expiry helpers — mirrors desktop `expiry.ts`.
 
 enum ExpiryKind { none, expired, today, days }
@@ -91,16 +92,7 @@ ExpiryText formatExpiry(
   }
 }
 
-String localeTagFor(String languageCode) {
-  switch (languageCode) {
-    case 'zh':
-      return 'zh-CN';
-    case 'fr':
-      return 'fr-FR';
-    default:
-      return 'en-US';
-  }
-}
+String localeTagFor(String languageCode) => languageFor(languageCode).dateTag;
 
 String _formatMediumDate(DateTime date, String localeTag) {
   // Lean formatting without intl DateFormat codegen.
@@ -108,6 +100,6 @@ String _formatMediumDate(DateTime date, String localeTag) {
   final m = date.month.toString().padLeft(2, '0');
   final d = date.day.toString().padLeft(2, '0');
   if (localeTag.startsWith('zh')) return '$y-$m-$d';
-  if (localeTag.startsWith('fr')) return '$d/$m/$y';
+  if (localeTag.startsWith('fr') || localeTag.startsWith('ar')) return '$d/$m/$y';
   return '$m/$d/$y';
 }

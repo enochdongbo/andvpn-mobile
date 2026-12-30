@@ -1,0 +1,2 @@
+"NSCameraUsageDescription" = "يستخدم AndVPN الكاميرا فقط لمسح رمز QR من لوحة التحكم. لا يُرفع أي شيء.";
+"NSPhotoLibraryUsageDescription" = "يقرأ AndVPN صورة QR التي تختارها لاستيراد ملف اتصال دون كاميرا.";

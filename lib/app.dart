@@ -15,6 +15,7 @@ import 'features/servers/servers_page.dart';
 import 'features/settings/settings_page.dart';
 import 'l10n/app_localizations.dart';
 import 'models/andvpn_models.dart';
+import 'services/app_prefs.dart';
 import 'services/usage_history.dart';
 import 'services/incoming_import.dart';
 import 'services/network_settings.dart';
@@ -84,12 +85,31 @@ class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
   int _index = 0;
   Locale? _localeOverride;
   ThemeMode _themeMode = ThemeMode.system;
+  late final AppPrefs _prefs = AppPrefs(_vpn.platform.getDataDir);
+
+  Future<void> _loadPrefs() async {
+    final saved = await _prefs.load();
+    if (!mounted) return;
+    setState(() {
+      _localeOverride = saved.locale;
+      _themeMode = saved.theme;
+    });
+  }
+
+  void _choose({Locale? locale, required ThemeMode theme}) {
+    setState(() {
+      _localeOverride = locale;
+      _themeMode = theme;
+    });
+    unawaited(_prefs.save(locale, theme));
+  }
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _store.loadFromDisk();
+    _loadPrefs();
     _network.load();
     _usage.load();
     // Apple only allows updates through the App Store.
@@ -280,9 +300,10 @@ class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
             SettingsPage(
               localeOverride: _localeOverride,
               onLocaleChanged: (locale) =>
-                  setState(() => _localeOverride = locale),
+                  _choose(locale: locale, theme: _themeMode),
               themeMode: _themeMode,
-              onThemeModeChanged: (mode) => setState(() => _themeMode = mode),
+              onThemeModeChanged: (mode) =>
+                  _choose(locale: _localeOverride, theme: mode),
               updates: _updates,
               onInstallUpdate: _onMarqueeOpen,
               vpn: _vpn,

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AndVPN</string>
+    <string name="tunnel_channel_name">نفق AndVPN</string>
+    <string name="tunnel_channel_desc">يظهر عندما يكون نفق AndVPN نشطًا.</string>
+    <string name="tunnel_notification_title">AndVPN</string>
+    <string name="tunnel_notification_text">النفق نشط</string>
+</resources>

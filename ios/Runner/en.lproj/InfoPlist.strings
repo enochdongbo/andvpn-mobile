@@ -1,0 +1,2 @@
+"NSCameraUsageDescription" = "AndVPN uses the camera only to scan a dashboard QR code. Nothing is uploaded.";
+"NSPhotoLibraryUsageDescription" = "AndVPN reads a QR image you choose so you can import a profile without the camera.";

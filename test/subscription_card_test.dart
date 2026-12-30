@@ -12,7 +12,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
         localizationsDelegates: [AppLocalizations.delegate],
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(

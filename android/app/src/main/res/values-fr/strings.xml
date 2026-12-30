@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AndVPN</string>
+    <string name="tunnel_channel_name">Tunnel AndVPN</string>
+    <string name="tunnel_channel_desc">Indique quand le tunnel AndVPN est actif.</string>
+    <string name="tunnel_notification_title">AndVPN</string>
+    <string name="tunnel_notification_text">Tunnel actif</string>
+</resources>

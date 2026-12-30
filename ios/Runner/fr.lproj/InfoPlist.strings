@@ -1,0 +1,2 @@
+"NSCameraUsageDescription" = "AndVPN utilise la caméra uniquement pour scanner un code QR du tableau de bord. Rien n’est envoyé.";
+"NSPhotoLibraryUsageDescription" = "AndVPN lit l’image QR que vous choisissez pour importer un profil sans la caméra.";

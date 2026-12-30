@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AndVPN</string>
+    <string name="tunnel_channel_name">AndVPN 隧道</string>
+    <string name="tunnel_channel_desc">在 AndVPN 隧道运行时显示。</string>
+    <string name="tunnel_notification_title">AndVPN</string>
+    <string name="tunnel_notification_text">隧道运行中</string>
+</resources>

@@ -310,7 +310,7 @@ class _HomePageState extends State<HomePage> {
             // Its icon lines up with the edge of the cards below.
             IconButton(
               padding: EdgeInsets.zero,
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               tooltip: t.importTitle,
               onPressed: widget.onAddProfile == null
                   ? null
