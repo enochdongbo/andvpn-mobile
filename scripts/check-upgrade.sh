@@ -108,8 +108,20 @@ second="andvpn://$(printf '%s' '{"version":1,"deviceId":"asked-test","deviceName
   base64 | tr -d '\n=' | tr '+/' '-_')"
 for answer in Cancel Add; do
   adb shell am start -W -a android.intent.action.VIEW -d "$second" "$app" >/dev/null
-  sleep 5
-  screen | grep -q "Add this profile?" || { show_screen; echo "A link added a profile without asking." >&2; exit 1; }
+  asked=
+  for _ in $(seq 10); do
+    sleep 3
+    if screen | grep -q "Add this profile?"; then asked=1; break; fi
+  done
+  [ -n "$asked" ] || {
+    show_screen
+    adb shell dumpsys activity activities | grep -E "Hist |mResumedActivity|topResumedActivity" || true
+    echo "No question on screen for a link from outside." >&2
+    exit 1
+  }
+  # The link goes to the running app, not to a second copy of it.
+  copies="$(adb shell dumpsys activity activities | grep -cE "Hist +#.*$app/\.MainActivity" || true)"
+  [ "$copies" -le 1 ] || { echo "$copies copies of the app are open." >&2; exit 1; }
   if adb shell cat "$saved" | grep -q AskedTest; then echo "Saved before the answer." >&2; exit 1; fi
   tap "$answer"
   if [ "$answer" = Cancel ]; then
