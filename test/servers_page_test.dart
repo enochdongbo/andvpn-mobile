@@ -40,8 +40,9 @@ void main() {
     expect(
         find.text('vs.andgroupco.com · V2Ray, OpenVPN'),
         findsOneWidget);
-    expect(find.textContaining('Live server list returned HTTP 503'),
-        findsOneWidget);
+    expect(find.text('Could not load live locations'), findsOneWidget);
+    // The raw error is for developers, not for the screen.
+    expect(find.textContaining('HTTP 503'), findsNothing);
     expect(find.textContaining('Showing the main server'), findsOneWidget);
   });
 }

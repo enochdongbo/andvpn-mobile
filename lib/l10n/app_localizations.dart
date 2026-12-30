@@ -161,7 +161,7 @@ class AppLocalizations {
       'settingsDnsAddress': 'Address',
       'settingsDnsTransport': 'Transport',
       'settingsDnsServersHint':
-          'Saved on this device. Engine support for custom DNS servers is not wired yet.',
+          'Saved on this device. Not used by connections yet.',
       'settingsDnsOptionsHint': 'Engine logging and fallback behaviour.',
       'settingsDnsLog': 'DNS log',
       'settingsDnsLogHint': 'Tag DNS queries in core logs when supported.',
@@ -175,8 +175,7 @@ class AppLocalizations {
           'Skip fallback when a domain rule already matched.',
       'settingsGeoAssets': 'Geo assets',
       'settingsGeoAssetsHint':
-          'Import or download geosite.dat and geoip.dat to private storage. '
-              'Mobile tunnel engines do not consume these staged files yet.',
+          'Import or download geosite.dat and geoip.dat for your routing rules.',
       'settingsGeoSource': 'Geosite GitHub repository',
       'settingsGeoSourceHint': 'owner/repository; used for geosite.dat',
       'settingsGeoUrl': 'Import URL',
@@ -318,7 +317,7 @@ class AppLocalizations {
       'settingsRuleProtocol': 'Protocol',
       'settingsRuleNetwork': 'Network',
       'settingsRoutingNote':
-          'Routing criteria are saved on this device. Native tunnel support is incomplete; geo asset actions only record intent.',
+          'Saved on this device. Not all of these change the connection yet.',
       'settingsSubAutoUpdate': 'Auto-update subscription',
       'settingsSubAnnouncements': 'Show announcements',
       'settingsSubHwid': 'Send hardware ID',
@@ -484,7 +483,7 @@ class AppLocalizations {
       'settingsAddDnsServer': '添加 DNS 服务器',
       'settingsDnsAddress': '地址',
       'settingsDnsTransport': '传输方式',
-      'settingsDnsServersHint': '保存在此设备上。自定义 DNS 服务器尚未接入引擎。',
+      'settingsDnsServersHint': '保存在此设备上。连接尚未使用。',
       'settingsDnsOptionsHint': '引擎日志与回退行为。',
       'settingsDnsLog': 'DNS 日志',
       'settingsDnsLogHint': '支持时在核心日志中标记 DNS 查询。',
@@ -496,7 +495,7 @@ class AppLocalizations {
       'settingsDnsDisableFallbackIfMatchHint': '域名规则已匹配时跳过回退。',
       'settingsGeoAssets': 'Geo 资源',
       'settingsGeoAssetsHint':
-          '将 geosite.dat 和 geoip.dat 导入或下载到应用私有存储。移动端隧道引擎目前不会读取这些暂存文件。',
+          '导入或下载用于路由规则的 geosite.dat 和 geoip.dat。',
       'settingsGeoSource': 'Geosite GitHub 仓库',
       'settingsGeoSourceHint': 'owner/repository；用于 geosite.dat',
       'settingsGeoUrl': '导入 URL',
@@ -627,7 +626,7 @@ class AppLocalizations {
       'settingsRulePort': '端口',
       'settingsRuleProtocol': '协议',
       'settingsRuleNetwork': '网络',
-      'settingsRoutingNote': '路由条件保存在本机。原生隧道支持尚不完整；Geo 资源操作仅记录意图。',
+      'settingsRoutingNote': '保存在此设备上。部分选项尚未影响连接。',
       'settingsSubAutoUpdate': '自动更新订阅',
       'settingsSubAnnouncements': '显示公告',
       'settingsSubHwid': '发送硬件 ID',
@@ -807,7 +806,7 @@ class AppLocalizations {
       'settingsDnsAddress': 'Adresse',
       'settingsDnsTransport': 'Transport',
       'settingsDnsServersHint':
-          'Enregistrés sur cet appareil. Les serveurs DNS personnalisés ne sont pas encore reliés aux moteurs.',
+          'Enregistré sur cet appareil. Pas encore utilisé par les connexions.',
       'settingsDnsOptionsHint': 'Journaux moteur et repli.',
       'settingsDnsLog': 'Journal DNS',
       'settingsDnsLogHint':
@@ -821,8 +820,7 @@ class AppLocalizations {
           'Ignorer le repli si une règle de domaine a déjà matché.',
       'settingsGeoAssets': 'Ressources geo',
       'settingsGeoAssetsHint':
-          'Importer ou télécharger geosite.dat et geoip.dat dans le stockage privé. '
-              'Les moteurs mobiles ne consomment pas encore ces fichiers.',
+          'Importez ou téléchargez geosite.dat et geoip.dat pour vos règles de routage.',
       'settingsGeoSource': 'Dépôt GitHub geosite',
       'settingsGeoSourceHint': 'owner/repository ; utilisé pour geosite.dat',
       'settingsGeoUrl': 'URL d’import',
@@ -969,7 +967,7 @@ class AppLocalizations {
       'settingsRuleProtocol': 'Protocole',
       'settingsRuleNetwork': 'Réseau',
       'settingsRoutingNote':
-          'Les critères sont enregistrés sur cet appareil. Le support natif du tunnel est incomplet ; les actions geo enregistrent seulement une intention.',
+          'Enregistré sur cet appareil. Certaines options n’affectent pas encore la connexion.',
       'settingsSubAutoUpdate': 'MàJ auto de l’abonnement',
       'settingsSubAnnouncements': 'Afficher les annonces',
       'settingsSubHwid': 'Envoyer l’ID matériel',

@@ -126,7 +126,7 @@ class _ServersPageState extends State<ServersPage> {
                     const LinearProgressIndicator(minHeight: 2),
                   if (!hasProfileServers && snapshot.hasError)
                     _ServerNotice(
-                      message: '${t.serversLoadError}: ${snapshot.error}',
+                      message: t.serversLoadError,
                       icon: Icons.error_outline,
                       color: theme.colorScheme.error,
                     ),
