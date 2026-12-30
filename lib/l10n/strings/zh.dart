@@ -140,7 +140,7 @@ const chineseStrings = <String, String>{
   'settingsCompanyWebsite': '访问网站',
   'settingsPrivacyHint': 'AndVPN 如何处理你的数据。',
   'settingsProtocolsHint':
-      'WireGuard、伪装 WireGuard、V2Ray、OpenVPN、IKEv2、OpenConnect 和 SoftEther。',
+      'WireGuard、WireGuard Plus、V2Ray、OpenVPN、IKEv2、OpenConnect 和 SoftEther。',
   'configsTitle': '配置文件',
   'configsEmpty': '暂无配置。请打开 AndVPN 文件、扫描二维码或粘贴链接。',
   'configsPingAll': '全部测速',

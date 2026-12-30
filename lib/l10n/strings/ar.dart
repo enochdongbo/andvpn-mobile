@@ -136,7 +136,7 @@ const arabicStrings = <String, String>{
   'settingsAboutBody': 'يطوّر AndVPN شركة EKD Digital، وهي شركة برمجيات يقودها الإيمان وتبني تقنيات أخلاقية ومبتكرة تخدم الشركات والمجتمعات والناس حول العالم.',
   'settingsCompanyWebsite': 'زيارة الموقع',
   'settingsPrivacyHint': 'كيف يتعامل AndVPN مع بياناتك.',
-  'settingsProtocolsHint': 'WireGuard و WireGuard المموّه و V2Ray و OpenVPN و IKEv2 و OpenConnect و SoftEther.',
+  'settingsProtocolsHint': 'WireGuard و WireGuard Plus و V2Ray و OpenVPN و IKEv2 و OpenConnect و SoftEther.',
   'configsTitle': 'ملفات الاتصال',
   'configsEmpty': 'لا توجد ملفات اتصال بعد. افتح ملف AndVPN أو امسح رمز QR أو الصق الرابط.',
   'configsPingAll': 'فحص الكل',

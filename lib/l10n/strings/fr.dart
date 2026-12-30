@@ -158,7 +158,7 @@ const frenchStrings = <String, String>{
   'settingsCompanyWebsite': 'Visiter le site',
   'settingsPrivacyHint': 'Comment AndVPN traite vos données.',
   'settingsProtocolsHint':
-      'WireGuard, WireGuard masqué, V2Ray, OpenVPN, IKEv2, OpenConnect et SoftEther.',
+      'WireGuard, WireGuard Plus, V2Ray, OpenVPN, IKEv2, OpenConnect et SoftEther.',
   'configsTitle': 'Profils',
   'configsEmpty':
       'Aucun profil. Ouvrez votre fichier AndVPN, scannez son code QR ou collez son lien.',
