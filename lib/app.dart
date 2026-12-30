@@ -56,10 +56,13 @@ class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
   late final AndVpnApiClient _api = widget.api ?? AndVpnApiClient();
   late final ProfileStore _store = widget.store ?? ProfileStore();
   late final UpdateChecker _updates = widget.updates ?? UpdateChecker();
-  late final UpdateInstaller _updateInstaller = widget.updateInstaller ??
+  late final UpdateInstaller _updateInstaller =
+      widget.updateInstaller ??
       UpdateInstaller(platform: MethodChannelUpdatePlatform());
-  late final Listenable _updateState =
-      Listenable.merge([_updates, _updateInstaller]);
+  late final Listenable _updateState = Listenable.merge([
+    _updates,
+    _updateInstaller,
+  ]);
   late final NetworkSettingsStore _network =
       widget.networkSettings ?? NetworkSettingsStore();
   final UsageHistory _usage = UsageHistory();
@@ -112,8 +115,8 @@ class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
     _loadPrefs();
     _network.load();
     _usage.load();
-    // Apple only allows updates through the App Store.
-    if (defaultTargetPlatform != TargetPlatform.iOS) {
+    // A store build is updated by its store.
+    if (!AppVersion.updatedByStore) {
       _updates.scheduleStartupCheck();
     }
     _startAutoUpdate();
@@ -138,6 +141,7 @@ class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
 
   void _startAutoUpdate() {
     if (defaultTargetPlatform != TargetPlatform.android ||
+        AppVersion.fromPlayStore ||
         AppVersion.playStoreUrl.trim().isNotEmpty) {
       return;
     }
@@ -157,8 +161,8 @@ class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
     if (state == AppLifecycleState.paused) _usage.save();
     if (state == AppLifecycleState.resumed) {
       _incoming.consumePending();
-      // Apple only allows updates through the App Store.
-      if (defaultTargetPlatform != TargetPlatform.iOS) {
+      // A store build is updated by its store.
+      if (!AppVersion.updatedByStore) {
         unawaited(_updates.checkIfStale());
       }
     }
@@ -186,26 +190,19 @@ class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
         : null;
     _messengerKey.currentState?.showSnackBar(
       SnackBar(
-        content: Text(
-          '${t?.configsImportFail ?? 'Import failed'}: $error',
-        ),
+        content: Text('${t?.configsImportFail ?? 'Import failed'}: $error'),
       ),
     );
   }
 
   Future<void> _openAddProfile(BuildContext context) async {
-    final cfg = await showAddProfileSheet(
-      context,
-      store: _store,
-      api: _api,
-    );
+    final cfg = await showAddProfileSheet(context, store: _store, api: _api);
     if (cfg != null) _onImported(cfg);
   }
 
   Future<void> _openScanQr(BuildContext context) async {
-    final raw = await Navigator.of(context).push<String>(
-      MaterialPageRoute(builder: (_) => const QrScanPage()),
-    );
+    final raw = await Navigator.of(context)
+        .push<String>(MaterialPageRoute(builder: (_) => const QrScanPage()));
     if (raw == null || raw.trim().isEmpty) return;
     try {
       final cfg = await ProfileImporter(_api).importText(raw);
@@ -243,9 +240,7 @@ class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
     final url = _updates.openUrl;
     final ok = await _vpn.platform.openExternal(url);
     if (!ok) {
-      _messengerKey.currentState?.showSnackBar(
-        SnackBar(content: Text(url)),
-      );
+      _messengerKey.currentState?.showSnackBar(SnackBar(content: Text(url)));
     }
   }
 
@@ -292,11 +287,7 @@ class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
               onScanQr: _openScanQr,
             ),
             ConfigsPage(store: _store, api: _api),
-            ServersPage(
-              store: _store,
-              api: _api,
-              visible: _index == 2,
-            ),
+            ServersPage(store: _store, api: _api, visible: _index == 2),
             SettingsPage(
               localeOverride: _localeOverride,
               onLocaleChanged: (locale) =>
@@ -324,7 +315,8 @@ class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
                       child: UpdateMarquee(
                         visible: _updates.marqueeVisible,
                         version: _updates.remoteVersion,
-                        isDownloading: _updateInstaller.phase ==
+                        isDownloading:
+                            _updateInstaller.phase ==
                             UpdateInstallPhase.downloading,
                         progress: _updateInstaller.progress,
                         onOpen: _onMarqueeOpen,

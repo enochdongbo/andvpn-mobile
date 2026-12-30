@@ -114,8 +114,8 @@ class AboutPage extends StatelessWidget {
             title: Text(t.settingsProtocols),
             subtitle: Text(t.settingsProtocolsHint),
           ),
-          // Apple only allows updates through the App Store.
-          if (defaultTargetPlatform != TargetPlatform.iOS) ...[
+          // A store build is updated by its store.
+          if (!AppVersion.updatedByStore) ...[
             AnimatedBuilder(
               animation: updates,
               builder: (context, _) {

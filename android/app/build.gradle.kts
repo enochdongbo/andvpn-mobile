@@ -71,6 +71,11 @@ android {
         }
     }
 
+    // The Google Play build (ANDVPN_PLAY=true) leaves updating to Play.
+    if (System.getenv("ANDVPN_PLAY") == "true") {
+        sourceSets.getByName("release").manifest.srcFile("src/play/AndroidManifest.xml")
+    }
+
     buildTypes {
         debug {
             // A test build installs beside the released app and keeps its profiles.

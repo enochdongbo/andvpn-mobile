@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// Installed app version — bake at build time; keep in sync with pubspec.
 ///
 /// ```
@@ -16,15 +18,13 @@ class AppVersion {
   /// behind one VPN server would use up together.
   static const String updateFileUrl = String.fromEnvironment(
     'ANDVPN_UPDATE_FILE_URL',
-    defaultValue:
-        'https://github.com/enochdongbo/andvpn-mobile/releases/latest/download/update.json',
+    defaultValue: 'https://github.com/enochdongbo/andvpn-mobile/releases/latest/download/update.json',
   );
 
   /// GitHub Releases latest API, asked when the file above cannot be read.
   static const String releaseApiUrl = String.fromEnvironment(
     'ANDVPN_UPDATE_FEED_URL',
-    defaultValue:
-        'https://api.github.com/repos/enochdongbo/andvpn-mobile/releases/latest',
+    defaultValue: 'https://api.github.com/repos/enochdongbo/andvpn-mobile/releases/latest',
   );
 
   /// Where "Update" opens (releases page or Play / download).
@@ -33,6 +33,13 @@ class AppVersion {
     defaultValue:
         'https://github.com/enochdongbo/andvpn-mobile/releases/latest',
   );
+
+  /// True in the Google Play build (`--dart-define=ANDVPN_PLAY=true`).
+  static const bool fromPlayStore = bool.fromEnvironment('ANDVPN_PLAY');
+
+  /// Apple and Google only allow updates through their own store.
+  static bool get updatedByStore =>
+      fromPlayStore || defaultTargetPlatform == TargetPlatform.iOS;
 
   /// Optional Play Store listing (preferred open target when set).
   static const String playStoreUrl = String.fromEnvironment(

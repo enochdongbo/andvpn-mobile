@@ -274,3 +274,61 @@ jobs:
             app-*-release.apk >update.json
           gh release create "$GITHUB_REF_NAME" app-*-release.apk update.json --draft --verify-tag \
             --title "AndVPN $version" --notes-file "docs/RELEASE_NOTES_$version.md"
+
+  # The package for Google Play: no self-update, every phone type in one file.
+  # Signed with a throwaway key here; the upload key is put on afterwards, on
+  # the computer that holds it.
+  play-bundle:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      ANDVPN_ANDROID_ARCH: all
+      ANDVPN_PLAY: "true"
+      GOPROXY: https://proxy.golang.org,direct
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.1"
+          channel: stable
+          cache: true
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: play-${{ hashFiles('android/**/*.gradle.kts', 'scripts/build-libv2ray.sh') }}
+      - uses: actions/cache@v4
+        with:
+          path: android/app/libs/openconnect
+          key: openconnect-all-${{ hashFiles('scripts/build-libopenconnect.sh') }}
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y swig autoconf automake libtool pkg-config gettext
+      - name: Build the bundle
+        run: |
+          flutter pub get
+          flutter build appbundle --release --dart-define=ANDVPN_PLAY=true
+      - name: Check it cannot update itself
+        run: |
+          aab=build/app/outputs/bundle/release/app-release.aab
+          if unzip -p $aab base/manifest/AndroidManifest.xml | grep -a -q -E 'REQUEST_INSTALL_PACKAGES|UPDATE_PACKAGES_WITHOUT'; then
+            echo "The Play bundle still asks to install packages." >&2; exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: andvpn-play-bundle
+          path: build/app/outputs/bundle/release/app-release.aab
+          retention-days: 30
