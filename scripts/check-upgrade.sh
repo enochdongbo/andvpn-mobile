@@ -93,3 +93,29 @@ grep -q "^HTTP/1.1 200" <<<"$answer" || { echo "No page through the VPN." >&2; e
 grep -q "accepted tcp:example.com:80" "$work/xray/access.log" ||
   { echo "The page did not go through the V2Ray server." >&2; cat "$work/xray/access.log"; exit 1; }
 echo "V2Ray connected after the update and carried a page."
+
+# A link from outside must ask: nothing is saved on Cancel, and Add saves it.
+tap() {
+  local x y
+  read -r x y <<<"$(screen | tr '>' '\n' | grep -E '(text|content-desc)="'"$1"'"' | head -n 1 |
+    sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/' |
+    awk 'NF==4{print int(($1+$3)/2), int(($2+$4)/2)}')"
+  [ -n "${x:-}" ] || { show_screen; echo "No $1 button on screen." >&2; exit 1; }
+  adb shell input tap "$x" "$y"
+  sleep 3
+}
+second="andvpn://$(printf '%s' '{"version":1,"deviceId":"asked-test","deviceName":"AskedTest","ipAddress":"10.0.0.8","activeProtocol":"V2RAY","protocols":[{"protocol":"V2RAY","displayName":"V2Ray","config":"vless://'"$id"'@10.0.2.2:10086?type=tcp&security=none#two","transport":"tcp","port":10086,"endpoint":"10.0.2.2"}]}' |
+  base64 | tr -d '\n=' | tr '+/' '-_')"
+for answer in Cancel Add; do
+  adb shell am start -W -a android.intent.action.VIEW -d "$second" "$app" >/dev/null
+  sleep 5
+  screen | grep -q "Add this profile?" || { show_screen; echo "A link added a profile without asking." >&2; exit 1; }
+  if adb shell cat "$saved" | grep -q AskedTest; then echo "Saved before the answer." >&2; exit 1; fi
+  tap "$answer"
+  if [ "$answer" = Cancel ]; then
+    if adb shell cat "$saved" | grep -q AskedTest; then echo "Saved although cancelled." >&2; exit 1; fi
+  else
+    adb shell cat "$saved" | grep -q AskedTest || { echo "Add did not save the profile." >&2; exit 1; }
+  fi
+done
+echo "A link asks first: Cancel saves nothing, Add saves."
