@@ -7,6 +7,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'api/andvpn_api_client.dart';
 import 'config/app_version.dart';
 import 'features/configs/add_profile_sheet.dart';
+import 'features/configs/confirm_import.dart';
 import 'features/configs/configs_page.dart';
 import 'features/configs/qr_scan_page.dart';
 import 'features/home/home_page.dart';
@@ -67,6 +68,18 @@ class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
   );
   final GlobalKey<ScaffoldMessengerState> _messengerKey =
       GlobalKey<ScaffoldMessengerState>();
+  final _navigatorKey = GlobalKey<NavigatorState>();
+
+  Future<bool> _confirmIncoming(AndVpnConfig cfg) async {
+    // A link can arrive before the first screen exists.
+    if (_navigatorKey.currentContext == null) {
+      await WidgetsBinding.instance.endOfFrame;
+    }
+    final context = _navigatorKey.currentContext;
+    if (context == null || !context.mounted) return false;
+    final same = _store.profiles.where((p) => p.deviceId == cfg.deviceId);
+    return confirmImport(context, cfg, replaces: same.firstOrNull);
+  }
 
   int _index = 0;
   Locale? _localeOverride;
@@ -83,6 +96,7 @@ class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
     _startAutoUpdate();
     _incoming.onImported = _onImported;
     _incoming.onError = _onImportError;
+    _incoming.confirm = _confirmIncoming;
     _incoming.start();
   }
 
@@ -214,6 +228,7 @@ class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
     return MaterialApp(
       title: 'AndVPN',
       scaffoldMessengerKey: _messengerKey,
+      navigatorKey: _navigatorKey,
       debugShowCheckedModeBanner: false,
       theme: AndVpnTheme.light(),
       darkTheme: AndVpnTheme.dark(),

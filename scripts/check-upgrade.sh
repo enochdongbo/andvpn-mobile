@@ -34,6 +34,12 @@ link="andvpn://$(printf '%s' '{"version":1,"deviceId":"upgrade-test","deviceName
 adb shell am start -W -a android.intent.action.VIEW -d "$link" "$app" >/dev/null
 for _ in $(seq 30); do
   adb shell cat "$saved" 2>/dev/null | grep -q UpgradeTest && break
+  # Releases from 0.3.5 on ask first: press Add.
+  adb shell uiautomator dump /sdcard/add.xml >/dev/null 2>&1 || true
+  read -r x y <<<"$(adb shell cat /sdcard/add.xml 2>/dev/null | tr '>' '\n' | grep -E '(text|content-desc)="Add"' | head -n 1 |
+    sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/' |
+    awk 'NF==4{print int(($1+$3)/2), int(($2+$4)/2)}')"
+  [ -z "${x:-}" ] || adb shell input tap "$x" "$y"
   sleep 2
 done
 adb shell cat "$saved" | grep -q UpgradeTest ||

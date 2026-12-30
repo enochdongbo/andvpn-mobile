@@ -21,6 +21,11 @@ class AppLocalizations {
 
   static final Map<String, Map<String, String>> _strings = {
     'en': {
+      'importConfirmTitle': 'Add this profile?',
+      'importConfirmServer': 'Server',
+      'importConfirmReplaces': 'This replaces your saved profile "{name}".',
+      'importConfirmTrust': 'Only add profiles from someone you trust.',
+      'importConfirmAdd': 'Add',
       'updatesAutomatic': 'Update automatically',
       'updatesAutomaticHint': 'On Wi-Fi, and never while a VPN is connected',
       'protocolNotYet': 'Not available yet',
@@ -361,6 +366,11 @@ class AppLocalizations {
       'appearanceHint': 'Light, dark, or the same as your device.',
     },
     'zh': {
+      'importConfirmTitle': '添加此配置？',
+      'importConfirmServer': '服务器',
+      'importConfirmReplaces': '这将替换已保存的配置“{name}”。',
+      'importConfirmTrust': '仅添加来自可信来源的配置。',
+      'importConfirmAdd': '添加',
       'updatesAutomatic': '自动更新',
       'updatesAutomaticHint': '仅在 Wi-Fi 下，连接 VPN 时从不更新',
       'protocolNotYet': '暂不可用',
@@ -668,6 +678,11 @@ class AppLocalizations {
       'appearanceHint': '浅色、深色或跟随系统。',
     },
     'fr': {
+      'importConfirmTitle': 'Ajouter ce profil ?',
+      'importConfirmServer': 'Serveur',
+      'importConfirmReplaces': 'Cela remplace votre profil « {name} ».',
+      'importConfirmTrust': 'N’ajoutez que des profils venant d’une personne de confiance.',
+      'importConfirmAdd': 'Ajouter',
       'updatesAutomatic': 'Mise à jour automatique',
       'updatesAutomaticHint': 'En Wi-Fi, et jamais pendant qu’un VPN est connecté',
       'protocolNotYet': 'Pas encore disponible',
@@ -1265,6 +1280,12 @@ class AppLocalizations {
   String get settingsVersion => _t('settingsVersion');
   String get settingsCheckUpdates => _t('settingsCheckUpdates');
   String get releasesTitle => _t('releasesTitle');
+  String get importConfirmTitle => _t('importConfirmTitle');
+  String get importConfirmServer => _t('importConfirmServer');
+  String get importConfirmTrust => _t('importConfirmTrust');
+  String get importConfirmAdd => _t('importConfirmAdd');
+  String importConfirmReplaces(String name) =>
+      _t('importConfirmReplaces').replaceAll('{name}', name);
   String get updatesAutomatic => _t('updatesAutomatic');
   String get updatesAutomaticHint => _t('updatesAutomaticHint');
   String get releasesOpenPage => _t('releasesOpenPage');

@@ -31,6 +31,9 @@ class IncomingImportService {
   void Function(AndVpnConfig cfg)? onImported;
   void Function(Object error)? onError;
 
+  /// The person's yes. Without it nothing that arrives from outside is saved.
+  Future<bool> Function(AndVpnConfig cfg)? confirm;
+
   void start() {
     _sub?.cancel();
     _sub = _events.receiveBroadcastStream().listen(
@@ -69,6 +72,7 @@ class IncomingImportService {
     _busy = true;
     try {
       final cfg = await ProfileImporter(api).importText(text);
+      if (!(await confirm?.call(cfg) ?? false)) return;
       onImported?.call(await store.upsert(cfg));
     } catch (e) {
       onError?.call(e);
