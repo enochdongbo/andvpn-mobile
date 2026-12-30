@@ -20,7 +20,7 @@ the VPN connections have never been tried on an iPhone.
    ```
 
 4. Push to `main` (or re-run the last `ci` run). Signing creates the two app IDs
-   (`com.andgroupco.andvpnMobile` and its `.packet-tunnel` extension) if needed.
+   (`com.ekddigital.andvpn` and its `.packet-tunnel` extension) if needed.
    If it fails on the Network Extensions capability, switch that capability on
    for both IDs in the developer portal and run again.
 5. Upload the `andvpn-ios-ipa` package to TestFlight (Apple's Transporter app),

@@ -10,7 +10,7 @@ import UIKit
 /// `ios/PacketTunnelStub/`.
 enum VpnMethodChannel {
   static let name = "com.andgroupco.andvpn/vpn"
-  static let providerBundleId = "com.andgroupco.andvpnMobile.packet-tunnel"
+  static let providerBundleId = "com.ekddigital.andvpn.tunnel"
 
   static func register(messenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(name: name, binaryMessenger: messenger)

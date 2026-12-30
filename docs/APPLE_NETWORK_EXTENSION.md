@@ -30,12 +30,12 @@ here is automated in CI.
 
 1. **App ID**
    - Certificates, Identifiers & Profiles → Identifiers → App IDs.
-   - Current Runner bundle id in project: `com.andgroupco.andvpnMobile`.
+   - Current Runner bundle id in project: `com.ekddigital.andvpn`.
    - Enable **Network Extensions**.
    - Under Network Extensions, enable **Packet Tunnel Provider**.
 2. **Extension App ID**
    - Create a second App ID for the Packet Tunnel extension
-     (e.g. `com.andgroupco.andvpnMobile.packet-tunnel`).
+     (e.g. `com.ekddigital.andvpn.tunnel`).
    - Same Network Extension → Packet Tunnel capability.
 3. **Provisioning**
    - Development + Distribution profiles for **both** App IDs that include the

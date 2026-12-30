@@ -23,11 +23,11 @@ You **cannot** invent a signed IPA on Windows.
 3. Open **`ios/Runner.xcworkspace`** (not `.xcodeproj`).
 4. Signing & Capabilities (Runner):
    - Team = your Apple Developer team
-   - Bundle ID = `com.andgroupco.andvpnMobile` (or update everywhere consistently)
+   - Bundle ID = `com.ekddigital.andvpn` (or update everywhere consistently)
    - Display name already **AndVPN** (`CFBundleDisplayName`)
 5. Certificates, Identifiers & Profiles (developer.apple.com):
    - App ID Runner → **Network Extensions → Packet Tunnel**
-   - New App ID `com.andgroupco.andvpnMobile.packet-tunnel` → same capability
+   - New App ID `com.ekddigital.andvpn.tunnel` → same capability
    - Development + Distribution profiles for both App IDs
 6. Confirm the existing `AndVpnPacketTunnel` target is embedded in Runner and
     uses `PacketTunnelStub/Info.plist`.
