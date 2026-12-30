@@ -19,14 +19,7 @@ enum VpnMethodChannel {
       case "requestVpnPermission":
         Self.loadOrCreateManager { manager, error in
           guard manager != nil, error == nil else {
-            Self.respond(
-              result,
-              FlutterError(
-                code: "vpn_manager_setup_failed",
-                message: error?.localizedDescription ?? "Could not configure the VPN manager.",
-                details: nil
-              )
-            )
+            Self.respond(result, Self.permissionError(error))
             return
           }
           Self.respond(result, true)
@@ -135,6 +128,27 @@ enum VpnMethodChannel {
         result(FlutterMethodNotImplemented)
       }
     }
+  }
+
+  /// Says why the VPN could not be set up, so the app can say it too.
+  private static func permissionError(_ error: Error?) -> FlutterError {
+    var code = "vpn_manager_setup_failed"
+    #if targetEnvironment(simulator)
+      // The Simulator has no VPN service: saving a configuration always fails.
+      code = "vpn_simulator"
+    #else
+      // What iOS returns when "Don't Allow" is tapped.
+      if let error = error as NSError?, error.domain == NEVPNErrorDomain,
+        error.code == NEVPNError.Code.configurationReadWriteFailed.rawValue
+      {
+        code = "vpn_permission_denied"
+      }
+    #endif
+    return FlutterError(
+      code: code,
+      message: error?.localizedDescription ?? "Could not configure the VPN manager.",
+      details: nil
+    )
   }
 
   static func loadOrCreateManager(

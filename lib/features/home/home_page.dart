@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -489,6 +490,32 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  /// Says why the VPN could not be set up, with a way to try again.
+  void _explainNoPermission(AppLocalizations t, String? problem) {
+    final simulator = problem == 'simulator';
+    final android = defaultTargetPlatform == TargetPlatform.android;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        duration: const Duration(seconds: 10),
+        showCloseIcon: true,
+        content: Text(switch (problem) {
+          'simulator' => t.vpnSimulator,
+          'failed' => t.vpnSetupFailed,
+          _ => android ? t.vpnAllowAndroid : t.vpnAllowIos,
+        }),
+        // Trying again cannot help in the Simulator.
+        action: simulator
+            ? null
+            : SnackBarAction(
+                label: t.releasesRetry,
+                onPressed: () {
+                  if (mounted) _onConnect(context);
+                },
+              ),
+      ),
+    );
+  }
+
   /// In Automatic, [tried] holds the types that already got no answer and
   /// [firstChoice] the one to restore if none of them works.
   Future<void> _onConnect(
@@ -550,13 +577,7 @@ class _HomePageState extends State<HomePage> {
       _setTunnelFlag(false);
       if (!mounted) return;
       setState(() => _busy = false);
-      ScaffoldMessenger.of(this.context).showSnackBar(
-        SnackBar(
-          content: Text(
-            t.homeVpnPermissionDenied,
-          ),
-        ),
-      );
+      _explainNoPermission(t, widget.vpn.permissionProblem);
       return;
     }
 

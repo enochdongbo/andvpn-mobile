@@ -80,6 +80,7 @@ class VpnService {
 
   /// Prepares OS VPN authorization (Android VpnService.prepare / iOS NE manager).
   Future<bool> requestVpnPermission() => _platform.requestVpnPermission();
+  String? get permissionProblem => _platform.permissionProblem;
 
   /// Starts the native tunnel (Android TUN / iOS Packet Tunnel provider).
   Future<Map<String, dynamic>> startNativeTunnel({

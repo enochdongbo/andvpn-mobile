@@ -218,4 +218,26 @@ void main() {
     expect(raw['mode'], 'engine');
     expect(raw['state'], 'connected');
   });
+
+  test('says why the VPN could not be set up', () async {
+    const channel = MethodChannel('com.andgroupco.andvpn/why');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final platform = VpnPlatform(channel: channel);
+    Future<String?> why(Object answer) async {
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        if (answer is PlatformException) throw answer;
+        return answer;
+      });
+      await platform.requestVpnPermission();
+      return platform.permissionProblem;
+    }
+
+    expect(await why(true), isNull);
+    expect(await why(false), 'denied');
+    expect(await why(PlatformException(code: 'vpn_simulator')), 'simulator');
+    expect(await why(PlatformException(code: 'vpn_permission_denied')), 'denied');
+    expect(await why(PlatformException(code: 'other')), 'failed');
+    messenger.setMockMethodCallHandler(channel, null);
+  });
 }

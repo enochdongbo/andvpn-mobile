@@ -92,7 +92,10 @@ class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
     _store.loadFromDisk();
     _network.load();
     _usage.load();
-    _updates.scheduleStartupCheck();
+    // Apple only allows updates through the App Store.
+    if (defaultTargetPlatform != TargetPlatform.iOS) {
+      _updates.scheduleStartupCheck();
+    }
     _startAutoUpdate();
     _incoming.onImported = _onImported;
     _incoming.onError = _onImportError;
@@ -292,7 +295,10 @@ class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
               return Scaffold(
                 body: Column(
                   children: [
+                    // Only the banner needs the top inset here; without it,
+                    // each page handles its own.
                     SafeArea(
+                      top: _updates.marqueeVisible,
                       bottom: false,
                       child: UpdateMarquee(
                         visible: _updates.marqueeVisible,
@@ -305,7 +311,11 @@ class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
                       ),
                     ),
                     Expanded(
-                      child: IndexedStack(index: _index, children: pages),
+                      child: MediaQuery.removePadding(
+                        context: context,
+                        removeTop: _updates.marqueeVisible,
+                        child: IndexedStack(index: _index, children: pages),
+                      ),
                     ),
                   ],
                 ),

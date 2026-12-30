@@ -11,13 +11,26 @@ class VpnPlatform {
 
   final MethodChannel _channel;
 
+  /// Why the last [requestVpnPermission] said no: `simulator`, `denied` or
+  /// `failed`. Null after a yes.
+  String? permissionProblem;
+
   Future<bool> requestVpnPermission() async {
+    permissionProblem = null;
     try {
       final ok = await _channel.invokeMethod<bool>('requestVpnPermission');
+      // Android answers false when the person does not allow it.
+      if (ok != true) permissionProblem = 'denied';
       return ok ?? false;
     } on MissingPluginException {
+      permissionProblem = 'failed';
       return false;
-    } on PlatformException {
+    } on PlatformException catch (error) {
+      permissionProblem = switch (error.code) {
+        'vpn_simulator' => 'simulator',
+        'vpn_permission_denied' => 'denied',
+        _ => 'failed',
+      };
       return false;
     }
   }

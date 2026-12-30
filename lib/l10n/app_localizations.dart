@@ -60,8 +60,10 @@ class AppLocalizations {
       'homeImportHint': 'Add a profile with + or the QR button to connect.',
       'homeSessionOk': 'Connected',
       'homeSessionFail': 'Connect failed',
-      'homeVpnPermissionDenied':
-          'VPN permission denied — allow the system VPN dialog.',
+      'vpnSimulator': 'VPN does not work in the iPhone Simulator. Use a real iPhone.',
+      'vpnAllowIos': 'To connect, allow AndVPN to add a VPN. Tap Try again, then Allow.',
+      'vpnAllowAndroid': 'To connect, allow AndVPN to set up a VPN: Try again, then OK. No question? Turn off Always-on VPN for other apps in Android Settings.',
+      'vpnSetupFailed': 'Could not set up the VPN on this device. Restart it and try again.',
       'homeHeartbeatOn': 'Heartbeat active',
       'homeTraffic': 'Data usage',
       'homeTrafficStub': 'Counters appear when the tunnel reports traffic.',
@@ -395,7 +397,10 @@ class AppLocalizations {
       'homeImportHint': '点 + 或二维码按钮添加配置后即可连接。',
       'homeSessionOk': '已连接',
       'homeSessionFail': '连接失败',
-      'homeVpnPermissionDenied': '未授予 VPN 权限 — 请在系统对话框中允许。',
+      'vpnSimulator': 'iPhone 模拟器不支持 VPN。请使用真机。',
+      'vpnAllowIos': '要连接，请允许 AndVPN 添加 VPN。点按“重试”，然后点“允许”。',
+      'vpnAllowAndroid': '要连接，请允许 AndVPN 建立 VPN：点“重试”，然后点“确定”。没有弹窗？请在 Android 设置中关闭其他应用的“始终开启的 VPN”。',
+      'vpnSetupFailed': '无法在此设备上设置 VPN。请重启后重试。',
       'homeHeartbeatOn': '心跳运行中',
       'homeTraffic': '流量使用',
       'homeTrafficStub': '隧道上报计数后显示流量。',
@@ -702,8 +707,10 @@ class AppLocalizations {
           'Ajoutez un profil avec + ou le bouton QR pour vous connecter.',
       'homeSessionOk': 'Connecté',
       'homeSessionFail': 'Échec de connexion',
-      'homeVpnPermissionDenied':
-          'Permission VPN refusée — acceptez la boîte système.',
+      'vpnSimulator': 'Le VPN ne fonctionne pas dans le simulateur iPhone. Utilisez un vrai iPhone.',
+      'vpnAllowIos': 'Pour vous connecter, autorisez AndVPN à ajouter un VPN. Touchez Réessayer, puis Autoriser.',
+      'vpnAllowAndroid': 'Pour vous connecter, autorisez AndVPN : Réessayer, puis OK. Pas de question ? Désactivez le VPN permanent des autres applis dans les réglages Android.',
+      'vpnSetupFailed': 'Impossible de configurer le VPN sur cet appareil. Redémarrez-le puis réessayez.',
       'homeHeartbeatOn': 'Heartbeat actif',
       'homeTraffic': 'Données',
       'homeTrafficStub': 'Compteurs visibles quand le tunnel les rapporte.',
@@ -1034,7 +1041,10 @@ class AppLocalizations {
   String get homeImportHint => _t('homeImportHint');
   String get homeSessionOk => _t('homeSessionOk');
   String get homeSessionFail => _t('homeSessionFail');
-  String get homeVpnPermissionDenied => _t('homeVpnPermissionDenied');
+  String get vpnSimulator => _t('vpnSimulator');
+  String get vpnAllowIos => _t('vpnAllowIos');
+  String get vpnAllowAndroid => _t('vpnAllowAndroid');
+  String get vpnSetupFailed => _t('vpnSetupFailed');
   String get homeHeartbeatOn => _t('homeHeartbeatOn');
   String get homeTraffic => _t('homeTraffic');
   String get homeTrafficStub => _t('homeTrafficStub');
