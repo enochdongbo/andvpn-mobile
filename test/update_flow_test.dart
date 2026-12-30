@@ -88,6 +88,9 @@ void main() {
         scrollable: listOf(SettingsPage));
     await tester.ensureVisible(find.text('About'));
     await tester.pump();
+    // Let the short notice at the bottom leave, so it is not over the row.
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pump(const Duration(seconds: 1));
     await tester.tap(find.text('About'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));

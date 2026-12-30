@@ -154,7 +154,7 @@ class AppLocalizations {
       'settingsNavSubscriptionHint': 'Updates and announcements.',
       'settingsNavSpeedTestHint': 'How server speed is measured.',
       'settingsNavAdvancedHint': 'Proxy sharing and on-demand preferences.',
-      'settingsNavAboutHint': 'Version, privileges, privacy, and backends.',
+      'settingsNavAboutHint': 'Version, updates and privacy.',
       'settingsDnsOptions': 'DNS options',
       'settingsDnsServers': 'DNS servers',
       'settingsAddDnsServer': 'Add DNS server',
@@ -193,16 +193,9 @@ class AppLocalizations {
       'settingsAboutBody':
           'AndVPN is developed by EKD Digital, a faith-driven software company creating ethical, innovative technology that serves businesses, communities, and people worldwide.',
       'settingsCompanyWebsite': 'Visit website',
-      'settingsPrivileges': 'Privileges',
-      'settingsPrivilegesBodyMobile':
-          'Android asks once for VPN permission to create the tunnel. iOS requires a Network Extension entitlement before a live Packet Tunnel can run.',
-      'settingsHelper': 'AndVPN Helper',
-      'settingsHelperUnavailable': 'Unavailable',
-      'settingsHelperUnavailableMobile':
-          'Desktop helper is not used on mobile — the OS VPN permission covers tunnel control.',
       'settingsPrivacyHint': 'How AndVPN handles your data.',
       'settingsProtocolsHint':
-          'WireGuard and OpenVPN use bundled Android engines. V2Ray needs an engine package; other protocols are not implemented yet.',
+          'WireGuard, disguised WireGuard, V2Ray, OpenVPN, IKEv2, OpenConnect and SoftEther.',
       'configsTitle': 'Profiles',
       'configsEmpty':
           'No profiles yet. Open your AndVPN file, scan its QR code or paste its link.',
@@ -277,7 +270,6 @@ class AppLocalizations {
       'qrNotFound': 'No QR code found in that image.',
       'qrBadImage': 'Could not read that image file.',
       'settingsTitle': 'Settings',
-      'settingsApi': 'API host',
       'settingsLanguage': 'Language',
       'settingsAppearance': 'Appearance',
       'settingsTunnel': 'Tunnel',
@@ -486,7 +478,7 @@ class AppLocalizations {
       'settingsNavSubscriptionHint': '更新与公告。',
       'settingsNavSpeedTestHint': '如何测量服务器速度。',
       'settingsNavAdvancedHint': '代理共享与按需偏好。',
-      'settingsNavAboutHint': '版本、权限、隐私与协议后端。',
+      'settingsNavAboutHint': '版本、更新与隐私。',
       'settingsDnsOptions': 'DNS 选项',
       'settingsDnsServers': 'DNS 服务器',
       'settingsAddDnsServer': '添加 DNS 服务器',
@@ -520,15 +512,9 @@ class AppLocalizations {
       'settingsAboutBody':
           'AndVPN 由 EKD Digital 开发。我们是一家以信仰为驱动的软件公司，打造服务企业、社区与全球用户的伦理创新技术。',
       'settingsCompanyWebsite': '访问网站',
-      'settingsPrivileges': '权限',
-      'settingsPrivilegesBodyMobile':
-          'Android 会一次性请求 VPN 权限以创建隧道。iOS 需 Network Extension entitlement 后才能运行真实 Packet Tunnel。',
-      'settingsHelper': 'AndVPN Helper',
-      'settingsHelperUnavailable': '不可用',
-      'settingsHelperUnavailableMobile': '移动端不使用桌面 Helper — 系统 VPN 权限负责隧道控制。',
       'settingsPrivacyHint': 'AndVPN 如何处理你的数据。',
       'settingsProtocolsHint':
-          'WireGuard 和 OpenVPN 使用应用内置的 Android 引擎。V2Ray 需要引擎包；其他协议尚未实现。',
+          'WireGuard、伪装 WireGuard、V2Ray、OpenVPN、IKEv2、OpenConnect 和 SoftEther。',
       'configsTitle': '配置文件',
       'configsEmpty': '暂无配置。请打开 AndVPN 文件、扫描二维码或粘贴链接。',
       'configsPingAll': '全部测速',
@@ -598,7 +584,6 @@ class AppLocalizations {
       'qrNotFound': '图片中未找到二维码。',
       'qrBadImage': '无法读取该图片。',
       'settingsTitle': '设置',
-      'settingsApi': 'API 主机',
       'settingsLanguage': '语言',
       'settingsAppearance': '外观',
       'settingsTunnel': '隧道',
@@ -815,7 +800,7 @@ class AppLocalizations {
       'settingsNavSpeedTestHint': 'Comment la vitesse est mesurée.',
       'settingsNavAdvancedHint': 'Partage proxy et à la demande.',
       'settingsNavAboutHint':
-          'Version, privilèges, confidentialité et backends.',
+          'Version, mises à jour et confidentialité.',
       'settingsDnsOptions': 'Options DNS',
       'settingsDnsServers': 'Serveurs DNS',
       'settingsAddDnsServer': 'Ajouter un serveur DNS',
@@ -855,16 +840,9 @@ class AppLocalizations {
       'settingsAboutBody':
           'AndVPN est développé par EKD Digital, une société logicielle fondée sur la foi qui crée une technologie éthique au service des entreprises, des communautés et des personnes.',
       'settingsCompanyWebsite': 'Visiter le site',
-      'settingsPrivileges': 'Privilèges',
-      'settingsPrivilegesBodyMobile':
-          'Android demande une fois la permission VPN. iOS exige un entitlement Network Extension pour un Packet Tunnel réel.',
-      'settingsHelper': 'AndVPN Helper',
-      'settingsHelperUnavailable': 'Indisponible',
-      'settingsHelperUnavailableMobile':
-          'Le helper bureau n’est pas utilisé sur mobile — la permission VPN système suffit.',
       'settingsPrivacyHint': 'Comment AndVPN traite vos données.',
       'settingsProtocolsHint':
-          'WireGuard et OpenVPN utilisent des moteurs Android intégrés. V2Ray nécessite un moteur ajouté ; les autres protocoles ne sont pas encore implémentés.',
+          'WireGuard, WireGuard masqué, V2Ray, OpenVPN, IKEv2, OpenConnect et SoftEther.',
       'configsTitle': 'Profils',
       'configsEmpty':
           'Aucun profil. Ouvrez votre fichier AndVPN, scannez son code QR ou collez son lien.',
@@ -943,7 +921,6 @@ class AppLocalizations {
       'qrNotFound': 'Aucun code QR trouvé dans cette image.',
       'qrBadImage': 'Impossible de lire ce fichier image.',
       'settingsTitle': 'Réglages',
-      'settingsApi': 'Hôte API',
       'settingsLanguage': 'Langue',
       'settingsAppearance': 'Apparence',
       'settingsTunnel': 'Tunnel',
@@ -1188,12 +1165,6 @@ class AppLocalizations {
   String get settingsGeoDownload => _t('settingsGeoDownload');
   String get settingsAboutBody => _t('settingsAboutBody');
   String get settingsCompanyWebsite => _t('settingsCompanyWebsite');
-  String get settingsPrivileges => _t('settingsPrivileges');
-  String get settingsPrivilegesBodyMobile => _t('settingsPrivilegesBodyMobile');
-  String get settingsHelper => _t('settingsHelper');
-  String get settingsHelperUnavailable => _t('settingsHelperUnavailable');
-  String get settingsHelperUnavailableMobile =>
-      _t('settingsHelperUnavailableMobile');
   String get settingsPrivacyHint => _t('settingsPrivacyHint');
   String get settingsProtocolsHint => _t('settingsProtocolsHint');
   String get configsTitle => _t('configsTitle');
@@ -1267,7 +1238,6 @@ class AppLocalizations {
   String get qrNotFound => _t('qrNotFound');
   String get qrBadImage => _t('qrBadImage');
   String get settingsTitle => _t('settingsTitle');
-  String get settingsApi => _t('settingsApi');
   String get settingsLanguage => _t('settingsLanguage');
   String get settingsAppearance => _t('settingsAppearance');
   String get settingsTunnel => _t('settingsTunnel');

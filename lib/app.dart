@@ -134,7 +134,10 @@ class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
     if (state == AppLifecycleState.paused) _usage.save();
     if (state == AppLifecycleState.resumed) {
       _incoming.consumePending();
-      unawaited(_updates.checkIfStale());
+      // Apple only allows updates through the App Store.
+      if (defaultTargetPlatform != TargetPlatform.iOS) {
+        unawaited(_updates.checkIfStale());
+      }
     }
   }
 

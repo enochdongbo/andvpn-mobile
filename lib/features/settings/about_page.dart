@@ -9,7 +9,7 @@ import '../../vpn/vpn_service.dart';
 import '../../widgets/update_prompt.dart';
 import 'releases_page.dart';
 
-/// About — desktop Settings → About parity (company, privileges stub, updates).
+/// About: company, version, updates and privacy.
 class AboutPage extends StatelessWidget {
   const AboutPage({
     super.key,
@@ -107,25 +107,6 @@ class AboutPage extends StatelessWidget {
           ),
           const Divider(height: 1),
           ListTile(
-            title: Text(t.settingsPrivileges),
-            subtitle: Text(t.settingsPrivilegesBodyMobile),
-          ),
-          ListTile(
-            title: Text(t.settingsHelper),
-            subtitle: Text(t.settingsHelperUnavailableMobile),
-            trailing: Text(
-              t.settingsHelperUnavailable,
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-          const Divider(height: 1),
-          ListTile(
-            title: Text(t.settingsApi),
-            subtitle: const Text(ApiConfig.apiBaseUrl),
-          ),
-          ListTile(
             title: Text(t.settingsVersion),
             subtitle: const Text('AndVPN Mobile v${AppVersion.current}'),
           ),
@@ -133,54 +114,57 @@ class AboutPage extends StatelessWidget {
             title: Text(t.settingsProtocols),
             subtitle: Text(t.settingsProtocolsHint),
           ),
-          AnimatedBuilder(
-            animation: updates,
-            builder: (context, _) {
-              final subtitle = updates.phase == UpdatePhase.available
-                  ? t.updateAvailable(updates.remoteVersion)
-                  : t.settingsCheckUpdates;
-              return ListTile(
-                leading: const Icon(Icons.system_update_alt_outlined),
-                title: Text(t.settingsCheckUpdates),
-                subtitle: Text(subtitle),
-                trailing: updates.phase == UpdatePhase.checking
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.refresh),
-                onTap: updates.phase == UpdatePhase.checking
-                    ? null
-                    : () => _checkUpdates(context),
-              );
-            },
-          ),
-          if (defaultTargetPlatform == TargetPlatform.android)
-            ValueListenableBuilder<bool>(
-              valueListenable: updates.automatic,
-              builder: (context, on, _) => SwitchListTile(
-                secondary: const Icon(Icons.autorenew),
-                title: Text(t.updatesAutomatic),
-                subtitle: Text(t.updatesAutomaticHint),
-                value: on,
-                onChanged: (value) => updates.automatic.value = value,
-              ),
+          // Apple only allows updates through the App Store.
+          if (defaultTargetPlatform != TargetPlatform.iOS) ...[
+            AnimatedBuilder(
+              animation: updates,
+              builder: (context, _) {
+                final subtitle = updates.phase == UpdatePhase.available
+                    ? t.updateAvailable(updates.remoteVersion)
+                    : t.settingsCheckUpdates;
+                return ListTile(
+                  leading: const Icon(Icons.system_update_alt_outlined),
+                  title: Text(t.settingsCheckUpdates),
+                  subtitle: Text(subtitle),
+                  trailing: updates.phase == UpdatePhase.checking
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.refresh),
+                  onTap: updates.phase == UpdatePhase.checking
+                      ? null
+                      : () => _checkUpdates(context),
+                );
+              },
             ),
-          ListTile(
-            leading: const Icon(Icons.history),
-            title: Text(t.releasesTitle),
-            subtitle: Text(t.releasesHint),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => ReleasesPage(
-                  openUrl: vpn.platform.openExternal,
-                  onInstallLatest: onInstallUpdate,
+            if (defaultTargetPlatform == TargetPlatform.android)
+              ValueListenableBuilder<bool>(
+                valueListenable: updates.automatic,
+                builder: (context, on, _) => SwitchListTile(
+                  secondary: const Icon(Icons.autorenew),
+                  title: Text(t.updatesAutomatic),
+                  subtitle: Text(t.updatesAutomaticHint),
+                  value: on,
+                  onChanged: (value) => updates.automatic.value = value,
+                ),
+              ),
+            ListTile(
+              leading: const Icon(Icons.history),
+              title: Text(t.releasesTitle),
+              subtitle: Text(t.releasesHint),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => ReleasesPage(
+                    openUrl: vpn.platform.openExternal,
+                    onInstallLatest: onInstallUpdate,
+                  ),
                 ),
               ),
             ),
-          ),
+          ],
           ListTile(
             leading: const Icon(Icons.privacy_tip_outlined),
             title: Text(t.settingsPrivacy),
