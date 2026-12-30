@@ -216,7 +216,7 @@ class _QrScanPageState extends State<QrScanPage> with WidgetsBindingObserver {
             key: ObjectKey(_controller),
             controller: _controller,
             onDetect: _onDetect,
-            errorBuilder: (context, error, child) => Center(
+            errorBuilder: (context, error) => Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Column(

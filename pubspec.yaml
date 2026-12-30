@@ -15,7 +15,7 @@ dependencies:
   intl: any
   qr: ^3.0.2
   # Camera QR scan (desktop webcam parity). File pick stays MethodChannel.
-  mobile_scanner: 5.2.3
+  mobile_scanner: ^7.2.0
   permission_handler: ^13.1.1
 
 dev_dependencies:

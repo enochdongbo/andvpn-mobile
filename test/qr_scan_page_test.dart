@@ -127,7 +127,10 @@ class _PermissionDeniedController extends MobileScannerController {
   int stopCalls = 0;
 
   @override
-  Future<void> start({CameraFacing? cameraDirection}) async {
+  Future<void> start({
+    CameraFacing? cameraDirection,
+    CameraLensType? cameraLensType,
+  }) async {
     startCalls++;
     value = value.copyWith(
       isInitialized: true,
@@ -153,7 +156,10 @@ class _RunningScannerController extends MobileScannerController {
   int startCalls = 0;
 
   @override
-  Future<void> start({CameraFacing? cameraDirection}) async {
+  Future<void> start({
+    CameraFacing? cameraDirection,
+    CameraLensType? cameraLensType,
+  }) async {
     startCalls++;
     value = value.copyWith(
       isInitialized: true,
