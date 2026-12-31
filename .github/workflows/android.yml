@@ -320,7 +320,10 @@ jobs:
       - name: Build the bundle
         run: |
           flutter pub get
-          flutter build appbundle --release --dart-define=ANDVPN_PLAY=true
+          # Play never accepts a version code twice.
+          flutter build appbundle --release --dart-define=ANDVPN_PLAY=true --build-number=2025
+      - name: Check 16 KB page support
+        run: python3 scripts/check-16kb.py build/app/outputs/bundle/release/app-release.aab
       - name: Check it cannot update itself
         run: |
           aab=build/app/outputs/bundle/release/app-release.aab

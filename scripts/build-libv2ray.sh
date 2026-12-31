@@ -163,7 +163,7 @@ git -C "$XRAY_DIR" apply --unidiff-zero \
     OUTPUT_ARG="$(cygpath -m "$OUTPUT_ARG")"
   fi
   gomobile bind -v -target "$ANDROID_TARGET" -androidapi 24 \
-    -ldflags "-s -w" -o "$OUTPUT_ARG" .
+    -ldflags "-s -w -extldflags=-Wl,-z,max-page-size=16384" -o "$OUTPUT_ARG" .
 )
 
 echo "Built socket-protected libv2ray AAR: $OUTPUT"
