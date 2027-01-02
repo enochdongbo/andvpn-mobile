@@ -55,7 +55,7 @@ enum Ikev2Vpn {
         security.diffieHellmanGroup = .group14
       }
       manager.protocolConfiguration = ikev2
-      manager.localizedDescription = "AndVPN IKEv2"
+      manager.localizedDescription = "AndVPN (IKEv2)"
       manager.isEnabled = true
       manager.saveToPreferences { error in
         if let error {
