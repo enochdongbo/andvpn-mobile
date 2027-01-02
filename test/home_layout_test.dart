@@ -29,6 +29,8 @@ const _sizes = {
   'phone-sideways': Size(844, 390),
   'tablet': Size(820, 1180),
   'tablet-wide': Size(1280, 800),
+  'ipad': Size(1032, 1376),
+  'ipad-wide': Size(1376, 1032),
 };
 
 class _Vpn extends VpnService {
@@ -219,7 +221,7 @@ void main() {
       await _show(
         tester,
         size,
-        dark: name != 'phone-sideways' && name != 'tablet',
+        dark: name != 'phone-sideways' && name != 'tablet' && name != 'ipad',
         answer: _connected,
       );
       expect(tester.takeException(), isNull);
@@ -228,7 +230,9 @@ void main() {
       final button = tester.getCenter(find.text('Disconnect'));
       final status = tester.getCenter(find.text('Connected with V2Ray'));
       expect(button.dx, closeTo(status.dx, 1), reason: 'one centre line');
-      if (size.width < 640) {
+      // Upright tablets keep one centred column, with a larger button.
+      final uprightTablet = size.width >= 600 && size.height > size.width;
+      if (size.width < 640 || uprightTablet) {
         expect(button.dx, closeTo(size.width / 2, 1), reason: 'on the screen');
       } else {
         final usage = tester.getRect(find.byKey(const ValueKey('usage-card')));

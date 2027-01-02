@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -20,6 +21,7 @@ import '../../vpn/vpn_service.dart';
 import '../../widgets/brand_mark.dart';
 import '../../widgets/subscription_card.dart';
 import '../../widgets/usage_card.dart';
+import 'home_layout.dart';
 import 'profile_picker_sheet.dart';
 import 'protocol_picker_sheet.dart';
 import 'server_picker_sheet.dart';
@@ -105,7 +107,9 @@ class _HomePageState extends State<HomePage> {
     if (active != null) {
       try {
         await widget.vpn.disconnect(protocol: _protocolOf(active));
-      } catch (_) {/* best-effort */}
+      } catch (_) {
+        /* best-effort */
+      }
     }
     if (token != null && active != null) {
       unawaited(_endSession(token, active.deviceId));
@@ -240,7 +244,9 @@ class _HomePageState extends State<HomePage> {
         );
       }
       setState(() => _traffic = stats);
-    } catch (_) {/* keep last */}
+    } catch (_) {
+      /* keep last */
+    }
   }
 
   String _statusHint(AppLocalizations t, bool connected) {
@@ -251,9 +257,7 @@ class _HomePageState extends State<HomePage> {
   void _cancel() {
     final cancel = _cancelConnect;
     if (cancel != null && !cancel.isCompleted) {
-      cancel.complete(
-        const VpnStatus(state: VpnConnState.disconnected),
-      );
+      cancel.complete(const VpnStatus(state: VpnConnState.disconnected));
     }
   }
 
@@ -273,17 +277,18 @@ class _HomePageState extends State<HomePage> {
         final status = connected
             ? t.homeConnectedWith.replaceAll('{name}', using)
             : _busy
-                ? t.homeConnectingWith.replaceAll('{name}', using)
-                : t.homeReady;
-        final needsRoute = connected &&
+            ? t.homeConnectingWith.replaceAll('{name}', using)
+            : t.homeReady;
+        final needsRoute =
+            connected &&
             active != null &&
             _protocolOf(active).toUpperCase() == 'V2RAY' &&
             !net.tunnel.enforceRoutes;
         final hint = needsRoute
             ? t.homeConnectedNoDefaultRoute
             : active == null && !connected
-                ? t.homeImportHint
-                : _statusHint(t, connected);
+            ? t.homeImportHint
+            : _statusHint(t, connected);
 
         final header = Row(
           children: [
@@ -320,7 +325,7 @@ class _HomePageState extends State<HomePage> {
           ],
         );
 
-        final connect = Column(
+        Widget connect(double buttonScale) => Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -341,20 +346,25 @@ class _HomePageState extends State<HomePage> {
             ),
             const SizedBox(height: 28),
             Center(
-              child: _ConnectOrb(
-                connected: connected,
-                busy: _busy,
-                blocked: blocked,
-                label: _busy
-                    ? t.cancel
-                    : connected
+              child: SizedBox.square(
+                dimension: 176 * buttonScale,
+                child: FittedBox(
+                  child: _ConnectOrb(
+                    connected: connected,
+                    busy: _busy,
+                    blocked: blocked,
+                    label: _busy
+                        ? t.cancel
+                        : connected
                         ? t.homeDisconnect
                         : t.homeConnect,
-                onPressed: blocked
-                    ? null
-                    : _busy
+                    onPressed: blocked
+                        ? null
+                        : _busy
                         ? (_cancelConnect == null ? null : _cancel)
                         : () => _onConnect(context),
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 28),
@@ -368,13 +378,13 @@ class _HomePageState extends State<HomePage> {
                       value: active == null
                           ? '—'
                           : net.tunnel.autoSwitch
-                              ? t.protocolAuto
-                              : using,
+                          ? t.protocolAuto
+                          : using,
                       onTap: _busy
                           ? null
                           : active == null
-                              ? () => widget.onAddProfile?.call(context)
-                              : () => _pickProtocol(context, active),
+                          ? () => widget.onAddProfile?.call(context)
+                          : () => _pickProtocol(context, active),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -384,12 +394,12 @@ class _HomePageState extends State<HomePage> {
                       value: active == null
                           ? '—'
                           : (_currentServer(active)?.name ??
-                              t.serversPrimaryPlaceholder),
+                                t.serversPrimaryPlaceholder),
                       onTap: _busy
                           ? null
                           : active == null
-                              ? () => widget.onOpenServers?.call()
-                              : () => _pickServer(context, active),
+                          ? () => widget.onOpenServers?.call()
+                          : () => _pickServer(context, active),
                     ),
                   ),
                 ],
@@ -410,8 +420,10 @@ class _HomePageState extends State<HomePage> {
                   onPressed: _busy
                       ? null
                       : () async {
-                          await widget.store
-                              .setActiveProtocol(active.deviceId, 'V2RAY');
+                          await widget.store.setActiveProtocol(
+                            active.deviceId,
+                            'V2RAY',
+                          );
                           if (!context.mounted || connected) return;
                           await _onConnect(context);
                         },
@@ -447,42 +459,10 @@ class _HomePageState extends State<HomePage> {
 
         return Scaffold(
           body: SafeArea(
-            child: LayoutBuilder(
-              builder: (context, box) {
-                // Tablets and phones on their side use the width instead of
-                // one long, narrow column.
-                final wide = box.maxWidth >= 640;
-                final side = box.maxWidth >= 900 ? 40.0 : 16.0;
-                return SingleChildScrollView(
-                  padding: EdgeInsets.fromLTRB(side, 8, side, 16),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: box.maxHeight - 24),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        header,
-                        if (wide)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            child: Row(
-                              children: [
-                                Expanded(child: connect),
-                                SizedBox(width: side + 8),
-                                Expanded(child: details),
-                              ],
-                            ),
-                          )
-                        else
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 20),
-                            child: connect,
-                          ),
-                        if (wide) const SizedBox(height: 40) else details,
-                      ],
-                    ),
-                  ),
-                );
-              },
+            child: HomeLayout(
+              header: header,
+              connect: connect,
+              details: details,
             ),
           ),
         );
@@ -540,7 +520,9 @@ class _HomePageState extends State<HomePage> {
       _sessionGeneration++;
       try {
         await widget.vpn.disconnect(protocol: _protocolOf(active));
-      } catch (_) {/* best-effort */}
+      } catch (_) {
+        /* best-effort */
+      }
       if (sessionToken != null) {
         unawaited(_endSession(sessionToken, active.deviceId));
       }
@@ -554,9 +536,8 @@ class _HomePageState extends State<HomePage> {
     }
 
     if (active == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(t.homeNoProfile)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(t.homeNoProfile)));
       return;
     }
 
@@ -644,8 +625,10 @@ class _HomePageState extends State<HomePage> {
           content: Text(
             firstChoice == null
                 ? t.homeSessionOk
-                : t.connectSwitched
-                    .replaceAll('{name}', protocolName(protocol)),
+                : t.connectSwitched.replaceAll(
+                    '{name}',
+                    protocolName(protocol),
+                  ),
           ),
         ),
       );
@@ -657,7 +640,9 @@ class _HomePageState extends State<HomePage> {
       _tunnelConnected = false;
       try {
         await widget.vpn.disconnect(protocol: protocol);
-      } catch (_) {/* best-effort */}
+      } catch (_) {
+        /* best-effort */
+      }
       if (!mounted) return;
       final rawMessage = e is StateError ? e.message : e.toString();
       final errorMessage = friendlyConnectError(rawMessage, t);
@@ -676,10 +661,10 @@ class _HomePageState extends State<HomePage> {
             cancelled
                 ? t.connectCancelled
                 : switching
-                    ? t.connectTryingAnotherWay
-                    : firstChoice != null
-                        ? t.connectAllBlocked
-                        : '${t.homeSessionFail}: $errorMessage',
+                ? t.connectTryingAnotherWay
+                : firstChoice != null
+                ? t.connectAllBlocked
+                : '${t.homeSessionFail}: $errorMessage',
           ),
         ),
       );
@@ -767,8 +752,8 @@ class _ConnectOrb extends StatelessWidget {
     final ring = busy
         ? const Color(0x4DF59E0B)
         : connected
-            ? const Color(0x3822C55E)
-            : const Color(0x2E2563EB);
+        ? const Color(0x3822C55E)
+        : const Color(0x2E2563EB);
 
     return AnimatedOpacity(
       duration: const Duration(milliseconds: 180),
