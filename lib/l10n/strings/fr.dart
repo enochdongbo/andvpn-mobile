@@ -318,7 +318,7 @@ const frenchStrings = <String, String>{
   'dataNoticeTitle':
       'Vos données',
   'dataNoticeCollected':
-      'Pour vous connecter, AndVPN envoie au service AndVPN l’identifiant de votre appareil, le protocole utilisé, les heures de connexion et la quantité de données transférées. Le service voit aussi votre adresse IP.',
+      'Pour vous connecter, AndVPN envoie au service AndVPN l’identifiant de votre appareil, le protocole utilisé et les heures de connexion. Le service les enregistre avec votre adresse IP et la quantité de données transférées.',
   'dataNoticeUse':
       'Nous les utilisons pour assurer votre connexion et empêcher les abus. Nous ne les vendons pas, n’affichons pas de publicité, et l’application n’envoie pas votre historique de navigation.',
   'dataNoticeAccept':

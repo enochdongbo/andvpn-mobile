@@ -279,7 +279,7 @@ const chineseStrings = <String, String>{
   'dataNoticeTitle':
       '你的数据',
   'dataNoticeCollected':
-      '为了建立连接，AndVPN 会向 AndVPN 服务发送你的设备 ID、所用协议、连接时间和传输的数据量。服务端也能看到你的 IP 地址。',
+      '为了建立连接，AndVPN 会向 AndVPN 服务发送你的设备 ID、所用协议和连接时间。服务端会记录这些信息，以及你的 IP 地址和传输的数据量。',
   'dataNoticeUse':
       '我们用这些信息来维持连接并防止滥用。我们不出售这些信息，不展示广告，应用也不会发送你的浏览记录。',
   'dataNoticeAccept':

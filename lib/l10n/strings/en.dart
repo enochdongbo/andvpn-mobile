@@ -306,7 +306,7 @@ const englishStrings = <String, String>{
   'dataNoticeTitle':
       'Your data',
   'dataNoticeCollected':
-      'To connect you, AndVPN sends the AndVPN service your device ID, the protocol you use, connection times and how much data was transferred. The service also sees your IP address.',
+      'To connect you, AndVPN sends the AndVPN service your device ID, the protocol you use and your connection times. The service records these with your IP address and the amount of data transferred.',
   'dataNoticeUse':
       'We use this to run your connection and stop abuse. We do not sell it or show ads, and the app does not send your browsing history.',
   'dataNoticeAccept':
