@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'api/andvpn_api_client.dart';
+import 'config/api_config.dart';
 import 'config/app_version.dart';
 import 'features/configs/add_profile_sheet.dart';
 import 'features/configs/confirm_import.dart';
@@ -16,6 +17,7 @@ import 'features/settings/settings_page.dart';
 import 'l10n/app_localizations.dart';
 import 'models/andvpn_models.dart';
 import 'services/app_prefs.dart';
+import 'services/data_notice.dart';
 import 'services/usage_history.dart';
 import 'services/incoming_import.dart';
 import 'services/network_settings.dart';
@@ -27,6 +29,7 @@ import 'services/update_installer.dart';
 import 'services/update_platform.dart';
 import 'theme/andvpn_theme.dart';
 import 'vpn/vpn_service.dart';
+import 'widgets/data_notice.dart';
 import 'widgets/update_marquee.dart';
 
 class AndVpnApp extends StatefulWidget {
@@ -38,7 +41,11 @@ class AndVpnApp extends StatefulWidget {
     this.updates,
     this.updateInstaller,
     this.networkSettings,
+    this.askDataNotice = false,
   });
+
+  /// Shows the data notice until it has been accepted.
+  final bool askDataNotice;
 
   final VpnService? vpn;
   final AndVpnApiClient? api;
@@ -107,6 +114,20 @@ class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
     unawaited(_prefs.save(locale, theme));
   }
 
+  Future<void> _showDataNotice() async {
+    final notice = DataNoticeStore(_vpn.platform.getDataDir);
+    if (await notice.accepted()) return;
+    await WidgetsBinding.instance.endOfFrame;
+    // The first screen's context, which sits below the app's localizations.
+    final context = _navigatorKey.currentContext;
+    if (context == null || !context.mounted) return;
+    await showDataNotice(
+      context,
+      onPrivacy: () => _vpn.platform.openExternal(ApiConfig.privacyUrl),
+    );
+    await notice.accept();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -120,6 +141,7 @@ class _AndVpnAppState extends State<AndVpnApp> with WidgetsBindingObserver {
       _updates.scheduleStartupCheck();
     }
     _startAutoUpdate();
+    if (widget.askDataNotice) unawaited(_showDataNotice());
     _incoming.onImported = _onImported;
     _incoming.onError = _onImportError;
     _incoming.confirm = _confirmIncoming;

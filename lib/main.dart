@@ -9,5 +9,5 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await trustLetsEncrypt();
   unsupportedByPhone = await VpnPlatform().unsupportedTypes();
-  runApp(const AndVpnApp());
+  runApp(const AndVpnApp(askDataNotice: true));
 }

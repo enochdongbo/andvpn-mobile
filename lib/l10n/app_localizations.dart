@@ -26,6 +26,10 @@ class AppLocalizations {
   }
 
   String get appName => _t('appName');
+  String get dataNoticeTitle => _t('dataNoticeTitle');
+  String get dataNoticeCollected => _t('dataNoticeCollected');
+  String get dataNoticeUse => _t('dataNoticeUse');
+  String get dataNoticeAccept => _t('dataNoticeAccept');
   String get navHome => _t('navHome');
   String get navConfigs => _t('navConfigs');
   String get navServers => _t('navServers');

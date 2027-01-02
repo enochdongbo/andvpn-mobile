@@ -315,4 +315,12 @@ const frenchStrings = <String, String>{
   'appearanceLight': 'Clair',
   'appearanceDark': 'Sombre',
   'appearanceHint': 'Clair, sombre ou comme votre appareil.',
+  'dataNoticeTitle':
+      'Vos données',
+  'dataNoticeCollected':
+      'Pour vous connecter, AndVPN envoie au service AndVPN l’identifiant de votre appareil, le protocole utilisé, les heures de connexion et la quantité de données transférées. Le service voit aussi votre adresse IP.',
+  'dataNoticeUse':
+      'Nous les utilisons pour assurer votre connexion et empêcher les abus. Nous ne les vendons pas, n’affichons pas de publicité, et l’application n’envoie pas votre historique de navigation.',
+  'dataNoticeAccept':
+      'J’ai compris',
 };

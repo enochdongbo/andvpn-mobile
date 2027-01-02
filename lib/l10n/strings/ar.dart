@@ -271,4 +271,12 @@ const arabicStrings = <String, String>{
   'appearanceLight': 'فاتح',
   'appearanceDark': 'داكن',
   'appearanceHint': 'فاتح أو داكن أو مثل جهازك.',
+  'dataNoticeTitle':
+      'بياناتك',
+  'dataNoticeCollected':
+      'لتوصيلك، يرسل AndVPN إلى خدمة AndVPN معرّف جهازك، والبروتوكول الذي تستخدمه، وأوقات الاتصال، وكمية البيانات المنقولة. وترى الخدمة أيضًا عنوان IP الخاص بك.',
+  'dataNoticeUse':
+      'نستخدم ذلك لتشغيل اتصالك ومنع إساءة الاستخدام. لا نبيعها ولا نعرض إعلانات، ولا يرسل التطبيق سجل تصفحك.',
+  'dataNoticeAccept':
+      'فهمت',
 };
