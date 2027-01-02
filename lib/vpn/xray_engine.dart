@@ -34,10 +34,10 @@ class XrayEngine extends NativeVpnEngine {
       );
     }
     try {
-      final json = buildXrayConfig(
+      final json = await pinXrayAddress(buildXrayConfig(
         config,
         dnsServer: '${extras?['dnsServer'] ?? '1.1.1.1'}',
-      );
+      ));
       final server = xrayServer(json);
       return await super.connect(
         config: '',

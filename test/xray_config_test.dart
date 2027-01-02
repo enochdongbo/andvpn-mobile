@@ -39,8 +39,8 @@ void main() {
         '&pbk=key&sid=ab&sni=site.example&fp=chrome&flow=xtls-rprx-vision#Name',
       ),
     );
-    expect(proxy['settings']['vnext'][0]['users'][0]['flow'],
-        'xtls-rprx-vision');
+    expect(
+        proxy['settings']['vnext'][0]['users'][0]['flow'], 'xtls-rprx-vision');
     expect(proxy['streamSettings']['realitySettings']['publicKey'], 'key');
     expect(proxy['streamSettings']['realitySettings']['serverName'],
         'site.example');
@@ -49,9 +49,35 @@ void main() {
   test('all traffic goes to the server and dead links are refused', () {
     final config = jsonDecode(buildXrayConfig('vless://i@h.example:443'));
     expect(config['inbounds'][0]['protocol'], 'tun');
-    expect(config['routing']['rules'][0]['outboundTag'], 'proxy');
+    expect(config['routing']['rules'].last['outboundTag'], 'proxy');
     for (final bad in ['', 'vmess://???', 'vless://h.example:443', '{}']) {
       expect(() => buildXrayConfig(bad), throwsFormatException);
     }
+  });
+
+  test('site names get IPv4 answers only', () {
+    final config = jsonDecode(buildXrayConfig('vless://i@h.example:443'));
+    expect(config['dns']['queryStrategy'], 'UseIPv4');
+    expect(config['outbounds'][1]['protocol'], 'dns');
+    expect(config['routing']['rules'][0]['outboundTag'], 'dns-out');
+  });
+
+  test('a named server is reached by address and still called by name',
+      () async {
+    final built = buildXrayConfig(
+      'vless://i@vpn.example:443?type=ws&security=tls',
+    );
+    final proxy = _proxy(
+      await pinXrayAddress(built, lookup: (_) async => '203.0.113.7'),
+    );
+    expect(proxy['settings']['vnext'][0]['address'], '203.0.113.7');
+    expect(proxy['streamSettings']['tlsSettings']['serverName'], 'vpn.example');
+    expect(proxy['streamSettings']['wsSettings']['headers']['Host'],
+        'vpn.example');
+  });
+
+  test('the name stays when it cannot be looked up', () async {
+    final built = buildXrayConfig('vless://i@vpn.example:443');
+    expect(await pinXrayAddress(built, lookup: (_) async => null), built);
   });
 }

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 /// Turns a VMess or VLESS share link into an Xray configuration for iOS, where
 /// the tunnel extension takes ready-made JSON. Android builds the same thing in
@@ -16,8 +17,11 @@ String buildXrayConfig(String profile, {String dnsServer = '1.1.1.1'}) {
       link.toLowerCase().startsWith('vmess://') ? _vmess(link) : _vless(link);
   return jsonEncode({
     'log': {'loglevel': 'warning'},
+    // The server has no IPv6, yet the tunnel accepts an IPv6 connection at
+    // once, so apps would wait on it. Names get IPv4 answers only.
     'dns': {
-      'servers': [dnsServer],
+      'servers': ['tcp://$dnsServer'],
+      'queryStrategy': 'UseIPv4',
     },
     'inbounds': [
       {
@@ -30,14 +34,63 @@ String buildXrayConfig(String profile, {String dnsServer = '1.1.1.1'}) {
         },
       },
     ],
-    'outbounds': [server],
+    'outbounds': [
+      server,
+      {'tag': 'dns-out', 'protocol': 'dns'},
+    ],
     'routing': {
       'domainStrategy': 'AsIs',
       'rules': [
+        {
+          'type': 'field',
+          'inboundTag': ['tun'],
+          'port': '53',
+          'outboundTag': 'dns-out',
+        },
         {'type': 'field', 'outboundTag': 'proxy', 'network': 'tcp,udp'},
       ],
     },
   });
+}
+
+/// Finds the address of a server's name, or null.
+typedef AddressLookup = Future<String?> Function(String host);
+
+/// The first address the system gives, which also works on IPv6-only networks.
+Future<String?> _lookup(String host) async {
+  try {
+    final found =
+        await InternetAddress.lookup(host).timeout(const Duration(seconds: 8));
+    return found.isEmpty ? null : found.first.address;
+  } on Object {
+    return null;
+  }
+}
+
+/// Puts the server's address in place of its name before the tunnel starts.
+/// Looked up later, from inside the tunnel, the name could only be answered
+/// through that same server. The name stays wherever the server expects it.
+Future<String> pinXrayAddress(String config,
+    {AddressLookup lookup = _lookup}) async {
+  final json = jsonDecode(config) as Map<String, dynamic>;
+  final proxy = json['outbounds'][0] as Map<String, dynamic>;
+  final server = proxy['settings']['vnext'][0] as Map<String, dynamic>;
+  final host = server['address'] as String;
+  if (InternetAddress.tryParse(host) != null) return config;
+  final address = await lookup(host);
+  if (address == null) return config;
+  server['address'] = address;
+  final stream = proxy['streamSettings'] as Map<String, dynamic>;
+  final tls = stream['${stream['security']}Settings'] as Map<String, dynamic>?;
+  if (tls != null && '${tls['serverName'] ?? ''}'.isEmpty) {
+    tls['serverName'] = host;
+  }
+  final ws = stream['wsSettings'] as Map<String, dynamic>?;
+  if (ws != null) {
+    final headers = ws['headers'] as Map<String, dynamic>;
+    headers.putIfAbsent('Host', () => host);
+  }
+  return jsonEncode(json);
 }
 
 /// The server a configuration from [buildXrayConfig] connects to.
